@@ -11,7 +11,7 @@ W = np.zeros((NV, len(BN)))
 for i in range(NV):
     a, b = BASE['wOff'][i], BASE['wOff'][i + 1]; W[i, BASE['wBone'][a:b]] += BASE['wVal'][a:b]
 W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
-OBJ = '/home/user/makehumancommunity/makehuman/makehuman/data/3dobjs/base.obj'
+OBJ = SCRATCH + '/mh/base.obj'      # from the makehumancommunity/makehuman repository, makehuman/data/3dobjs/base.obj (CC0)
 
 def obj_groups():
     g = {}; cur = None; 

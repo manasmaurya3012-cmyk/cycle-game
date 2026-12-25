@@ -1,0 +1,68 @@
+"""The people of crowd.py in three levels of detail -> assets/folk/<k>.bin + <k>.webp (near, fetched when somebody of that kind comes close), assets/folk.bin + folk.webp (everybody, middle and far) + folk.json
+usage: SCRATCH=dir python crowdpack.py [parts of 4: n]      vertex: int16 xyz (1/14000 m) + colour group, int8 normal + light, uint16 uv, uint8 3 bones + how much it lies under other clothes, uint8 3 weights + 0"""
+from folk import *
+import json, struct
+from scipy.spatial import cKDTree
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); COL = 6; TILE = 340; MID, FAR = 1500, 460
+def lod(d, n, eyes=1):
+    KS = np.unique(d['k'] + 2)
+    w = np.concatenate([d['w'], np.eye(5)[d['g']], d['ao'][:, None], np.eye(200, dtype='f4')[d['k'] + 2][:, KS]], 1); T, U = d['t'], d['u'].reshape(-1, 3, 2)
+    if n is None: P, W2 = d['p'] * 10, w; T2, U2 = T, U
+    else:
+        hd = (np.array(json.loads(str(d['J']))['head'])[1] + .02) * 10
+        jj = json.loads(str(d['J'])); lj = [np.array(jj[x]) * 10 for x in ('handL', 'handR', 'footL', 'footR')]; lj += [np.array(jj['shin' + s]) * 4 + np.array(jj['foot' + s]) * 6 for s in 'LR']; lj += [np.array(jj['hand' + s]) * 10 + (np.array(jj['hand' + s]) - np.array(jj['farm' + s])) * 3 for s in 'LR']; nk = [(np.array(jj['neck']) * (1 - t) + np.array(jj['head']) * t) * 10 for t in (.15, .5, .85)]; nn = lambda q: np.min([np.linalg.norm(q - x, axis=1) for x in nk], 0) < .85
+        kn = [np.array(jj[x]) * 10 for x in ('shinL', 'shinR')]
+        def more(q):        # head, neck, wrists and ankles keep more of their points
+            e = np.min([np.linalg.norm(q - x, axis=1) for x in lj], 0); return np.max([(.5 if n > 600 else .25) * (q[:, 1] > hd), .55 * (e < (.45 if n > 600 else .6)), (.3 if n > 600 else .5) * nn(q), .45 * (np.min([np.linalg.norm(q - x, axis=1) for x in kn], 0) < 1.1)], 0)
+        r = simplify(dict(p=d['p'].astype('f8') * 10, w=w, faces=list(T), fuv=[np.arange(3) + 3 * i for i in range(len(T))], uv=U.reshape(-1, 2).astype('f8'), region='x', edge=.55 if n > 600 else .2), n, more); P, T2, U2, W2 = r['P'], r['T'], r['U'], r['W']
+    s = W2[:, :19].sum(1, keepdims=True); W2 = W2 / np.maximum(s, 1e-6); g = W2[:, 19:24].argmax(1); ao = np.clip(W2[:, 24], 0, 1); w = W2[:, :19]; kk = KS[W2[:, 25:].argmax(1)] - 2
+    if n == MID:
+        J = {a: np.array(b) * 10 for a, b in json.loads(str(d['J'])).items()}; P, poke = settle(P, T2, w, kk // 2, kk % 2 > 0, J, rounds=2, fr=frames((('walk', 2), ('run', 1), ('talk_a', 1)))[1:], pins=firm(P, kk // 2, J['neck'][1])); print('middle', str(d['name']), poke)
+    under = np.zeros(len(P))        # what lies under other clothes is drawn a little further away: no layer can come through the next one
+    rk = kk // 2; nn_ = normals(P.astype('f8'), list(T2)); tr = rk[T2].max(1)
+    for r in np.unique(rk[rk >= 0]):
+        o = T2[(tr > r) & (rk[T2].min(1) > r) & (tr < 80)]
+        if not len(o): continue
+        if r == 0 and (rk >= 80).any(): hj = json.loads(str(d['J']))['head'][1] * 10; yh = hj + .62 * (P[rk == 0][:, 1].max() - hj); hv = BVHTree.FromPolygons(P.tolist(), T2[tr >= 80].tolist())       # the skull stays under the hair
+        else: hv = None
+        bv = BVHTree.FromPolygons(P.tolist(), o.tolist())
+        for i in np.where(rk == r)[0]: under[i] = bv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None or (hv is not None and P[i, 1] > yh and hv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None)
+    N = d['n'] if n is None else normals(P.astype('f8'), list(T2))
+    if n is not None:        # normals of the full figure keep the shading alike
+        t = cKDTree(d['p'] * 10); _, i = t.query(P, k=1); m = (d['n'][i] * N).sum(1) > .3; N = np.where(m[:, None], d['n'][i], N)
+    key = np.concatenate([T2.reshape(-1, 1).astype('f8'), np.round(U2.reshape(-1, 2) * 8192)], 1); u, ix, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); v = T2.reshape(-1)[ix]; uv = U2.reshape(-1, 2)[ix]; I = inv.reshape(-1, 3); a = np.argsort(-w[v], 1)[:, :3]; ww = np.take_along_axis(w[v], a, 1); ww /= ww.sum(1, keepdims=True)
+    q = np.round(ww * 255).astype(int); q[:, 0] += 255 - q.sum(1); I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; return dict(un=under[v], p=P[v] / 10, n=N[v], g=g[v], ao=ao[v], uv=uv, b=a, w=q, i=order_tris(I))
+def order_tris(I):         # neighbours one after the other: the graphics chip reuses more points
+    n = I.max() + 1; at = [[] for _ in range(n)]
+    for k, t in enumerate(I): [at[v].append(k) for v in t]
+    done = np.zeros(len(I), bool); out = []; q = []
+    from collections import deque
+    for s in range(len(I)):
+        if done[s]: continue
+        q = deque([s]); done[s] = 1
+        while q:
+            k = q.popleft(); out.append(k)
+            for v in I[k]:
+                for j in at[v]:
+                    if not done[j]: done[j] = 1; q.append(j)
+    I = I[out]; _, f = np.unique(I.ravel(), return_index=True); return I
+def raw_bytes(m, uv=None):
+    n = len(m['p']); uv = m['uv'] if uv is None else uv; p = np.zeros((n, 4), '<i2'); p[:, :3] = np.round(m['p'] * 14000); p[:, 3] = m['g']; nn = np.zeros((n, 4), 'i1'); nn[:, :3] = np.round(m['n'] * 127); nn[:, 3] = np.round(m['ao'] * 127); b = np.zeros((n, 4), 'u1'); b[:, :3] = m['b']; b[:, 3] = m['un'] * 255; w = np.zeros((n, 4), 'u1'); w[:, :3] = m['w']; return p.tobytes() + nn.tobytes() + np.round(np.clip(uv, 0, 1) * 65535).astype('<u2').tobytes() + b.tobytes() + w.tobytes(), m['i'].astype('<u2').tobytes()
+def one(k):
+    d = dict(np.load(SCRATCH + f'/folk/{k}.npz')); im = Image.open(SCRATCH + f'/folk/{k}.png').convert('RGBA'); L = [lod(d, None), lod(d, MID), lod(d, FAR)]; a, i = raw_bytes(L[0]); open(f'{OUT}/folk/{k}.bin', 'wb').write(struct.pack('<4I', len(L[0]['p']), len(L[0]['i']) * 3, 0, 0) + a + i + b'\0' * (-len(i) % 4)); im.save(f'{OUT}/folk/{k}.webp', quality=82, method=6)
+    x, y = k % COL * TILE, k // COL * TILE; S = COL * TILE; at = np.array([x, y]); o = []
+    for m in L[1:]: o.append((len(m['p']), len(m['i']) * 3, *raw_bytes(m, (at + 1 + m['uv'] * (TILE - 2)) / S)))
+    al = np.asarray(im).astype('f4') / 255; pm = np.concatenate([al[..., :3] * al[..., 3:], al[..., 3:]], 2); sm = cv2.resize(pm, (TILE, TILE), interpolation=cv2.INTER_AREA); un = np.concatenate([sm[..., :3] / np.maximum(sm[..., 3:], .02), np.clip(sm[..., 3:] * 1.15, 0, 1)], 2); fl = np.asarray(im.convert('RGB').resize((TILE, TILE), Image.BOX)).astype('f4') / 255; un[..., :3] = np.where(sm[..., 3:] > .05, un[..., :3], fl)
+    print(k, str(d['name']), [(len(m['p']), len(m['i'])) for m in L], len(a) + len(i), os.path.getsize(f'{OUT}/folk/{k}.webp'), flush=True); return k, (np.clip(un, 0, 1) * 255).astype('u1'), o, dict(id=str(d['name']), J={a: [round(float(x), 4) for x in b] for a, b in json.loads(str(d['J'])).items()}, pal=json.loads(str(d['pal'])), h=round(float(d['p'][:, 1].max()), 3))
+if __name__ == '__main__':
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+    n = len(glob.glob(SCRATCH + '/folk/[0-9]*.npz')); assert all(os.path.exists(SCRATCH + f'/folk/{k}.npz') for k in range(n))
+    with ProcessPoolExecutor(4, mp_context=mp.get_context('fork')) as ex: R = list(ex.map(one, range(n)))
+    im = np.zeros((TILE * -(-n // COL), TILE * COL, 4), 'u1'); blob = b''; M = []; at = 0; pad = TILE * COL - im.shape[0]
+    for k, t, o, m in R:
+        im[k // COL * TILE:(k // COL + 1) * TILE, k % COL * TILE:(k % COL + 1) * TILE] = t; m['lod'] = []
+        for nv, ni, a, i in o: q = a + i + b'\0' * (-len(i) % 4); m['lod'].append([at, nv, ni]); at += len(q); blob += q
+        M.append(m)
+    if pad > 0: im = np.concatenate([im, np.zeros((pad, TILE * COL, 4), 'u1')])
+    open(OUT + '/folk.bin', 'wb').write(blob); Image.fromarray(im).save(OUT + '/folk.webp', quality=84, method=6); json.dump(dict(rig=[[r[0], r[1]] for r in RIG], kinds=M), open(OUT + '/folk.json', 'w'), separators=(',', ':')); print('all', len(blob), os.path.getsize(OUT + '/folk.webp'), os.path.getsize(OUT + '/folk.json'), im.shape)

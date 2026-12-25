@@ -28,7 +28,7 @@ export class Game {
   reset() { try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } this.s = this.fresh(); this.dress(); }
   // ---------- money and clothes
   earn(n, why) { this.s.money = Math.max(0, Math.round(this.s.money + n)); this.g.ui.cash(n, why); if (n > 0) this.g.sound.jingle(1); }
-  dress(fit = this.s.fit) { this.g.bike.sleeve.color.set(0x141416); { const c = WEAR.hood[2][fit.hood]?.[1]; if (c) this.g.bike.sleeve.color.setRGB(...c); } const u = this.g.me.hero.wear; for (const k in WEAR) { const c = WEAR[k][2][fit[k]]?.[1]; u[k].value.set(...(c || [0, 0, 0]), c ? 1 : 0); } }
+  dress(fit = this.s.fit) { this.g.bike.sleeve.color.set(0xb9a98a); { const c = WEAR.hood[2][fit.hood]?.[1]; if (c) this.g.bike.sleeve.color.setRGB(...c); } const u = this.g.me.hero.wear; for (const k in WEAR) { const c = WEAR[k][2][fit[k]]?.[1]; u[k].value.set(...(c || [0, 0, 0]), c ? 1 : 0); } }
   // ---------- places
   clear(x, y, h) { const W = this.g.world, ok = (a, b, up) => { const H = W.height(a, -b, h ?? 1.2); return H > (h === undefined ? up ? .1 : -1.9 : h - 1) && H < (h ?? 1.2) + .4 && !W.hit(a, -b, .55, { y: H }); }; /* the pavement first, anything firm second */ for (const up of [1, 0]) for (let r = 0; r < 14; r += .5) for (let i = 0; i < (r ? 14 : 1); i++) { const a = x + Math.sin(i / 14 * TAU) * r, b = y + Math.cos(i / 14 * TAU) * r; if (ok(a, b, up)) return [a, b]; } return [x, y]; }
   floor(x, y, h = 1.2) { return this.g.world.height(x, -y, h); }

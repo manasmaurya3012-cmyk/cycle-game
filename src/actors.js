@@ -2,12 +2,11 @@
 // They start as somebody from the crowd (see People.take, Crowd.take), so whoever you bump into is whoever answers.
 import { ashore } from './land.js';
 import * as THREE from 'three';
-import { bake } from './materials.js';
 import { makeSkinned, gait } from './peds.js';
-import { Build } from './build.js';
+import { COPS, gaitOf, idleOf } from './folk.js';
 import { ease, wrap } from './physics.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, R = Math.random, hump = (x) => Math.sin(Math.PI * clamp(x)), ONE = [[0, 0, .25]];
-const HUE = [0xffffff, 0xc9d0dc, 0xe0c9b4], NAMES = ['L', 'R'];
+const NAMES = ['L', 'R'];
 // directions of upper arm and forearm (or thigh and shin) in the space of the chest (or hips): x to the figure's left, y up, z ahead. Written for the left side, mirrored for the right
 const POSE = {
   guard: { armL: [[.30, -.80, .55], [-.30, .80, .55]], armR: [[.35, -.85, .35], [-.35, .85, .40]], pitch: .10, head: -.06, sink: .05 },
@@ -19,31 +18,18 @@ const POSE = {
 };
 let QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), E = new THREE.Euler(), T1 = V();
 export class Actors {
-  constructor(scene, nodes, texs, world, blob, kit) {
-    Object.assign(this, { scene, nodes, texs, world, blob, kit }); this.list = []; this.free = nodes.map(() => []); this.freeCop = []; this.trail = []; this.hits = [];
-    this.mats = texs.map((t) => HUE.map((c) => bake(new THREE.MeshStandardMaterial({ map: t, color: c, roughness: .82, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'ped' })));
-    // the officers' cloth is dyed dark blue in the shader, faces and hands keep their colour
-    this.copMat = bake(new THREE.MeshStandardMaterial({ map: texs[0], roughness: .8, alphaTest: .45, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'cop', albedo: 'diffuseColor.rgb = mix(vec3(.026, .036, .080) + diffuseColor.rgb*vec3(.10, .12, .22), diffuseColor.rgb, smoothstep(.004, .05, diffuseColor.r - diffuseColor.b));' });
-  }
-  rig(k, cop) {
-    const pool = cop ? this.freeCop : this.free[k]; if (pool.length) return pool.pop(); const node = this.nodes[k], { mesh, bones: b } = makeSkinned(node, cop ? this.copMat : this.mats[k][0]); mesh.receiveShadow = false; mesh.castShadow = true; mesh.rotation.order = 'YXZ'; mesh.layers.enable(1); this.scene.add(mesh);
-    const j = node.userData.joints, sub = (a, c) => V(...j[a]).sub(V(...j[c])).normalize(), rest = {}; for (const s of NAMES) { rest['uarm' + s] = sub('farm' + s, 'uarm' + s); rest['thigh' + s] = sub('shin' + s, 'thigh' + s); rest['shin' + s] = sub('foot' + s, 'shin' + s); rest['farm' + s] = this.fore(mesh.geometry, node.userData.rig.findIndex((r) => r[0] === 'farm' + s), V(...j['farm' + s])); }
-    if (cop) { this.gear(b, j); mesh.traverse((o) => o.layers.enable(1)); } return { mesh, b, rest, k, cop };
-  }
-  // where the forearm points: from the elbow to the middle of everything that hangs on it, hands included
-  fore(g, bone, at) { const p = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, c = V(); let n = 0; for (let i = 0; i < p.count; i++) for (let q = 0; q < 4; q++) if (J.getComponent(i, q) === bone && W.getComponent(i, q) > .6) { c.x += p.getX(i); c.y += p.getY(i); c.z += p.getZ(i); n++; } return n ? c.divideScalar(n).sub(at).normalize() : V(0, -1, 0); }
-  gear(b, j) {
-    const navy = [.020, .028, .065], cap = new Build(), h = j.head; cap.push(0, .175, .012, 0, -.06, 0, [.92, 1, 1.10]); cap.col([.010, .012, .020], .5).lathe([[.106, -.02], [.108, .022]], 18); cap.col(navy, .85).lathe([[.107, .020], [.135, .060], [.130, .078], [.09, .092], [.001, .096]], 18); cap.col([.008, .008, .010], .22); const P = [0, 1].map((o) => { const a = []; for (let i = 0; i <= 8; i++) { const q = (i / 8 - .5) * 2.1; a.push([Math.sin(q) * (.106 + o * .004), -.012 - o * .022, Math.cos(q) * (.104 + o * .060 * Math.cos(q * .75))]); } return a; }); cap.loft(P, { closed: false }).loft(P, { closed: false, flip: 1 }); cap.col([.62, .44, .12], .3, 1).push(0, .042, .122, 0, .3, 0, [1, 1, .4]).ball(0, 0, 0, .017, 8).pop(); cap.pop(); b.head.add(cap.mesh(this.kit));
-    const belt = new Build(); belt.push(0, .065, -.012, 0, 0, 0, [1.0, 1, .80]).col([.010, .010, .012], .45).lathe([[.176, -.022], [.180, 0], [.176, .024]], 20).pop(); belt.col([.55, .56, .58], .3, 1).box(-.022, .047, .126, .022, .083, .134); belt.col([.012, .012, .014], .5).box(.150, -.03, -.05, .185, .08, .02, .01).box(-.185, -.05, -.02, -.150, .085, .05, .01).box(.07, .02, -.158, .13, .09, -.135, .008); b.hips.add(belt.mesh(this.kit));
-    const c = j.chest, bd = new Build(); bd.col([.72, .52, .16], .3, 1).push(.085, 1.285 - c[1], .118 - c[2], .45, 0, 0, [1, 1.25, .35]).ball(0, 0, 0, .022, 8).pop(); b.chest.add(bd.mesh(this.kit)); void h;
+  constructor(scene, folk, world, blob, kit) { Object.assign(this, { scene, folk, world, blob, kit }); this.nodes = folk.kinds.map((_, k) => folk.node(k)); this.list = []; this.free = this.nodes.map(() => []); this.trail = []; this.hits = []; }
+  rig(k, hue) {
+    const pool = this.free[k]; if (pool.length) return pool.pop(); const node = this.nodes[k], { mesh, bones: b } = makeSkinned(node, new THREE.MeshBasicMaterial()); this.folk.dress(mesh, k, hue); mesh.receiveShadow = false; mesh.castShadow = true; mesh.rotation.order = 'YXZ'; mesh.layers.enable(1); this.scene.add(mesh);
+    const j = node.userData.joints, sub = (a, c) => V(...j[a]).sub(V(...j[c])).normalize(), rest = {}; for (const s of NAMES) for (const [n, m] of [['uarm', 'farm'], ['farm', 'hand'], ['thigh', 'shin'], ['shin', 'foot']]) rest[n + s] = sub(m + s, n + s); return { mesh, b, rest, k };
   }
   // o: { k, x, z, y, yaw, hue, sc, role, hp, st }
   add(o) {
     if (!(o.y < -3)) { const [x, y] = ashore('person', o.x, -o.z); if (x !== o.x || y !== -o.z) o = { ...o, x, z: -y, y: undefined }; }
-    const cop = o.role === 'cop', r = this.rig(cop ? 0 : o.k, cop); if (!cop) r.mesh.material = this.mats[o.k][o.hue < .33 ? 0 : o.hue < .66 ? 1 : 2]; const a = { kind: 'person', actor: true, r: .25, rig: r, b: r.b, mesh: r.mesh, x: o.x, z: o.z, y: o.y ?? this.world.height(o.x, o.z), yaw: o.yaw || 0, hue: o.hue || 0, sc: o.sc || 1, role: o.role || 'civ', hp: o.hp || 50, max: o.hp || 50, st: o.st || 'stand', t: 0, ph: R() * 6, id: R() * 50, v: 0, vx: 0, vz: 0, kx: 0, kz: 0, tilt: 0, w: 0, cool: 1 + R(), act: null, flash: 0, show: 0, pace: o.pace || 1, dmg: o.dmg || 7, home: [o.x, o.z], seen: 0 };
+    const k = o.role === 'cop' ? COPS[R() * COPS.length | 0] : o.k, r = this.rig(k, o.hue || 0), q = ((o.hue || 0) * 7.31) % 1; this.folk.dress(r.mesh, k, o.hue || 0); const a = { k, folk: this.folk, gait: gaitOf(k, q)[0], idle: idleOf(k, q), kind: 'person', actor: true, r: .25, rig: r, b: r.b, mesh: r.mesh, x: o.x, z: o.z, y: o.y ?? this.world.height(o.x, o.z), yaw: o.yaw || 0, hue: o.hue || 0, sc: o.sc || 1, role: o.role || 'civ', hp: o.hp || 50, max: o.hp || 50, st: o.st || 'stand', t: 0, ph: R() * 6, id: R() * 50, v: 0, vx: 0, vz: 0, kx: 0, kz: 0, tilt: 0, w: 0, cool: 1 + R(), act: null, flash: 0, show: 0, pace: o.pace || 1, dmg: o.dmg || 7, home: [o.x, o.z], seen: 0 };
     r.mesh.scale.setScalar(a.sc); r.mesh.visible = true; a.shove = (m, v, c) => this.nudge(a, m, v, c); this.world.add(a); this.list.push(a); this.blendIn(a); return a;
   }
-  drop(a) { if (a.gone) return; a.gone = true; a.toolOff?.(); this.world.remove(a); a.mesh.visible = false; (a.rig.cop ? this.freeCop : this.free[a.rig.k]).push(a.rig); this.list.splice(this.list.indexOf(a), 1); }
+  drop(a) { if (a.gone) return; a.gone = true; a.toolOff?.(); this.world.remove(a); a.mesh.visible = false; this.free[a.rig.k].push(a.rig); this.list.splice(this.list.indexOf(a), 1); }
   clear() { for (const a of this.list.slice()) this.drop(a); }
   nudge(a, m, v, c) { if (m.type === 'car' || m.K || m.cad !== undefined || m.kind2) { if (v > 4.5) { this.knock(a, -c.nx, -c.nz, v, 'car'); this.onRam?.(a, v); return; } } a.kx -= c.nx * Math.min(1.6, .4 + v * .4); a.kz -= c.nz * Math.min(1.6, .4 + v * .4); }
   // a blow lands. (dx, dz): the way it pushes. returns what became of it
@@ -100,8 +86,7 @@ export class Actors {
     const x = s === 'L' ? 1 : -1, n1 = up + s, n2 = lo + s; T1.set(dirs[0][0] * x, dirs[0][1], dirs[0][2]).normalize(); QA.setFromUnitVectors(r.rest[n1], T1); T1.set(dirs[1][0] * x, dirs[1][1], dirs[1][2]).normalize(); QB.setFromUnitVectors(r.rest[n2], T1); b[n1].quaternion.slerp(QA, w); QA.copy(b[n1].quaternion).invert().multiply(QB); b[n2].quaternion.slerp(QA, w); void parent;
   }
   show(a, dt) {
-    const r = a.rig, b = r.b, P = POSE[a.pose]; a.ph += a.v * dt * (a.v > 2.4 ? 3.1 : 4.35); gait(b, a.ph, Math.min(a.v > 2.4 ? 1.45 : 1.1, .05 + a.v * .72), a.id += dt); for (const k of ['chest', 'hips', 'head', 'spine']) { const o = b[k].rotation; void o; } b.hips.position.x = b.hips.position.z = 0; b.hips.position.x = b.hips.userData.rest.x; b.hips.position.z = b.hips.userData.rest.z;
-    if (a.v > 2.4) { b.spine.rotation.x += .14; for (const s of NAMES) b['farm' + s].rotation.x -= .9; }
+    const r = a.rig, b = r.b, P = POSE[a.pose]; this.folk.dress(a.mesh, a.k, a.hue); const run = a.v > 2.4; a.act_ = POSE[a.pose]?.armL || a.pose === 'phone' ? 'stand' : a.idle; a.ph += a.v * dt * 6.28318 / this.folk.stride({ gait: a.gait, mv: a.v, sc: a.sc }, a.k); gait(b, a.ph, run ? 1.45 : Math.min(1.1, .05 + a.v * .72), a.id += dt, { folk: this.folk, k: a.k, act: a.act_, gait: a.gait });
     const L = a.lay ||= {}; for (const k in POSE) { const w = L[k] = ease(L[k] || 0, a.pose === k ? 1 : 0, 9, dt); if (w < .01) continue; const p = POSE[k]; b.spine.rotation.x += p.pitch * w; b.head.rotation.x += p.head * w; b.hips.position.y -= p.sink * w; for (const s of NAMES) { if (p['arm' + s]) this.limb(r, b, s, 'uarm', 'farm', p['arm' + s], w); if (p['leg' + s]) this.limb(r, b, s, 'thigh', 'shin', p['leg' + s], w); } if (p.sink && !p.legL) for (const s of NAMES) { b['thigh' + s].rotation.x -= p.sink * 3.4 * w; b['shin' + s].rotation.x += p.sink * 6.6 * w; b['foot' + s].rotation.x -= p.sink * 3.2 * w; } if (k === 'sit') { b.hips.position.y -= ((b.hips.userData.rest.y - .10) - (a.seat || .45) / a.sc) * w; for (const s of NAMES) b['foot' + s].quaternion.identity(); } } void P;
     a.play?.(this, a, b, dt);
     if (a.act) { const q = a.act, w0 = sm(0, q.hit * .55, q.t), out = sm(q.hit * .55, q.hit, q.t) * (1 - sm(q.hit + .06, q.T, q.t)), s = q.s; if (q.k === 'kick') { b.spine.rotation.x -= .30 * out; this.limb(r, b, 'R', 'thigh', 'shin', [[.05, -.25 + .35 * out, .8 + .2 * out], [.02, -1 + 1.05 * out, .15 + .9 * out]], Math.max(out, w0 * (1 - sm(q.hit, q.T, q.t)))); } else { const m = s === 'L' ? -1 : 1; b.chest.rotation.y += (.62 * out - .22 * w0 * (1 - out)) * m; b.spine.rotation.x += .12 * out; this.limb(r, b, s, 'uarm', 'farm', [[.02, -.10, 1], [-.16, .02, 1]], out); } }

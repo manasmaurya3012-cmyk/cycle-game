@@ -4,6 +4,7 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, wrap = (a) => a - Math.round(a / 6.283185307) * 6.283185307;
 const Y = V(0, 1, 0), Z = V(0, 0, 1), X = V(1, 0, 0), qa = Q(), qb = Q(), qc = Q(), va = V(), vb = V(), vc = V(), vd = V(), GAIT = ['slow', 'walk', 'brisk', 'jog', 'run'];
 const heading = (q) => { va.set(0, 0, 1).applyQuaternion(q); return Math.atan2(va.x, va.z); };
+const PRON = globalThis.PRON ?? .7;
 export class Moves {
   constructor(hero, data) {
     this.h = hero; this.c = {}; this.idx = data.bones.map((n) => hero.I[n]); const nb = this.nb = data.bones.length;
@@ -35,7 +36,7 @@ export class Moves {
     // lean into bends and into a change of speed, eyes towards where the player is going
     const k = 1 - Math.exp(-dt * 7); this.lean += (clamp(-(o.turn || 0) * v * .075, -.24, .24) - this.lean) * k; this.pitch += (clamp((o.acc || 0) * .022, -.09, .10) - this.pitch) * k; this.lk = (this.lk || 0) + ((o.look || 0) - (this.lk || 0)) * k;
     qc.setFromAxisAngle(Z, this.lean).multiply(qa.setFromAxisAngle(X, this.pitch)); for (const j of this.idx) p.g[j].premultiply(qc); p.hip.applyQuaternion(qc); const I = h.I; p.g[I.neck].premultiply(qa.setFromAxisAngle(Y, this.lk * .45)); p.g[I.head].premultiply(qa.setFromAxisAngle(Y, this.lk)); p.g[I.chest].premultiply(qa.setFromAxisAngle(Y, this.lk * .15));
-    qb.copy(qc).invert(); p.g[I.head].premultiply(qa.identity().slerp(qb, .6)); const run = sm(1.9, 3, v); for (const s of ['L', 'R']) h.hand(p, s, .50 + .40 * run);
+    qb.copy(qc).invert(); p.g[I.head].premultiply(qa.identity().slerp(qb, .6)); const run = sm(1.9, 3, v); for (const s of ['L', 'R']) { const f = h.L[s]; p.g[I['hand' + s]].multiply(qa.setFromAxisAngle(f.fdir, f.sx * PRON * (1 - run))); h.hand(p, s, .22 + .62 * run, null, .30 + .5 * run); }        // palms towards the legs, fingers hang loose
   }
   reset() { for (const s of ['L', 'R']) Object.assign(this.f[s], { on: false, yo: 0, y: 0, step: 0, up: 0 }), this.f[s].off.set(0, 0, 0); this.drop = 0; this.sh.set(0, 0, 0); this.jump = null; }
   // pins feet. (x, z, yaw): where the figure stands in the world, k: its scale, vel: world velocity, om: turning speed
