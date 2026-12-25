@@ -1,8 +1,8 @@
 # Golden Hour Ride: progress
 
-Last update: 25 December 2026. Branch: `claude/eager-ride-026df3`
+Last update: 25 December 2026.
 
-Game `cycling-game/` folder me hai. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+**Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
 ## Khadi gaadiyan, cycle, din-raat, barf (25 Dec 2026) – HO GAYA
 - **User ki maang (9 baatein):** cycle saath na aaye, wahi rahe jahan chhodi; spawn wala group (3 bike, scooter, car) hatao; gaadiyan poore map par parking lot aur sadak kinare, kabhi lane / footpath / deewar / paani me nahi; bahut zyada (normal car sabse zyada, bike, scooter, cycle, taxi, van, bus); 7 detail wali cars zyada tar airport par; oonchi imaraton ke paas zyada scooter; sab chalne layak, sirf paas wali load; ek din-raat = 30 asli minute; barf bilkul nahi.
