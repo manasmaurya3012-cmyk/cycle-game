@@ -4,6 +4,16 @@ Last update: 25 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Gaadiyon ka sheesha, cracks, darwaze, interior (25 Dec 2026) – HO GAYA
+- **User ki maang:** har gaadi (traffic bhi) ka sheesha saaf aur halka tinted, andar ka interior aur driver bahar se dikhe, din-raat; takkar par sheeshe me asli jaise cracks, zor ki takkar par faile, garage theek kare; "Drive"/"Exit" par darwaza khule, player baithe/utre; khaali khol kabhi na dikhe. Gaadiyon ki shape, rang aur premium interior nahi badle.
+- **`src/glass.js` (naya):** `glassMaterial` (sab ka sheesha), `strike` / `stars` / `CRACK` (cracks: gaadi me zyada se zyada 4, `D.hits`), `ROOM` (door ki gaadi me shader se bana andar ka nazara), `DOORV` + `pack` (aam gaadi ka darwaza shader me ghoomta hai). `forceSinglePass` mat hatana: uske bina andar se sheesha safed dhundla hota hai.
+- **`src/inside.js` (naya):** `furnish()` gaadi ke khol se darwaze kaat-ta hai, sheesha alag karta hai aur seat, steering, darwaze ka andar wala hissa jodta hai; `KITS` = darwaze ki lakeerein; `big()` = bus / truck / fire truck; `sitter()` = baitha hua driver. Sheeshe ke triangle `assets/cars.json` me `gl`/`gf`: **`tools/drive.py` ke baad `tools/carglass.py` chalana zaroori.**
+- **`src/enter.js`:** ab sab gaadiyon ke liye (`c.cab` = naap). Bus, truck, fire truck me seedhi chadhna (`ascend`, `D.lift`, `D.steps`). Bus ka driver darwaza sirf baayin taraf. Dono taraf jagah na ho to "No room to open the door here"; utarte waqt aisa ho to player gaadi ke peeche khada milta hai.
+- **Tests:** `tools/doors.cjs [gaadi] [open,wall,car]` 17 gaadiyan x 2 taraf x 3 haalat: jhatka 0, deewar / gaadi ke aar-paar 0. soak (sedan, bus, van, truck, shola), touch, phone, keep, parked, traffic, water, walls, solid theek.
+- **Naap (software, naya/purana):** triangle +6 se +20 %, draw call +2 se +5, frame Low 0–4 %, Medium 4–9 %, High 5–13 % zyada. Asli phone par fps abhi naapna baaki.
+- Pehle se: taxi ke baayin taraf "CITY CAB" ulta likha hai, ambulance ka naam khidki se kat-ta hai. Nahi chhua.
+- Cycle bhi 13 m ki gali me mud jaati hai (grip 6.4, `src/bike.js`). **Wapas jaane ke liye:** commit `6867652`.
+
 ## Mudna (steering) tez, aur "Turning" slider (25 Dec 2026) – HO GAYA
 - **User ki maang:** gaadiyan mudti hi nahi thi; sab ki steering tez, dheere me tang mod, tez speed par sthir; Settings me "Turning" slider (Low se Very high), turant asar, yaad rahe; default pehle se tez.
 - **`src/turn.js` (naya):** `curve(speed, tight, grip)` = us speed par sabse tang mod, `steer()` = button ka asar kitni jaldi, `lock()` = pahiya kitna ghoomta hai (bus/truck .86, van .78, car .68 rad), `tilt()` = do-pahiya ka jhukna. Cycle, bike, scooter, car, van, bus sab isi se. `turning.k` = slider (`S.turn`, .4 se 2, default 1; purana ehsaas ~.45). Traffic, police, helicopter, boat par asar nahi.
