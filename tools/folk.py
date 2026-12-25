@@ -220,6 +220,10 @@ def assemble(p, layers, regions=range(10), skin=None, far=.55, curl=1, open_=())
             T = tree(e['p'], e['faces']); c = covered(d['p'], n, used, T, e.get('far', far)); hid |= c >= 5 - (i > 0); part |= c >= 2
             for v in used:                      # comes through the cloth a little: it lies under it all the same
                 if c[v] < 4 and T.ray_cast(Vector(d['p'][v] + n[v] * .02), Vector(-n[v]), .14)[0] is not None: part[v] = True; hid[v] |= i > 0 or v in e['_h']
+        if i == 0:
+            for e in parts[1:]:             # eyelids are never under the brim of a hat, though they look up at it
+                if e['name'] != 'eyes': continue
+                for g in (1, -1): q = e['p'][np.sign(e['p'][:, 0]) == g]; c = (q.max(0) + q.min(0)) / 2; m = np.linalg.norm(d['p'] - c, axis=1) < np.ptp(q[:, 1]); hid[m] = part[m] = False
         if i == 0: ok = bare(d['p'], J, open_); hid |= ~ok
         show = np.zeros(len(hid), bool); show[used] = ~hid[used]; show = rings(d['faces'], len(hid), show, 2 if i == 0 else 1)
         if i == 0: more = rings(d['faces'], len(hid), show, 1); show |= more & ((_G['leg'] + _G['foot'] + _G['uarm'] + _G['farm']) > .6); up = (_G['foot'] > .3) & (n[:, 1] > -.05) if 'feet' in open_ else hid & False; show |= rings(d['faces'], len(hid), show & (_G['foot'] > .3), 7) & up; show &= bare(d['p'], J, open_, .25)

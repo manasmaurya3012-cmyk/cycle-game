@@ -8,7 +8,7 @@ def skinpic(c):
     if c.get('skin2'): b = SKN(c['skin2'][0]).resize(a.size); a = Image.blend(a, b, c['skin2'][1])
     t = np.array(c.get('tone', (1, 1, 1)), 'f4'); return grade(a, c.get('skinsat', .92), 1, t)
 def eyes(p, col='brown'):
-    m, a = load_pack(MH + 'proxies/eyes_low-poly.pack'); d = proxy('proxies/eyes_low-poly.pack', p); return dict(name='eyes', p=d['p'], w=d['w'], faces=[np.array(f) for f in d['faces']], fuv=[np.array(f) for f in d['fuv']], uv=d['uv'], hide=np.array([], int), im=grade(load_img(MH + f'textures/eyes_{col}.png'), 1, .92), region='skin', stiff=1, fit=None, hides=0, solid=1)
+    m, a = load_pack(MH + 'proxies/eyes_low-poly.pack'); d = proxy('proxies/eyes_low-poly.pack', p); return dict(name='eyes', p=d['p'], w=d['w'], faces=[np.array(f) for f in d['faces']], fuv=[np.array(f) for f in d['fuv']], uv=d['uv'], hide=np.array([], int), im=grade(load_img(MH + f'textures/eyes_{col}.png'), .5 if col == 'brown' else .85, .92), region='skin', stiff=1, fit=None, hides=0, solid=1)
 def hairs(p, c):
     out = []; h = c.get('hair')
     if h: 

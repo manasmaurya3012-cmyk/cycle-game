@@ -53,10 +53,10 @@ def lod(d, n, eyes=1):
     for r in np.unique(rk[rk >= 0]):
         o = T2[(tr > r) & (rk[T2].min(1) > r) & (tr < 80)]
         if not len(o): continue
-        if r == 0 and (rk >= 80).any(): hj = json.loads(str(d['J']))['head'][1] * 10; yh = hj + .62 * (P[rk == 0][:, 1].max() - hj); hv = BVHTree.FromPolygons(P.tolist(), T2[tr >= 80].tolist())       # the skull stays under the hair
+        if r == 0 and (rk >= 80).any(): hj = json.loads(str(d['J']))['head'][1] * 10; yh = hj + .62 * (P[rk == 0][:, 1].max() - hj); hv = BVHTree.FromPolygons(P.tolist(), T2[tr >= 80].tolist()); ey = P[rk == -1]; eyt, eyz = ey[:, 1].max() + .06, ey[:, 2].min() - .1       # the skull stays under the hair; never the eyelids under the brim of a helmet, or the socket shows
         else: hv = None
         bv = BVHTree.FromPolygons(P.tolist(), o.tolist())
-        for i in np.where(rk == r)[0]: under[i] = bv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None or (hv is not None and P[i, 1] > yh and hv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None)
+        for i in np.where(rk == r)[0]: under[i] = bv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None or (hv is not None and P[i, 1] > yh and (P[i, 1] > eyt or P[i, 2] < eyz) and hv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None)
     if n is None: N = d['n']
     else: U2, N = reread(d, U2, P0, T2, kk, KS)
     # near the ground nothing is moved back, or the ground would come through an open shoe
