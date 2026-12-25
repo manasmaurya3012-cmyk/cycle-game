@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { bake } from './materials.js';
 import { keys } from './input.js';
 import { Spring, ease, wrap } from './physics.js';
+import { steer, bite, curve, tilt } from './turn.js';
 import { chase } from './cars.js';
 const M = (o, k = {}) => bake(new THREE.MeshStandardMaterial(o), 'dyn', { tint: false, key: 'bk' + (k.key || ''), ...k });
 export class Bike {
@@ -45,7 +46,7 @@ export class Bike {
   seat(h, dt) { this.root.updateMatrixWorld(true); this.body.matrixWorld.decompose(TMP, TQ, TS); h.place(TMP, TQ.multiply(HALF)); if (dt !== undefined) { h.solve(h.bikeTargets(this, this.pedalK || 0, this.fd)); h.apply(dt); } }
   // seen from behind: the rider becomes visible
   behind(cam, look, dt, S) { this.hero?.ghost(false); this.hands.visible = false; this.cy = (this.cy ?? this.yaw) + wrap(this.yaw - (this.cy ?? this.yaw)) * (1 - Math.exp(-dt * (2.5 + Math.abs(this.v) * .5))); const sp = Math.min(1, Math.abs(this.v) / 9); chase(cam, this.world, this.x, this.y + 1.18, this.z, this.cy + look.x, Math.max(-.1, .13 - look.y), 3.3 + sp * .7, this, .24); cam.fov = S.fov + 2 + sp * 5; }
-  reset() { Object.assign(this, { x: .7, z: 0, v: 0, yaw: 0, st: 0, k: 0, ped: 0, brk: 0, held: 0, rev: false, w: 0, wv: 0, cad: 0, bump: 0, hit: 0, thud: 0, wheelieTime: 0, bestWheelie: 0, dive: 0, y: 0, slope: 0 }); this.lean2 = new Spring(8.5, .8); this.turn = new Spring(10, 1); this.fork = new Spring(15, .42); }
+  reset() { Object.assign(this, { x: .7, z: 0, v: 0, yaw: 0, st: 0, k: 0, ped: 0, brk: 0, held: 0, rev: false, w: 0, wv: 0, cad: 0, bump: 0, hit: 0, thud: 0, wheelieTime: 0, bestWheelie: 0, dive: 0, y: 0, slope: 0 }); this.lean2 = new Spring(9.5, .85); this.turn = new Spring(14, 1); this.fork = new Spring(15, .42); }
   draw(v) {
     const back = v < -.05; v = Math.abs(v); const c = this.ctx, mph = this.unit === 'km/h' ? v * 3.6 : v * 2.237, n = String(Math.round(mph)); c.fillStyle = '#05070a'; c.fillRect(0, 0, 512, 320); c.fillStyle = '#eef4ff'; c.textAlign = 'right'; c.font = '600 214px "Roboto Condensed","Avenir Next Condensed","Arial Narrow",Arial,sans-serif'; c.fillText(n, 316, 214); c.textAlign = 'left'; c.font = '600 58px Roboto,Arial,sans-serif'; c.fillText(this.unit || 'mph', 340, 212);
     c.strokeStyle = '#eef4ff'; c.lineWidth = 6; c.strokeRect(366, 50, 84, 40); c.fillRect(450, 60, 9, 20); c.fillRect(375, 59, 24, 22); c.fillRect(405, 59, 24, 22); for (let i = 0; i < 16; i++) { c.fillStyle = i < Math.round(v / 9.5 * 16) ? '#eef4ff' : '#2a313b'; c.fillRect(48 + i * 26.4, 258, 19, 20); } if (back) { c.fillStyle = '#ffb257'; c.textAlign = 'left'; c.font = '700 96px Roboto,Arial,sans-serif'; c.fillText('R', 48, 120); } this.scr.needsUpdate = true;
@@ -63,11 +64,11 @@ export class Bike {
       if (!k.pedal && this.v < 0) a += 2.2; }
     if (this.bent && sp > .1) a -= Math.sign(this.v) * .25 * this.bent * (1 + Math.sin(this.parts.wheelF.rotation.x)); const b = this.brk * (up ? 3.2 : 5.6) * (this.slick || 1) * dt, v0 = this.v; let v = this.v + a * dt; if (b) v = Math.abs(v) <= b ? 0 : v - Math.sign(v) * b; if (!k.pedal && !this.rev && Math.abs(v) < .04) v = 0; if (v0 < 0 && v > 0 && !k.pedal) v = 0; this.v = v; const acc = (v - v0) / dt;
     // ---- steering: the thumb asks, the bars ease over, the rider leans in first and the bike follows. Grip sets how tight it can turn at speed
-    const ask = k.left - k.right, rate = ask === 0 ? 4.6 : Math.sign(ask) !== Math.sign(this.st) && Math.abs(this.st) > .02 ? 7 : 2.9; this.st += Math.max(-rate * dt, Math.min(rate * dt, ask - this.st));
-    const s = this.st * (.5 + .5 * Math.abs(this.st)), most = Math.min(.56, 3.7 * (this.slick || 1) / Math.max(sp, 1) ** 2) * (up ? .4 : 1); let want = s * most;
+    const ask = k.left - k.right; this.st = steer(this.st, ask, sp, dt);
+    const s = bite(this.st), most = curve(sp, .62, 4.9 * (this.slick || 1)) * (up ? .4 : 1); let want = s * most;
     if (this.assist !== false && !ask && this.v > 2 && Math.abs(this.st) < .3) { const e = wrap(this.yaw - Math.round(this.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .24) want -= e * Math.min(.55, this.v * .09) / Math.max(this.v, 2); }   // settles along the street once it is nearly straight
     if (this.bent && sp > .4) want += .05 * this.bent * Math.sin(this.parts.wheelF.rotation.x * 1) / (1 + sp * .4);
-    this.k = this.turn.to(want, dt); const lean = Math.atan(want * sp * sp / g); this.lean2.to(lean + (sp < 2 ? Math.sin(this.t * 2.1) * .010 * (1 - sp / 2) * (sp > .1 ? 1 : 0) : 0), dt); this.ln = this.lean2.x;
+    this.k = this.turn.to(want, dt); const lean = tilt(want * sp * sp, .62); this.lean2.to(lean + (sp < 2 ? Math.sin(this.t * 2.1) * .010 * (1 - sp / 2) * (sp > .1 ? 1 : 0) : 0), dt); this.ln = this.lean2.x;
     // ---- move in small steps so nothing thin can be jumped over
     const n = Math.max(1, Math.ceil(sp * dt / .06)); let shove = 0;
     for (let i = 0; i < n; i++) {

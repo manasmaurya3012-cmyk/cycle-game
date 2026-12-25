@@ -4,6 +4,13 @@ Last update: 25 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Mudna (steering) tez, aur "Turning" slider (25 Dec 2026) – HO GAYA
+- **User ki maang:** gaadiyan mudti hi nahi thi; sab ki steering tez, dheere me tang mod, tez speed par sthir; Settings me "Turning" slider (Low se Very high), turant asar, yaad rahe; default pehle se tez.
+- **`src/turn.js` (naya):** `curve(speed, tight, grip)` = us speed par sabse tang mod, `steer()` = button ka asar kitni jaldi, `lock()` = pahiya kitna ghoomta hai (bus/truck .86, van .78, car .68 rad), `tilt()` = do-pahiya ka jhukna. Cycle, bike, scooter, car, van, bus sab isi se. `turning.k` = slider (`S.turn`, .4 se 2, default 1; purana ehsaas ~.45). Traffic, police, helicopter, boat par asar nahi.
+- **Naap, aadhe chakkar ki chaudai pehle > ab:** car 30 km/h 18 > 8 m, 50 km/h 51 > 23 m, 120 km/h 293 > 195 m; cycle 20 km/h 17 > 6 m; scooter 50 km/h 50 > 22 m; van 50 km/h 69 > 31 m; bus 20 km/h 16.5 > 9.7 m.
+- **Tests:** `tools/uturn.cjs circle|road`, `tools/turning.cjs slider|old`; soak, touch theek. Bus dono taraf khadi gaadiyon wali sadak par ek baar me U-turn nahi leti (10.4 m lambi), chauraha chahiye.
+- **Wapas jaane ke liye:** commit `eadc308`.
+
 ## Khadi gaadiyan, cycle, din-raat, barf (25 Dec 2026) – HO GAYA
 - **User ki maang (9 baatein):** cycle saath na aaye, wahi rahe jahan chhodi; spawn wala group (3 bike, scooter, car) hatao; gaadiyan poore map par parking lot aur sadak kinare, kabhi lane / footpath / deewar / paani me nahi; bahut zyada (normal car sabse zyada, bike, scooter, cycle, taxi, van, bus); 7 detail wali cars zyada tar airport par; oonchi imaraton ke paas zyada scooter; sab chalne layak, sirf paas wali load; ek din-raat = 30 asli minute; barf bilkul nahi.
 - **`src/lots.js`** (123 parking lot, data) `tools/lots.cjs` se bana (map badle to dobara chalao). **`src/parking.js`**: `clearing(P)` ghaas/ped/lamp hataata hai, `settle(P)` gaadiyan rakhta hai > `P.cars`, `P.bikes`, `P.cycles`, `P.parks`. `CAR` / `W` = kis kism ki kitni, `quiet` = sadak kinara kitna bhara, `high()` = oonchi imarat (60 m+), `luxe()` = 7 detail wali cars (30 airport par, 8 baaki jagah). `city.js` lot ka asphalt aur lines banata hai (`M.lot`), `map.js` naksha par.

@@ -7,6 +7,7 @@ import { keys } from './input.js';
 import { Spring, ease, wrap } from './physics.js';
 import { rng } from './plan.js';
 import { quality } from './quality.js';
+import { steer, bite, curve, lock } from './turn.js';
 import { ways, lanes, along } from './ways.js';
 import { bus, truck, policeTop, ambTop, SPEC, FEEL2, join } from './vehicles.js';
 import { dent, cloned } from './fx.js';
@@ -54,11 +55,11 @@ export class Cars {
   // ---------------------------------------------------------- driving
   drive(dt) {
     const c = this.me, k = c.hp > 0 && !c.wet ? keys : { ...keys, pedal: 0, brake: c.wet ? 0 : keys.brake && c.v > 0 ? 1 : 0 }, sl = this.slick || 1, pw = .5 + .5 * Math.min(1, c.hp / 60), f = { ...c.f, g: c.f.g * sl, b: c.f.b * (.25 + .75 * sl), a: c.f.a * pw * (.4 + .6 * sl) }, s = c.s, W = this.world, sp = Math.abs(c.v), v0 = c.v; const gas = k.pedal, brake = k.brake; if (!brake) { c.fresh = sp < .4; c.rev = false; c.hold = 0; } else if (sp < .15) c.hold += dt; if (brake && !gas && (c.rev || (sp < .2 && (c.fresh || c.hold > .28)))) c.rev = true; if (gas) c.rev = false;
-    c.ped = ease(c.ped || 0, gas || c.rev ? 1 : 0, 6, dt); let a = 0; const slip = Math.min(1, Math.abs(c.k || 0) * c.v * c.v / f.g); if (c.rev) a = c.v > -6 ? -2.9 * c.ped : 0; else if (gas) a = c.v < -.1 ? f.b : f.a * c.ped * Math.max(0, 1 - (Math.max(0, c.v) / f.top) ** 1.5) * (1 - .25 * slip); let b = (brake && !c.rev ? f.b : 0) + (.25 + .0016 * sp * sp + (gas || c.rev ? 0 : .9 + .03 * sp)); b = b * dt; let v = c.v + a * dt; v = Math.abs(v) <= b && !gas && !c.rev ? 0 : v - Math.sign(v) * Math.min(Math.abs(v), b * (gas && v > 0 ? .4 : 1)); if (v0 > .1 && v < 0 && !c.rev) v = 0; c.v = v; c.brakeOn = !!brake && !c.rev; const acc = (v - v0) / dt;
-    // steering: lock shrinks with speed so the tyres are never asked for more than they hold
-    const ask = k.left - k.right, wb = s.axF - s.axR, rate = ask ? (Math.sign(ask) !== Math.sign(c.st) && Math.abs(c.st) > .05 ? 5.5 : 2.5) : 3.8; c.st += Math.max(-rate * dt, Math.min(rate * dt, ask - c.st)); const lim = Math.min(.60, Math.atan(wb * f.g / Math.max(sp, 1) ** 2)); let want = c.st * (.45 + .55 * Math.abs(c.st)) * lim;
+    c.ped = ease(c.ped || 0, gas || c.rev ? 1 : 0, 6, dt); let a = 0; const slip = Math.min(1, Math.abs(c.k || 0) * c.v * c.v / f.g); if (c.rev) a = c.v > -6 ? -2.9 * c.ped : 0; else if (gas) a = c.v < -.1 ? f.b : f.a * c.ped * Math.max(0, 1 - (Math.max(0, c.v) / f.top) ** 1.5) * (1 - .55 * slip); let b = (brake && !c.rev ? f.b : 0) + (.25 + .0016 * sp * sp + (gas || c.rev ? 0 : .9 + .03 * sp)); b = b * dt; let v = c.v + a * dt; v = Math.abs(v) <= b && !gas && !c.rev ? 0 : v - Math.sign(v) * Math.min(Math.abs(v), b * (gas && v > 0 ? .4 : 1)); if (v0 > .1 && v < 0 && !c.rev) v = 0; c.v = v; c.brakeOn = !!brake && !c.rev; const acc = (v - v0) / dt;
+    // steering: turn.js says how far the wheels may go at this speed
+    const ask = k.left - k.right, wb = s.axF - s.axR; c.st = steer(c.st, ask, sp, dt); let want = bite(c.st) * Math.min(1, Math.atan(wb * curve(sp, lock(s), f.g)));
     if (c.hp < 50 && c.v > 3) want += (c.bias ||= (this.R() < .5 ? -1 : 1) * .012) * (1 - c.hp / 60);
-    if (this.assist !== false && !ask && c.v > 4 && Math.abs(c.st) < .25) { const e = wrap(c.yaw - Math.round(c.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .16) want -= e * Math.min(.10, 1.4 / c.v); } c.steer = ease(c.steer, want, 12, dt); c.k = Math.tan(c.steer) / wb;
+    if (this.assist !== false && !ask && c.v > 4 && Math.abs(c.st) < .25) { const e = wrap(c.yaw - Math.round(c.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .16) want -= e * Math.min(.10, 1.4 / c.v); } c.steer = ease(c.steer, want, 16, dt); c.k = Math.tan(c.steer) / wb;
     const n = Math.max(1, Math.ceil(sp * dt / .12)); let hit = 0, H = null;
     for (let i = 0; i < n; i++) {
       const h = dt / n, r = s.axR; let rx = c.x - Math.sin(c.yaw) * r, rz = c.z - Math.cos(c.yaw) * r; c.yaw += c.v * c.k * h; rx -= Math.sin(c.yaw) * c.v * h; rz -= Math.cos(c.yaw) * c.v * h; c.x = rx + Math.sin(c.yaw) * r; c.z = rz + Math.cos(c.yaw) * r; let shove = 0;

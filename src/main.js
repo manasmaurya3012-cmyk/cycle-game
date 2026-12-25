@@ -48,8 +48,9 @@ import { Pets } from './pets.js';
 import { Life } from './life.js';
 import { Photo } from './photo.js';
 import { Radio, STATIONS } from './music.js';
+import { turning } from './turn.js';
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), DEV = Q.has('dev');
-const S = { exposure: 1.42, sun: 2.05, fill: 1.0, bloom: .30, wet: .45, haze: .0003, shadows: true, shadowSize: 1024, fov: 56, height: 1.54, back: .43, tilt: -.115, bob: 1, unit: 'mph', assist: true, showFps: false, lite: false, cars: 14, people: 1, swipe: 1, auto: true, gfx: 'auto', found: '', scale: 1.25, hour: 17, dusk: 0, cycle: true, weather: 'clear', autoWeather: true, vol: 1, voice: true, radio: true, station: 0, music: .7 };
+const S = { exposure: 1.42, sun: 2.05, fill: 1.0, bloom: .30, wet: .45, haze: .0003, shadows: true, shadowSize: 1024, fov: 56, height: 1.54, back: .43, tilt: -.115, bob: 1, unit: 'mph', assist: true, showFps: false, lite: false, cars: 14, people: 1, swipe: 1, turn: 1, auto: true, gfx: 'auto', found: '', scale: 1.25, hour: 17, dusk: 0, cycle: true, weather: 'clear', autoWeather: true, vol: 1, voice: true, radio: true, station: 0, music: .7 };
 const stats = { fps: 60, tris: 0, calls: 0 };
 const A = new URL('../assets/', import.meta.url).href;
 
@@ -281,7 +282,7 @@ const glassy = [], leafy = [], LC = new THREE.Color();
 // one of the three levels; 'auto' stands for the one found for this phone
 function graphics(k = S.gfx === 'auto' ? S.found : S.gfx) { const o = quality.tier, T = setTier(k); if (S.gfx === 'auto') S.found = T.k; S.shadows = T.shadow > 0; S.shadowSize = T.shadow || 512; S.lite = T.lite; lodK = T.lod; S.lod = 1; now_ = T.k; if (post) { post.smooth(T.msaa); if (o !== T) { S.scale = Math.min(T.max, devicePixelRatio || 1); resize(); keeper.rest = 2; keeper.cap = 1; } } }
 let now_ = '', frameN = 0; const keeper = new Keeper({ S, resize: () => resize(), say: (t) => say(t, 3200), apply: (k) => { S.found = k; graphics(k); apply(); } });
-function apply() { const want = S.gfx === 'auto' ? S.found : S.gfx; if (want !== now_) graphics(want);  post.fin.uniforms.bloom.value = S.bloom; shared.uFill.value = S.fill; shared.uWet.value = S.wet; if (sky.dusk !== S.dusk) { sky.dusk = S.dusk; sky.set(sky.hour); } light();  sun.castShadow = S.shadows; if (sun.shadow.mapSize.x !== S.shadowSize) { sun.shadow.mapSize.setScalar(S.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; } bike.unit = cars.unit = S.unit; bike.assist = cars.assist = S.assist; motos.assist = S.assist; cfg.sens = S.swipe; volume(S.vol, S.voice);  $('fps').hidden = !S.showFps; if (renderer.domElement.width !== Math.round(W * S.scale)) resize(); }
+function apply() { const want = S.gfx === 'auto' ? S.found : S.gfx; if (want !== now_) graphics(want);  post.fin.uniforms.bloom.value = S.bloom; shared.uFill.value = S.fill; shared.uWet.value = S.wet; if (sky.dusk !== S.dusk) { sky.dusk = S.dusk; sky.set(sky.hour); } light();  sun.castShadow = S.shadows; if (sun.shadow.mapSize.x !== S.shadowSize) { sun.shadow.mapSize.setScalar(S.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; } bike.unit = cars.unit = S.unit; bike.assist = cars.assist = S.assist; motos.assist = S.assist; cfg.sens = S.swipe; turning.k = S.turn; volume(S.vol, S.voice);  $('fps').hidden = !S.showFps; if (renderer.domElement.width !== Math.round(W * S.scale)) resize(); }
 
 const high = () => !!fly && fly.p[1] > 12;      // looking down from far above
 function lod() { const y = -cam.position.z, x = cam.position.x, k = lodK * S.lod, wide = high() ? 5 : 1, h = Math.max(0, cam.position.y - 16) * .7; if (T.world.visible) for (const l of lods) { const d = Math.hypot(Math.max(l.z0 - y, y - l.z1, 0), Math.max(l.x0 - x, x - l.x1, 0), h), far = d > 30 * k; l.o.visible = l.k === 'hi' ? !far : l.k === 'lo' ? far : d < (l.lf ? 220 : Math.min(+l.k, 100) * .7) * k * wide; } }
