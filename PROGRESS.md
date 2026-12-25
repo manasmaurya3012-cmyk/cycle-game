@@ -4,6 +4,14 @@ Last update: 25 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Sab insaan naye (25 Dec 2026)
+- **User ki maang:** player: jawan ladka, wavy brown hair, beige sweatshirt, navy jogger, safed sneakers (apna chehra, photo wale ki copy nahi); industrial area me mazdoor (peela helmet, orange vest, navy suit, kaale boots); baaki jagah aam log; alag umar, rang, baal, body, kapde; toota sharir (gardan gayab) theek; asli chalna, khada hona, baat, kaam; 45+ fps.
+- **Player:** `tools/hero2.py` > `assets/man.bin/.json/.webp`. `src/hero.js`, `src/moves.js` (khade haath dheele). Pehle nazar (first person) me nange haath aur beige aasteen: `src/bike.js`; dukaan ke kapde ka rang aasteen par bhi (`src/game.js` `dress`).
+- **Baaki 33 log:** kaun kaun hai `tools/crowdcfg.py`; kapde `tools/wardrobe.py`; sharir `tools/folk.py`. Banane ka tareeka: `SCRATCH=dir python tools/crowd.py [number]` > `tools/crowdpack.py` > `sh tools/sizes.sh` > `node tools/people.cjs` (0 broken aana chahiye). Movement: `tools/clips.py` (CMU mocap). MakeHuman packs git me nahi hain (README > Credits me naam).
+- **`src/folk.js`:** 3 level (paas ~5,500, beech 1,500, door 460 triangle), sab instancing se. Kind 8-14 mazdoor (`WORK`), 15-16 police (`COPS`). `src/people.js` jagah aur kaam baant-ta hai (industrial me 90 % mazdoor, baaki jagah 3.5 %), auzaar haath me. `idleOf`: kind 29 kamar par haath nahi rakhta (jacket ka kandha khulta hai).
+- **Kapde aar-paar na dikhe:** har point ke saath "neeche hai" nishaan, shader use thoda peeche rakhta hai; aur `settle()` andar wali parat sikodta hai.
+- Purane `ped0-7.webp`, `peds.gltf.json` hata diye. `man.gltf.json` game load nahi karta, sirf `tools/mocap.py` padhta hai.
+
 ## Gaadiyon ka sheesha, cracks, darwaze, interior (25 Dec 2026) – HO GAYA
 - **User ki maang:** har gaadi (traffic bhi) ka sheesha saaf aur halka tinted, andar ka interior aur driver bahar se dikhe, din-raat; takkar par sheeshe me asli jaise cracks, zor ki takkar par faile, garage theek kare; "Drive"/"Exit" par darwaza khule, player baithe/utre; khaali khol kabhi na dikhe. Gaadiyon ki shape, rang aur premium interior nahi badle.
 - **`src/glass.js` (naya):** `glassMaterial` (sab ka sheesha), `strike` / `stars` / `CRACK` (cracks: gaadi me zyada se zyada 4, `D.hits`), `ROOM` (door ki gaadi me shader se bana andar ka nazara), `DOORV` + `pack` (aam gaadi ka darwaza shader me ghoomta hai). `forceSinglePass` mat hatana: uske bina andar se sheesha safed dhundla hota hai.
@@ -373,7 +381,6 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 5. After any change in `assets/`: `tools/sizes.sh`.
 6. Pictures: `tools/see.cjs` anywhere, `tools/face.cjs` face, `tools/wallsheet.cjs` every kind of wall, `tools/record.cjs` walk, run and jump film.
 7. After baking light again: `node tools/groundmask.mjs ground.f32 && python3 tools/despeck.py ground.f32` (run it once on the fresh files, not on already cleaned ones). After changing the cars: `node tools/carfar.mjs`. Then `tools/sizes.sh`.
-8. The crowd in `assets/peds.gltf.json` was made before a face-slider bug in `tools/human.py` was fixed. Rebuilding it will change their faces slightly.
 
 ## Naya helicopter (23 Dec 2026)
 - Sirf helicopter badla. Free models dekhe: milta-julta model 4.6 lakh faces ka tha aur download ke liye login chahiye tha, isliye Blender me khud banaya: `tools/heli.py` -> `assets/heli.gltf.json` (31k tris), `heli.webp` (peela/kaala), `heli_p.webp` (police), `heli_m.webp` (chamak). Dobara banane par `assets/world.json` ke `sizes` bhi badlo.
