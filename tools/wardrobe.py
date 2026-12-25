@@ -194,7 +194,7 @@ def strap(name, parts, y, h, off, bone, col, n=28, **o):
         for i in range(n): a = i / n * 2 * np.pi; V.append([np.sin(a) * (r[i] + e), y + dy, -.05 + np.cos(a) * (r[i] + e)])
     for j in range(3):
         for i in range(n): a, b = j * n + i, j * n + (i + 1) % n; F.append([a, b, b + n, a + n])
-    return solid(name, V, F, bone, col=col, stiff=1, fit=None, solid=1, edge=0, region='fix', **o), r
+    return solid(name, V, F, bone, col=col, stiff=1, fit=None, solid=1, edge=0, region='fix', **dict(dict(hides=0), **o)), r
 def boxes(name, L, bone, **o):       # little things: (x0, y0, z0, x1, y1, z1, colour)
     V = []; F = []; uv = []; im = Image.new('RGB', (len(L) * 4, 4))
     for k, (x0, y0, z0, x1, y1, z1, col) in enumerate(L):

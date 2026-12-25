@@ -40,13 +40,13 @@ def lod(d, n, eyes=1):
     if n is None: P, W2 = d['p'] * 10, w; T2, U2 = T, U
     else:
         hd = (np.array(json.loads(str(d['J']))['head'])[1] + .02) * 10
-        jj = json.loads(str(d['J'])); lj = [np.array(jj[x]) * 10 for x in ('handL', 'handR', 'footL', 'footR')]; lj += [np.array(jj['shin' + s]) * 4 + np.array(jj['foot' + s]) * 6 for s in 'LR']; lj += [np.array(jj['hand' + s]) * 10 + (np.array(jj['hand' + s]) - np.array(jj['farm' + s])) * 3 for s in 'LR']; nk = [(np.array(jj['neck']) * (1 - t) + np.array(jj['head']) * t) * 10 for t in (.15, .5, .85)]; nn = lambda q: np.min([np.linalg.norm(q - x, axis=1) for x in nk], 0) < .85
+        jj = json.loads(str(d['J'])); lj = [np.array(jj[x]) * 10 for x in ('handL', 'handR', 'footL', 'footR')]; lj += [np.array(jj['shin' + s]) * 4 + np.array(jj['foot' + s]) * 6 for s in 'LR']; lj += [np.array(jj['hand' + s]) * 10 + (np.array(jj['hand' + s]) - np.array(jj['farm' + s])) * 3 for s in 'LR']; fo = [np.array(jj['foot' + s]) * 6 + np.array(jj['toe' + s]) * 4 for s in 'LR']; nk = [(np.array(jj['neck']) * (1 - t) + np.array(jj['head']) * t) * 10 for t in (.15, .5, .85)]; nn = lambda q: np.min([np.linalg.norm(q - x, axis=1) for x in nk], 0) < .85
         kn = [np.array(jj[x]) * 10 for x in ('shinL', 'shinR')]
         def more(q):        # head, neck, wrists and ankles keep more of their points
-            e = np.min([np.linalg.norm(q - x, axis=1) for x in lj], 0); return np.max([(.72 if n > 600 else .25) * (q[:, 1] > hd), .55 * (e < (.45 if n > 600 else .6)), (.3 if n > 600 else .5) * nn(q), .45 * (np.min([np.linalg.norm(q - x, axis=1) for x in kn], 0) < 1.1)], 0)
+            e = np.min([np.linalg.norm(q - x, axis=1) for x in lj], 0); return np.max([(.72 if n > 600 else .25) * (q[:, 1] > hd), (.7 if n > 600 else .55) * (e < (.45 if n > 600 else .6)), (.3 if n > 600 else .5) * nn(q), .45 * (np.min([np.linalg.norm(q - x, axis=1) for x in kn], 0) < 1.1), (.85 if n > 600 else 0) * (np.min([np.linalg.norm(q - x, axis=1) for x in fo], 0) < .75)], 0)
         r = simplify(dict(p=d['p'].astype('f8') * 10, w=w, faces=list(T), fuv=[np.arange(3) + 3 * i for i in range(len(T))], uv=U.reshape(-1, 2).astype('f8'), region='x', edge=.55 if n > 600 else .2), n, more); P, T2, U2, W2 = r['P'], r['T'], r['U'], r['W']
     s = W2[:, :19].sum(1, keepdims=True); W2 = W2 / np.maximum(s, 1e-6); g = W2[:, 19:24].argmax(1); ao = np.clip(W2[:, 24], 0, 1); w = W2[:, :19]; kk = KS[W2[:, 25:].argmax(1)] - 2; P0 = P.copy()
-    if n == MID:
+    if n and n > 600:
         J = {a: np.array(b) * 10 for a, b in json.loads(str(d['J'])).items()}; P, poke = settle(P, T2, w, kk // 2, kk % 2 > 0, J, rounds=2, fr=frames((('walk', 2), ('run', 1), ('talk_a', 1)))[1:], pins=firm(P, kk // 2, J['neck'][1])); print('middle', str(d['name']), poke)
     under = np.zeros(len(P))        # what lies under other clothes is drawn a little further away: no layer can come through the next one
     rk = kk // 2; nn_ = normals(P.astype('f8'), list(T2)); tr = rk[T2].max(1)
@@ -59,8 +59,9 @@ def lod(d, n, eyes=1):
         for i in np.where(rk == r)[0]: under[i] = bv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None or (hv is not None and P[i, 1] > yh and hv.ray_cast(Vector((P[i] - nn_[i] * .3).tolist()), Vector(nn_[i].tolist()), .95)[0] is not None)
     if n is None: N = d['n']
     else: U2, N = reread(d, U2, P0, T2, kk, KS)
+    # near the ground nothing is moved back, or the ground would come through an open shoe
     key = np.concatenate([T2.reshape(-1, 1).astype('f8'), np.round(U2.reshape(-1, 2) * 8192)], 1); u, ix, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); v = T2.reshape(-1)[ix]; uv = U2.reshape(-1, 2)[ix]; I = inv.reshape(-1, 3); a = np.argsort(-w[v], 1)[:, :3]; ww = np.take_along_axis(w[v], a, 1); ww /= ww.sum(1, keepdims=True)
-    q = np.round(ww * 255).astype(int); q[:, 0] += 255 - q.sum(1); I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; return dict(un=under[v], p=P[v] / 10, n=N[v], g=g[v], ao=ao[v], uv=uv, b=a, w=q, i=order_tris(I))
+    q = np.round(ww * 255).astype(int); q[:, 0] += 255 - q.sum(1); I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]; return dict(un=(under * np.clip((P[:, 1] - .6) / 1.0, 0, 1))[v], p=P[v] / 10, n=N[v], g=g[v], ao=ao[v], uv=uv, b=a, w=q, i=order_tris(I))
 def order_tris(I):         # neighbours one after the other: the graphics chip reuses more points
     n = I.max() + 1; at = [[] for _ in range(n)]
     for k, t in enumerate(I): [at[v].append(k) for v in t]

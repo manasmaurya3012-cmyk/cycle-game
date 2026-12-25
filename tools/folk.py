@@ -6,6 +6,7 @@ from human import *
 import cv2, bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from scipy.spatial import cKDTree
 PK = SCRATCH + '/mh/data/'
 # name, parent, where the joint is, MakeHuman bones that belong to it
 RIG = [('hips', None, 'pelvis.L', ['root', 'pelvis.L', 'pelvis.R', 'spine05']), ('spine', 'hips', 'spine04', ['spine04', 'spine03']), ('chest', 'spine', 'spine02', ['spine02', 'spine01', 'breast.L', 'breast.R', 'clavicle.L', 'clavicle.R', 'shoulder01.L', 'shoulder01.R']),
@@ -191,9 +192,20 @@ def restpose(J, curl=1):
 def worldrot(M): return M[:, :3, :3]
 
 # ---------------------------------------------------------------- one figure out of its parts
+def longer(d, p, dy):        # a short tucked shirt goes on further down inside the trousers
+    n = {}; F = d['faces']; y0 = d['p'][np.unique(np.concatenate(F))][:, 1].min(); E = {}
+    for f, u in zip(F, d['fuv']):
+        for a, b, ua, ub in zip(f, np.roll(f, -1), u, np.roll(u, -1)): k = (min(a, b), max(a, b)); E[k] = None if k in E else (int(a), int(b), int(ua), int(ub))
+    P = list(d['p']); Ws = list(d['w']); T = cKDTree(p[:len(W)]); nf = []; nu = []; c = None
+    for e in E.values():
+        if e is None or max(P[e[0]][1], P[e[1]][1]) > y0 + .9 or max(abs(P[e[0]][0]), abs(P[e[1]][0])) > 2: continue
+        for v in e[:2]:
+            if v not in n: q = np.array(P[v]); q = q * [.97, 1, .97] - [0, dy, 0]; n[v] = len(P); P.append(q); Ws.append(W[T.query(q)[1]])
+        a, b, ua, ub = e; nf.append(np.array([b, a, n[a], n[b]])); nu.append(np.array([ub, ua, ua, ub]))
+    print('longer', d['name'], len(nf)); return dict(d, p=np.array(P), w=np.array(Ws), faces=list(F) + nf, fuv=list(d['fuv']) + nu)
 def assemble(p, layers, regions=range(10), skin=None, far=.55, curl=1, open_=()):
     """layers from the inside to the outside. Clears every layer from the ones under it, then drops what nobody can see. Returns the parts, body first."""
-    J = joints(p); B = body(p, [], list(regions)); [e.setdefault('_h', set(e['hide'].tolist())) for e in layers]; B.update(name='body', region='skin', im=skin, hide=np.array([], int)); parts = [B] + layers
+    layers = [longer(e, p, e['longer']) if e.get('longer') else e for e in layers]; J = joints(p); B = body(p, [], list(regions)); [e.setdefault('_h', set(e['hide'].tolist())) for e in layers]; B.update(name='body', region='skin', im=skin, hide=np.array([], int)); parts = [B] + layers
     for i, d in enumerate(parts):           # outer things make room
         if i and d.get('fit', .035) is not None:
             for e in parts[1:i]:
@@ -210,7 +222,10 @@ def assemble(p, layers, regions=range(10), skin=None, far=.55, curl=1, open_=())
                 if c[v] < 4 and T.ray_cast(Vector(d['p'][v] + n[v] * .02), Vector(-n[v]), .14)[0] is not None: part[v] = True; hid[v] |= i > 0 or v in e['_h']
         if i == 0: ok = bare(d['p'], J, open_); hid |= ~ok
         show = np.zeros(len(hid), bool); show[used] = ~hid[used]; show = rings(d['faces'], len(hid), show, 2 if i == 0 else 1)
-        if i == 0: more = rings(d['faces'], len(hid), show, 1); show |= more & ((_G['leg'] + _G['foot'] + _G['uarm'] + _G['farm']) > .6); show &= bare(d['p'], J, open_, .25)
+        if i == 0: more = rings(d['faces'], len(hid), show, 1); show |= more & ((_G['leg'] + _G['foot'] + _G['uarm'] + _G['farm']) > .6); up = (_G['foot'] > .3) & (n[:, 1] > -.05) if 'feet' in open_ else hid & False; show |= rings(d['faces'], len(hid), show & (_G['foot'] > .3), 7) & up; show &= bare(d['p'], J, open_, .25)
+        if i and (d['region'] == 'top' or d.get('kind') == 'top'):        # a shirt that is tucked in goes on under the trousers: leaning back must not open the waist
+            lo = [e for e in parts[i + 1:] + parts[1:i] if e['region'] == 'low' or e.get('kind') == 'low']
+            if lo: yt = np.percentile(np.concatenate([e['p'][np.unique(np.concatenate(e['faces']))] for e in lo])[:, 1], 98); keep = np.zeros(len(hid), bool); keep[used] = True; show |= keep & (np.abs(d['p'][:, 1] - yt) < 1.0) & (np.abs(d['p'][:, 0]) < 1.9) & (d['w'][:, _ARM].sum(1) < .4)
         k = [j for j, f in enumerate(d['faces']) if show[f].all()]; stat[d['name']] = (len(k), len(d['faces'])); d['faces'] = [d['faces'][j] for j in k]; d['fuv'] = [d['fuv'][j] for j in k]
         m = part & (hid | part); d['p'] = d['p'].copy(); d['p'][m] -= n[m] * (.05 if i == 0 else .08)       # edges that go under something lie a little deeper
     return [d for d in parts if len(d['faces'])], J, stat
