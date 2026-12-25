@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright'), [, , part = 'slider', pic] 
   const open = async () => { await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?scale=.3&gfx=low`); await p.waitForFunction(() => window.game && !document.getElementById('go').disabled, null, { polling: 300 }); await p.locator('#go').tap(); await p.waitForFunction(() => document.getElementById('start').hidden); await p.waitForTimeout(300); };
   let n; const row = p.locator('label.set', { hasText: 'Turning' });
   await open(); const d = await p.evaluate(() => ({ s: window.game.S.turn })); say(d.s === 1, 'starts at ' + d.s);
-  const now = () => p.evaluate(async () => { const { curve, turning } = await import('/src/turn.js'); return { S: window.game.S.turn, k: turning.k, c: +curve(14, .3, 7.6).toFixed(4), kept: JSON.parse(localStorage.getItem('kesar-bay-1'))?.set?.turn }; });
+  const now = () => p.evaluate(async () => { const { curve, turning } = await import(new URL('src/turn.js', location.href).href); return { S: window.game.S.turn, k: turning.k, c: +curve(14, .3, 7.6).toFixed(4), kept: JSON.parse(localStorage.getItem('kesar-bay-1'))?.set?.turn }; });
   if (part === 'slider') { await p.evaluate(() => { window.game.ui.show('set'); }); await row.waitFor(); const i = row.locator('input'); if (pic) await p.screenshot({ path: pic });
   const word = () => row.locator('em').textContent(), one = await now();
   const box = await i.boundingBox(); await p.touchscreen.tap(box.x + box.width - 3, box.y + box.height / 2); await p.waitForTimeout(200); n = await now(); say(n.S === 2 && n.k === 2 && n.c > one.c * 1.6 && n.kept === 2, `tap at the right end: ${await word()} ${JSON.stringify(n)}`);

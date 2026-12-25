@@ -65,7 +65,7 @@ export class Bike {
     if (this.bent && sp > .1) a -= Math.sign(this.v) * .25 * this.bent * (1 + Math.sin(this.parts.wheelF.rotation.x)); const b = this.brk * (up ? 3.2 : 5.6) * (this.slick || 1) * dt, v0 = this.v; let v = this.v + a * dt; if (b) v = Math.abs(v) <= b ? 0 : v - Math.sign(v) * b; if (!k.pedal && !this.rev && Math.abs(v) < .04) v = 0; if (v0 < 0 && v > 0 && !k.pedal) v = 0; this.v = v; const acc = (v - v0) / dt;
     // ---- steering: the thumb asks, the bars ease over, the rider leans in first and the bike follows. Grip sets how tight it can turn at speed
     const ask = k.left - k.right; this.st = steer(this.st, ask, sp, dt);
-    const s = bite(this.st), most = curve(sp, .62, 4.9 * (this.slick || 1)) * (up ? .4 : 1); let want = s * most;
+    const s = bite(this.st), most = curve(sp, .62, 6.4 * (this.slick || 1)) * (up ? .4 : 1); let want = s * most;
     if (this.assist !== false && !ask && this.v > 2 && Math.abs(this.st) < .3) { const e = wrap(this.yaw - Math.round(this.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .24) want -= e * Math.min(.55, this.v * .09) / Math.max(this.v, 2); }   // settles along the street once it is nearly straight
     if (this.bent && sp > .4) want += .05 * this.bent * Math.sin(this.parts.wheelF.rotation.x * 1) / (1 + sp * .4);
     this.k = this.turn.to(want, dt); const lean = tilt(want * sp * sp, .62); this.lean2.to(lean + (sp < 2 ? Math.sin(this.t * 2.1) * .010 * (1 - sp / 2) * (sp > .1 ? 1 : 0) : 0), dt); this.ln = this.lean2.x;
