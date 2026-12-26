@@ -48,7 +48,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;hei
 #err{margin:8px 0 0;color:#ffc2d6;text-shadow:0 1px 6px #14072f}#err button{margin-left:12px;vertical-align:middle}#err:empty{display:none}
 
 /* ---- the main menu: cards over the evening city. The chosen card has the white border */
-#start.home{background:linear-gradient(115deg,#24104ff0,#5a2aa3c4 55%,#ff4f8b8c)}#start.home .logo{position:absolute;left:var(--l);top:clamp(9px,2.9cqh,13px);--u:clamp(32px,10.4cqh,46px)}
+#start.home{background:linear-gradient(115deg,#24104ff0,#5a2aa3c4 55%,#ff4f8b8c)}#start.home .logo{position:absolute;left:var(--l);top:clamp(9px,2.9cqh,13px);--u:clamp(30px,9.2cqh,42px)}
 #menu{position:absolute;inset:0}.top2{position:absolute;right:var(--r);top:clamp(9px,2.9cqh,13px);display:flex;gap:8px}.top2 button{display:flex;align-items:center;gap:8px;height:clamp(36px,10.4cqh,44px);padding:2px 15px 0 12px;border-radius:10px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;transition:transform .16s var(--pop);animation:fadein .5s .2s backwards}.top2 svg{width:20px;height:20px;margin-top:-2px}
 .cards{position:absolute;left:var(--l);right:var(--r);top:clamp(56px,16.4cqh,74px);bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1.72fr .66fr .66fr 1.26fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(8px,2.4cqh,11px)}
 .pc{position:relative;overflow:hidden;min-width:0;border-radius:12px;text-align:left;background:var(--deep);touch-action:manipulation;transition:transform .2s var(--ease);animation:rise .55s var(--ease) backwards;animation-delay:calc(.07s*var(--i) + .12s)}.pc.main,.pc.who{grid-row:1/4}.pc:active{transform:scale(.98)}
