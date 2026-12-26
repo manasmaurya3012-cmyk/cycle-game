@@ -9,8 +9,6 @@ def get(n):
     f=f'art/z/{n}.pkl'
     if os.path.exists(f) and os.path.getmtime(f)>max(os.path.getmtime(f'art/c/{n}_0.png'),os.path.getmtime('art/ink.py')): C[n]=pickle.load(open(f,'rb')); return C[n]
     per=n[0:2] in('b_','f_'); sc=n.startswith('sky') or n=='street'; c,a=pair('art/c/'+n,not sc)
-    if n=='b_sunny':
-        a=a*(1-poly_a(*a.shape,[(655,600),(700,540),(790,480),(850,520),(850,668),(770,655),(700,640)])); a=a*(1-poly_a(*a.shape,[(180,560),(262,612),(235,690),(150,650)]))
     if not sc: c,a=crop(c,a)
     if per: o=toon(c,a,n=6,it=6,rim=-9,shade=.5,sat=1.3,gam=.80,sig=1.3)
     elif sc: o=toon(c,a,n=6,it=3,shade=.35,sig=.9,line=.8)

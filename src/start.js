@@ -1,6 +1,7 @@
 // What comes before the game: the loading picture with its tips, the main menu over the evening city, and the page where one chooses who to be.
-import { $, el, btn, put, num, line, ask, more } from './flat.js';
+import { $, el, btn, put, num, line, ask } from './flat.js';
 import { WHO, whoIs } from './who.js';
+import { Closet } from './closet.js';
 import { STORY, JOBS } from './tasks.js';
 const TIPS = ['Take any car, bike or boat you see in the city.', 'Hold drift in a bend, then nitro on the way out.', 'Stop at a garage: it repairs your vehicle.', 'Police behind you? Break the line of sight and wait.', 'Jobs and races pay coins. Coins buy vehicles.', 'Your own vehicle comes to you. Look in My vehicles.', 'Twenty golden tops are hidden in Harbor City.', 'You can swim. Stairs and beaches lead out again.', 'Settings, Edit controls: put every button where you like it.', 'Dodge just before the punch lands.', 'The metro takes you across the bay in a minute.', 'Pictures from the phone camera land in your gallery.'];
 const SIGN = { go: '<path d="M8 5v14l11-7z" fill="currentColor"/>', new: '<path d="M12 5v14M5 12h14"/>', who: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4.500 3.800-6.500 7.500-6.500s6.700 2 7.500 6.500"/>', set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', prev: '<path d="m15 5-7 7 7 7"/>', next: '<path d="m9 5 7 7-7 7"/>' };
@@ -30,7 +31,7 @@ export class Start {
     if (this.has) small('new', 'New Game', () => ask('Start a new game?', 'Your coins, vehicles and story will be erased.', 'Keep my game', 'Erase and start', () => this.play(true))); small('set', 'Settings', () => { this.wake(); R.className = 'away'; G.ui.show('set'); }); M.replaceChildren(top, C);
   }
   // somebody else, in what they wore last
-  put(w) { const g = this.G.game; g.outfit(w, Math.max(-1, g.s.look[w.id] ?? 0)); }
+  put(w) { this.G.game.be(w.id); }
   wake() { if (!this.heard) { this.heard = true; this.sound(); } }
   // saves although one is in the menu; the place and the hour of the game stay as they were
   keep() { const g = this.G.game; g.off = this.off; g.save(); g.off = true; }
@@ -50,10 +51,10 @@ export class Start {
   }
   list() {
     const G = this.G, g = G.game, W = whoIs(g.s.who), i = WHO.indexOf(W), top = el('div', 'rtop'), info = el('div', 'rinfo'), side = el('div', 'rside'), foot = el('div', 'rbuy'), go = (d) => { this.put(WHO[(i + d + WHO.length) % WHO.length]); this.list(); }, arrow = (k, c, d, n) => { const b = btn('', 'rgo ' + c, () => go(d)); b.innerHTML = SIGN[k]; b.setAttribute('aria-label', n); return b; };
-    top.append(el('b', '', 'Character'), el('span', 'cash', '¤' + num(g.s.money)), btn('Back', 'x', () => this.leave())); info.append(el('small', '', `${i + 1} of ${WHO.length}`), el('b', '', W.n), el('p', '', W.about)); side.append(el('small', '', 'Outfits')); const L = el('div'); G.ui.outfits(L, W, () => { put(top.children[1], '¤' + num(g.s.money)); }); side.append(L); more(side); foot.append(btn('Play as ' + W.n, 'go wide', () => this.leave())); this.who.replaceChildren(this.pad, top, info, side, foot, arrow('prev', 'l', -1, 'Person before'), arrow('next', 'r', 1, 'Next person'));
+    top.append(el('b', '', 'Character'), el('span', 'cash', '¤' + num(g.s.money)), btn('Back', 'x', () => this.leave())); info.append(el('small', '', `${i + 1} of ${WHO.length}`), el('b', '', W.n), el('p', '', W.about)); const C = this.closet = new Closet(G, () => put(top.children[1], '¤' + num(g.s.money))); side.classList.add('closet'); side.append(C.root); foot.append(btn('Play as ' + W.n, 'go wide', () => this.leave())); this.who.replaceChildren(this.pad, top, info, side, foot, arrow('prev', 'l', -1, 'Person before'), arrow('next', 'r', 1, 'Next person'));
   }
   turn(dt) {
     const G = this.G, P = G.room.spot, m = G.me; if ((this.idle += dt) > 0) this.a += dt * .45; m.yaw = m.cy = this.a; G.room.disc(P.x, P.y, .95); const e = .06, d = 3.35, sa = Math.sin(P.az), ca = Math.cos(P.az), h = m.y, u = .22, X = P.x - u * ca, Z = -P.y - u * sa; G.game.view = [X + sa * d, h + 1.02 + e, Z - ca * d, X, h + .90, Z];
   }
-  leave() { if (this.page !== 'who' || this.going) return; this.going = true; this.dark(() => { const G = this.G, g = G.game; this.going = false; this.who.remove(); G.room.disc(); g.view = null; g.hold = false; if (this.pos) G.go(...this.pos); else G.go(0, 0, 0); this.evening(HOUR); this.t = 0; this.show(); }); }
+  leave() { if (this.page !== 'who' || this.going) return; this.going = true; this.G.game.dress(); this.dark(() => { const G = this.G, g = G.game; this.going = false; this.who.remove(); G.room.disc(); g.view = null; g.hold = false; if (this.pos) G.go(...this.pos); else G.go(0, 0, 0); this.evening(HOUR); this.t = 0; this.show(); }); }
 }

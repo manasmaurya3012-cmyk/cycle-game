@@ -2,33 +2,22 @@
 // capture (moves.js); on the bike, hands and feet reach their targets (grips, pedals, pavement) with two-bone IK.
 // Everything in here works in the figure's own space: +z is forward, +x is the figure's left, y is up, metres / K.
 import * as THREE from 'three';
-import { bake } from './materials.js';
 import { makeSkinned } from './peds.js';
 import { Moves } from './moves.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), D = Math.PI / 180, X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
 export const K = 1.04;                                   // 1.78 m tall
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const T1 = V(), T2 = V(), T3 = V(), T4 = V(), M = new THREE.Matrix4(), QA = Q(), QB = Q(), QC = Q();
+const T1 = V(), T2 = V(), T3 = V(), T4 = V(), M = new THREE.Matrix4(), QA = Q(), QB = Q(), QC = Q(), ID = new THREE.Matrix4(), BALL = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2);
 function basis(d, h, out) { T1.copy(d).negate().normalize(); T2.copy(h).addScaledVector(T1, -h.dot(T1)).normalize(); T3.crossVectors(T2, T1); return out.setFromRotationMatrix(M.makeBasis(T2, T1, T3)); }
 const euler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
 export class Pose { constructor(n) { this.g = Array.from({ length: n }, Q); this.hip = V(); } copy(p) { p.g.forEach((q, i) => this.g[i].copy(q)); this.hip.copy(p.hip); return this; } mix(p, t) { p.g.forEach((q, i) => this.g[i].slerp(q, t)); this.hip.lerp(p.hip, t); return this; } }
-// one part of man.bin (tools/hero2.py)
-function mesh_(buf, [at, n, ni]) { const g = new THREE.BufferGeometry(), A = (C, o, s, norm) => new THREE.BufferAttribute(new C(buf, at + n * o, n * s), s, norm); for (const [k, ...a] of [['position', Float32Array, 0, 3], ['normal', Int8Array, 12, 4, true], ['_a', Uint8Array, 16, 4], ['uv', Uint16Array, 20, 2, true], ['skinIndex', Uint8Array, 24, 4], ['skinWeight', Uint8Array, 28, 4, true]]) g.setAttribute(k, A(...a)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, at + n * 32, ni), 1)); return g; }
 export class Hero {
+  // T: bones.json holds the figure the movements were recorded on (joints, ends, rig). What one sees are the parts that cast.js puts on (wears)
   constructor(scene, T) {
-    // clothes from the shop: every point knows which cloth it belongs to and can be dyed; the weave and the folds stay
-    const D = T.man_j, wear = this.wear = {}; for (const k of ['hood', 'jean', 'tee', 'shoe']) wear[k] = { value: new THREE.Vector4(0, 0, 0, 0) }; const cut = this.cut = { value: 0 }, L = D.lum, vis = { vpars: 'attribute vec4 _a; varying vec2 vGa;', vmain: 'vGa = vec2(_a.x, _a.y/255.);' };      // cut: nothing of the body nearer to the eye than this is drawn (looking out of its own eyes)
-    const body = bake(new THREE.MeshStandardMaterial({ map: T.man, normalMap: T.man_n, normalScale: new THREE.Vector2(1, 1), roughnessMap: T.man_r, roughness: 1, metalness: 0, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'man2', uniforms: { hood: wear.hood, jean: wear.jean, tee: wear.tee, shoe: wear.shoe, uCut: cut }, ...vis, pars: 'varying vec2 vGa; uniform vec4 hood, jean, tee, shoe; uniform float uCut;', normal: 'bakedAmb = bakedAmb*2.0 + .02 + uNight*.015;',
-      albedo: `if (dot(vViewPosition, vViewPosition) < uCut*uCut) discard; { float l = dot(diffuseColor.rgb, vec3(.3, .55, .15)); int g = int(vGa.x + .5); vec4 c = g == 1 ? hood : g == 2 ? jean : g == 3 ? tee : shoe; float m = g == 1 ? ${L.top} : g == 2 ? ${L.low} : g == 3 ? ${L.tee} : ${L.shoes}; if (g > 0) diffuseColor.rgb = mix(diffuseColor.rgb, c.rgb*clamp(l/m, .3, 1.5), c.a); diffuseColor.rgb *= g == 0 ? .62 + .38*vGa.y : .40 + .60*vGa.y; }` });
-    // hair: lies along its strands, so it shines in two bands across them (Kajiya-Kay); edges smoothed by the multisampling
-    const hair = bake(new THREE.MeshStandardMaterial({ map: T.manhair, bumpMap: T.manhair, bumpScale: 3, roughness: .70, alphaTest: .40, alphaToCoverage: true, side: THREE.DoubleSide }), 'dyn', { sky: false, tint: false, key: 'manh3', ...vis, pars: 'varying vec2 vGa;', normal: 'normal *= faceDirection; bakedAmb = bakedAmb*2.4 + .02;', albedo: 'float hLash = step(.4375, vMapUv.y)*step(vMapUv.y, .5625); diffuseColor.rgb *= .30 + .70*vGa.y;',
-      post: `if (hLash < .5) { vec3 e1 = dFdx(vViewPosition), e2 = dFdy(vViewPosition); vec2 u1 = dFdx(vMapUv), u2 = dFdy(vMapUv); vec3 hT = (e2*u1.x - e1*u2.x)*sign(u1.x*u2.y - u1.y*u2.x); hT = normalize(hT - normal*dot(hT, normal) + 1e-6); float hS = dot(texture2D(map, vMapUv).rgb, vec3(5.));
-        vec3 hL = directionalLights[0].direction, hV = geometryViewDir, hH = normalize(hL + hV), hTa = normalize(hT + normal*(.10 + .25*(hS - .5))), hTb = normalize(hT - normal*(.16 - .3*(hS - .5))); float a = dot(hTa, hH), b = dot(hTb, hH), up = clamp(inverseTransformDirection(normal, viewMatrix).y*.5 + .55, 0., 1.), nl = smoothstep(-.25, .7, dot(normal, hL))*vGa.y;
-        reflectedLight.directSpecular += directionalLights[0].color*sunMask*sunTint*nl*(vec3(.0060)*pow(max(0., 1. - a*a), 60.) + vec3(.0150, .0085, .0050)*pow(max(0., 1. - b*b), 14.))*(.4 + 1.2*hS); float c = dot(hT, normalize(hV + mat3(viewMatrix)*vec3(0., 1., 0.))); reflectedLight.indirectSpecular += bakedAmb*vec3(.030, .029, .030)*up*vGa.y*pow(max(0., 1. - c*c), 8.)*(.4 + 1.2*hS); }` });
-    for (const [m, k] of [[body, '.30 + .70*step(roughnessFactor, .72)'], [hair, '.18']]) { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.specularColor *= ${k}; material.specularColorBlended *= ${k}; material.specularF90 *= min(.4, ${k});`); }; }   // cloth and hair shine far less than plastic
-    const node = { isMesh: true, geometry: mesh_(T.man_b, D.mesh[0]), userData: D }, { mesh, bones } = makeSkinned(node, body); this.mesh = mesh; this.b = bones;
-    this.hair = new THREE.SkinnedMesh(mesh_(T.man_b, D.mesh[1]), hair); this.hair.frustumCulled = false; this.hair.bind(mesh.skeleton, mesh.bindMatrix); mesh.add(this.hair); mesh.scale.setScalar(K); mesh.castShadow = mesh.receiveShadow = true; this.hair.castShadow = true; scene.add(mesh);
-    this.mats = [body, hair]; this.shade = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    this.cut = { value: 0 };        // nothing of the body nearer to the eye than this is drawn (looking out of its own eyes)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setDrawRange(0, 0); this.shade = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    const node = { isMesh: true, geometry: g, userData: T.bones }, { mesh, bones } = makeSkinned(node, this.shade); this.mesh = mesh; mesh.boundingSphere = BALL; this.b = bones; this.hair = new THREE.Group(); mesh.add(this.hair); this.parts = []; mesh.scale.setScalar(K); scene.add(mesh);
+    for (const s of ['L', 'R']) { const b = bones['ftw' + s] = new THREE.Bone(); bones['farm' + s].add(b); }        // half of the turn of a hand is taken up by the forearm, so that no wrist is wrung
     const { joints, ends, rig } = node.userData; this.names = rig.map((r) => r[0]); this.par = rig.map((r) => this.names.indexOf(r[1])); const I = this.I = {}; this.names.forEach((n, i) => { I[n] = i; }); const J = this.J = {}; for (const k in joints) J[k] = V(...joints[k]); const E = this.E = {}; for (const k in ends) E[k] = V(...ends[k]);
     this.L = {}; for (const s of ['L', 'R']) {        // rest frames of the limbs
       const sx = s === 'L' ? 1 : -1, sub = (a, b) => a.clone().sub(b), u = sub(J['farm' + s], J['uarm' + s]), f = sub(J['hand' + s], J['farm' + s]), t = sub(J['shin' + s], J['thigh' + s]), c = sub(J['foot' + s], J['shin' + s]), eh = u.clone().cross(f).normalize();
@@ -37,23 +26,29 @@ export class Hero {
     }
     this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.m = new Moves(this, T.moves);
   }
-  // ---- another body on the same solver. c: { geo, mat, J, rig } of one of the figures of folk.js, or nothing for his own. Limbs keep their own lengths, so hands still find the bars and feet the pedals
+  // ---- another body on the same solver. c: { J, E, rig } of cast.json. Limbs keep their own lengths, so hands still find the bars and feet the pedals
   frames() {
-    const I = this.I, J = this.J, E = this.E; for (const s of ['L', 'R']) {
-      const sx = s === 'L' ? 1 : -1, sub = (a, b) => a.clone().sub(b), u = sub(J['farm' + s], J['uarm' + s]), f = sub(J['hand' + s], J['farm' + s]), t = sub(J['shin' + s], J['thigh' + s]), c = sub(J['foot' + s], J['shin' + s]), eh = this.own ? u.clone().cross(f).normalize() : V(-1, 0, 0), fd = sub(J['fa' + s], J['hand' + s]), kn = sub(E['pin' + s], E['idx' + s]).normalize(), inv = (d, h) => basis(d, h, Q()).invert();
+    const J = this.J, E = this.E; for (const s of ['L', 'R']) {
+      const sx = s === 'L' ? 1 : -1, sub = (a, b) => a.clone().sub(b), u = sub(J['farm' + s], J['uarm' + s]), f = sub(J['hand' + s], J['farm' + s]), t = sub(J['shin' + s], J['thigh' + s]), c = sub(J['foot' + s], J['shin' + s]), eh = u.clone().cross(f).normalize(), fd = sub(J['fa' + s], J['hand' + s]), kn = sub(E['pin' + s], E['idx' + s]).normalize(), inv = (d, h) => basis(d, h, Q()).invert();
       Object.assign(this.L[s], { u: u.length(), f: f.length(), t: t.length(), c: c.length(), ru: inv(u, eh), rf: inv(f, eh), rt: inv(t, X), rc: inv(c, X), rh: inv(fd, kn), kn, fdir: fd.clone().normalize(), fl: fd.length(), ank: J['foot' + s].y, ball: J['toe' + s].z - J['foot' + s].z, tip: E['toeEnd' + s].z - J['foot' + s].z + .035, th: sub(E['tt' + s], J['ta' + s]).normalize() });
-    } void I;
+    }
   }
   become(c) {
-    if (this.who === c) return; this.who = c; const first = this.first ||= { J: { ...this.J }, E: { ...this.E }, geo: this.mesh.geometry, sk: this.mesh.skeleton, L: { L: { ...this.L.L }, R: { ...this.L.R } } }; this.own = !c;
-    if (!c) { Object.assign(this.J, first.J); Object.assign(this.E, first.E); for (const s of ['L', 'R']) Object.assign(this.L[s], first.L[s]); }
-    else { const j = c.J, at = (n) => V(...j[n]), H = first.J; for (const n in j) this.J[n] = at(n); for (const s of ['L', 'R']) { const sx = s === 'L' ? 1 : -1, ua = at('uarm' + s), h = at('hand' + s), d = h.clone().sub(at('farm' + s)).normalize(), n = V(0, 0, -1).addScaledVector(d, d.z).normalize(), len = (a, b) => H[a + s].distanceTo(H[b + s]); this.J['clav' + s] = V(sx * .022, ua.y + .03, ua.z); const a = this.J['fa' + s] = h.clone().addScaledVector(d, len('fa', 'hand')); this.J['fb' + s] = a.clone().addScaledVector(d, .037); this.J['fc' + s] = a.clone().addScaledVector(d, .066); this.J['ta' + s] = h.clone().addScaledVector(d, .02).addScaledVector(n, -.03); this.J['tb' + s] = this.J['ta' + s].clone().addScaledVector(d, .02).addScaledVector(n, -.02); this.E['idx' + s] = a.clone().addScaledVector(n, -.03); this.E['pin' + s] = a.clone().addScaledVector(n, .03); this.E['tt' + s] = this.J['tb' + s].clone().addScaledVector(d, .03); this.E['toeEnd' + s] = at('toe' + s).add(V(0, 0, .02)); } this.frames(); }
+    if (this.who === c) return; this.who = c; const first = this.first ||= { J: { ...this.J }, L: { L: { ...this.L.L }, R: { ...this.L.R } } }; for (const n in c.J) this.J[n] = V(...c.J[n]); for (const n in c.E) this.E[n] = V(...c.E[n]); this.frames();
     // how each limb of the recordings is turned for the other rest position
-    const C = this.C = c ? this.names.map(() => null) : null; if (C) for (const s of ['L', 'R']) { const a = first.L[s], b = this.L[s]; for (const [n, r] of [['uarm', 'ru'], ['farm', 'rf'], ['thigh', 'rt'], ['shin', 'rc'], ['hand', 'rh'], ['fa', 'rh'], ['fb', 'rh'], ['fc', 'rh']]) C[this.I[n + s]] = a[r].clone().invert().multiply(b[r]); }
-    this.hs = c ? this.J.hips.y / first.J.hips.y : 1; this.names.forEach((n, i) => { const p = this.par[i]; this.b[n].position.copy(this.J[n]); if (p >= 0) this.b[n].position.sub(this.J[this.names[p]]); });
-    const m = this.mesh; this.hair.visible = !c; this.bald = !!c; if (c) { const inv = c.rig.map((n) => new THREE.Matrix4().makeTranslation(-this.J[n].x, -this.J[n].y, -this.J[n].z)); m.skeleton = c.sk ||= new THREE.Skeleton(c.rig.map((n) => this.b[n]), inv); } else m.skeleton = first.sk; this.body = c ? c.mat : this.mats[0]; m.geometry = c ? c.geo : first.geo; if (m.material !== this.shade) m.material = this.body; this.shown = null; this.fade = 0; this.m.reset(); for (const k of ['p', 'p2', 'old']) for (const q of this[k].g) q.identity();
+    const C = this.C = this.names.map(() => null); for (const s of ['L', 'R']) { const a = first.L[s], b = this.L[s]; for (const [n, r] of [['uarm', 'ru'], ['farm', 'rf'], ['thigh', 'rt'], ['shin', 'rc'], ['hand', 'rh'], ['fa', 'rh'], ['fb', 'rh'], ['fc', 'rh'], ['ta', 'rh'], ['tb', 'rh']]) C[this.I[n + s]] = a[r].clone().invert().multiply(b[r]); }
+    this.hs = this.J.hips.y / first.J.hips.y; this.names.forEach((n, i) => { const p = this.par[i]; this.b[n].position.copy(this.J[n]); if (p >= 0) this.b[n].position.sub(this.J[this.names[p]]); }); for (const s of ['L', 'R']) { this.b['ftw' + s].position.copy(this.J['ftw' + s]).sub(this.J['farm' + s]); this.L[s].ax = this.J['hand' + s].clone().sub(this.J['farm' + s]).normalize(); }
+    this.sk = c.sk ||= new THREE.Skeleton(c.rig.map(([n]) => this.b[n]), c.rig.map(([n]) => new THREE.Matrix4().makeTranslation(-this.J[n].x, -this.J[n].y, -this.J[n].z))); this.mesh.skeleton = this.sk; this.shown = null; this.fade = 0; this.m.reset(); for (const k of ['p', 'p2', 'old']) for (const q of this[k].g) q.identity();
   }
-  see(on) { this.mesh.visible = on; } ghost(on) { this.mesh.material = on ? this.shade : this.body || this.mats[0]; this.hair.material = on ? this.shade : this.mats[1]; this.hair.castShadow = !on; }
+  // the parts one sees, from cast.js: [{ part, geo, mat }]. What belongs to the head goes into a group that is hidden when one looks out of its eyes
+  wears(L) {
+    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = true; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null;
+  }
+  see(on) { this.mesh.visible = on; }
+  // seen by nobody, but the shadow stays on the ground
+  ghost(on) { if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
+  // things carried in the hand are only there on foot
+  carry(on) { for (const o of this.parts) if (o.userData.held) o.visible = on; }
   // ---- body parts
   torso(p, hip, pitch, yaw, roll, neck = 0, look = 0) {   // pitch: total forward lean, yaw: shoulders against hips
     const g = p.g, I = this.I; g[I.hips].copy(hip); g[I.spine].copy(hip).multiply(euler(pitch * .4, yaw * .4, roll * .5)); g[I.chest].copy(g[I.spine]).multiply(euler(pitch * .6, yaw * .6, roll * .5)); g[I.neck].copy(g[I.chest]).multiply(euler(neck * .4, look * .4, 0)); g[I.head].copy(g[I.neck]).multiply(euler(neck * .6, look * .6, 0)); g[I.clavL].copy(g[I.chest]).multiply(euler(0, 0, -.13)); g[I.clavR].copy(g[I.chest]).multiply(euler(0, 0, .13));   // relaxed, sloping shoulders
@@ -84,6 +79,7 @@ export class Hero {
   blendFrom(sec = .25) { this.old.copy(this.shown || this.p); this.fade = this.fadeT = sec; }
   apply(dt = 0) {
     let p = this.p; if (this.fade > 0) { this.fade -= dt; const k = sm(0, 1, 1 - Math.max(0, this.fade) / this.fadeT); p = this.p2.copy(this.old).mix(this.p, k); } this.shown = p; const g = p.g; this.names.forEach((n, i) => { const b = this.b[n], q = this.par[i]; if (q < 0) b.quaternion.copy(g[i]); else b.quaternion.copy(g[q]).invert().multiply(g[i]); }); this.b.hips.position.copy(p.hip);
+    if (this.sk) for (const s of ['L', 'R']) { const a = this.L[s].ax, h = this.b['hand' + s].quaternion, d = h.x * a.x + h.y * a.y + h.z * a.z, k = h.w < 0 ? -1 : 1; this.b['ftw' + s].quaternion.set(a.x * d * k, a.y * d * k, a.z * d * k, Math.abs(h.w) + 1e-6).normalize().slerp(QA.identity(), .5); }
   }
   // ---- everything about the bike is a list of targets, so getting on and off can travel between lists
   place(o, q) { this.mesh.position.copy(o); this.mesh.quaternion.copy(q); this.mesh.updateMatrixWorld(true); this.inv = this.mesh.matrixWorld.clone().invert(); }

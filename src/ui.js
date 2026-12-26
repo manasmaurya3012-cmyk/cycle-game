@@ -1,13 +1,13 @@
 // Everything flat while playing: the line that says what to do, coins, news, conversations, the pause menu with its pages, and the shops.
 import { WORDS } from './turn.js';
 import { pin } from './map.js';
-import { CAST, STORY, JOBS, WEAR, SHOPS, TOPS } from './tasks.js';
+import { CAST, STORY, JOBS, SHOPS, TOPS } from './tasks.js';
+import { Closet } from './closet.js';
 import { STATIONS } from './music.js';
 import { isle, bridgeAt } from './coast.js';
 import { face } from './controls.js';
 import { svg } from './icons.js';
 import { $, el, btn, put, num, css, mmss, line, coin, more, FONT } from './flat.js';
-import { whoIs, COINS, FREE } from './who.js';
 const ICON = { map: '<path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"/>', jobs: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>', cars: '<path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M6 16v2M18 16v2"/>', radio: '<path d="M4 9h16v11H4zM7 9l10-5M13 12h4M13 15h4"/><circle cx="8.5" cy="14.5" r="2.5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', races: '<path d="M5 21V4M5 5c5-3 9 3 14 0v9c-5 3-9-3-14 0"/>', set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' }, NAME = { map: 'Map', jobs: 'Jobs', cars: 'My vehicles', radio: 'Radio', cam: 'Camera', races: 'Races', set: 'Settings' };
 // the signs before the news
 const SIGN = { bad: '<path d="M12 3.5 2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/>', cop: '<path d="M6 18v-5a6 6 0 0 1 12 0v5zM4 21h16M12 2.5v2M4.5 5.5 6 7M19.5 5.5 18 7"/>', good: '<circle cx="12" cy="12" r="9"/><path d="m7.8 12.3 2.9 2.9 5.6-6"/>', place: '<path d="M12 21.5S5 14.8 5 9.5a7 7 0 0 1 14 0c0 5.3-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.5"/>', talk: '<path d="M4 5h16v11h-8l-5 4v-4H4z"/>', radio: ICON.radio };
@@ -114,12 +114,7 @@ export class UI {
   // ---------- shops
   shop(q) { this.G.release(); if (q.k === 'wear') this.wear(q); else this.G.room.open(null, q.n); }
   wear(q) {
-    const G = this.G, s = G.game.s, L = el('div', 'list'), W = whoIs(s.who); this.app = 'wear'; this.open = true; G.game.hold = true; G.front(); if (W.k) { this.outfits(L, W, () => { this.frame('wear', q.n, L); }); this.frame('wear', q.n, L); return; }
-    const fit = { ...s.fit }, b = btn('', 'go wide', () => { const p = cost(); if (p > s.money) return; if (p) G.game.earn(-p); for (const k in WEAR) (s.wear[k] ||= [0]).push(fit[k]); s.fit = { ...fit }; s.look.arjun = -1; this.close(); G.say('Looking good!', 1800, 'good'); }), cost = () => { let n = 0; for (const k in WEAR) if (fit[k] !== s.fit[k] && !(s.wear[k] || [0]).includes(fit[k])) n += WEAR[k][1]; return n; }, upd = () => { const p = cost(); put(b, p > s.money ? `¤${p}: not enough` : p ? `Buy and wear ¤${p}` : 'Wear this'); b.className = 'wide ' + (p > s.money ? 'grey' : 'go'); G.game.dress(fit); }; for (const k in WEAR) { const [n, p, C] = WEAR[k], c = el('div', 'card'), w = el('div'), r = el('div', 'dots'), t = el('b', '', ''), nm = () => { t.textContent = `${n}: ${C[fit[k]][0]}`; }; C.forEach(([a, v], i) => { const e = btn('', 'sw' + (i === fit[k] ? ' on' : ''), () => { fit[k] = i; [...r.children].forEach((x, j) => x.classList.toggle('on', i === j)); nm(); upd(); }); e.style.background = v ? css(v) : { hood: '#242428', jean: '#4a5a6c', tee: '#5d6470', shoe: '#2a2a2a' }[k]; e.setAttribute('aria-label', a); r.append(e); }); nm(); w.append(t, r); c.append(w, el('span', 'price', '¤' + p)); L.append(c); } L.append(b); upd(); this.frame('wear', q.n, L);
-  }
-  // the outfits of one person as a list; a tap puts one on, or buys it first
-  outfits(L, W, again) {
-    const G = this.G, g = G.game, s = g.s, F = el('div', 'fits'); W.sets.forEach(([n, c], i) => { const has = g.hasSet(W, i), on = g.setOf(W) === i, b = btn('', 'fit' + (on ? ' on' : ''), () => { if (!has) { if (s.money < COINS) { put(e, 'Not enough'); return; } g.earn(-COINS); G.sound.coin(); (s.bought[W.id] ||= []).push(i); } g.outfit(W, i); L.replaceChildren(); this.outfits(L, W, again); again?.(); }), d = el('i'), e = el('em', '', on ? 'On' : has ? '' : '¤' + COINS), hex = (v) => `rgb(${v.map((x) => Math.round(x * 255)).join()})`, a = W.k ? hex(c.out || c.top) : css(WEAR.hood[2][c.hood]?.[1] || [.48, .43, .33]), z = W.k ? hex(c.low) : css(WEAR.jean[2][c.jean]?.[1] || [.05, .07, .14]); d.style.background = `linear-gradient(180deg,${a} 55%,${z} 0)`; b.append(d, el('span', '', n), e); b.setAttribute('aria-pressed', on); F.append(b); }); L.append(F); void FREE;
+    const G = this.G, C = new Closet(G); this.app = 'wear'; this.open = true; G.game.hold = true; G.front(); C.root.classList.add('shop'); this.frame('wear', q.n, C.root); C.paid = () => { const c = $('cash'); c.lastElementChild.textContent = num(G.game.s.money); };
   }
 }
 void svg;

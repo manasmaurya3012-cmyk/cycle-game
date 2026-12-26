@@ -1,23 +1,10 @@
-// The people one can play, and what each has to wear. The first is the figure of hero.js, whose clothes the shops also sell piece by piece;
-// the others are figures of the city (folk.js) on the bones of the player. Three outfits are free, the others cost COINS.
-import * as THREE from 'three';
-export const COINS = 150, FREE = 3;
-const lin = (c) => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, G = (n, o) => [n, o];
-// clothes are colours: top, low, out as they look on the screen
+// The people one can play. How they look and what hangs in their wardrobe is in wardrobe.js, how they are put together in cast.js.
 export const WHO = [
-  { id: 'arjun', n: 'Arjun', about: 'Rider and dreamer. Knows every short cut.', sets: [G('Harbor beige', { hood: 0, jean: 0, tee: 0, shoe: 0 }), G('Night shift', { hood: 8, jean: 1, tee: 2, shoe: 4 }), G('Sea breeze', { hood: 6, jean: 2, tee: 1, shoe: 1 }), G('Saffron', { hood: 5, jean: 4, tee: 3, shoe: 3 }), G('Wine club', { hood: 3, jean: 3, tee: 0, shoe: 2 }), G('Navy crew', { hood: 2, jean: 5, tee: 5, shoe: 1 })] },
-  { id: 'riya', k: 1, n: 'Riya', about: 'Paints the harbor at sunrise and races home.', sets: [G('Sunset', { top: [.93, .90, .84], low: [.16, .20, .34], out: [.86, .42, .20] }), G('Teal evening', { top: [.12, .12, .13], low: [.22, .22, .24], out: [.13, .42, .44] }), G('Rose garden', { top: [.90, .88, .86], low: [.30, .38, .52], out: [.72, .36, .46] }), G('Mustard', { top: [.16, .16, .18], low: [.12, .14, .22], out: [.80, .58, .16] }), G('Berry', { top: [.88, .84, .78], low: [.15, .15, .17], out: [.45, .13, .26] }), G('Midnight', { top: [.52, .62, .76], low: [.10, .11, .16], out: [.11, .14, .28] })] },
-  { id: 'veer', k: 4, n: 'Veer', about: 'Fixes engines by day, listens to them by night.', sets: [G('Harbor blue', { top: [.20, .34, .56], low: [.16, .18, .24] }), G('Olive', { top: [.32, .38, .22], low: [.52, .46, .36] }), G('White shirt', { top: [.88, .88, .86], low: [.20, .27, .40] }), G('Sunset', { top: [.86, .40, .16], low: [.13, .13, .15] }), G('Wine', { top: [.46, .12, .18], low: [.24, .24, .27] }), G('All black', { top: [.13, .13, .14], low: [.11, .11, .12] })] },
-  { id: 'maya', k: 26, n: 'Maya', about: 'Fastest courier on the six islands.', sets: [G('Marigold', { top: [.86, .60, .14], low: [.20, .27, .42] }), G('Coral', { top: [.88, .38, .28], low: [.86, .84, .80] }), G('Lagoon', { top: [.12, .46, .48], low: [.14, .14, .16] }), G('Cream', { top: [.92, .87, .76], low: [.42, .28, .18] }), G('Violet', { top: [.42, .24, .58], low: [.15, .15, .20] }), G('Night', { top: [.12, .12, .14], low: [.30, .32, .38] })] },
-  { id: 'sunny', k: 27, n: 'Sunny', about: 'Always early, never in a hurry.', sets: [G('Red cap', { top: [.56, .57, .60], low: [.20, .27, .40], out: [.66, .14, .12] }), G('Blue cap', { top: [.88, .86, .80], low: [.18, .18, .21], out: [.15, .28, .56] }), G('Forest', { top: [.22, .36, .24], low: [.52, .46, .36], out: [.76, .66, .48] }), G('Ember', { top: [.88, .42, .14], low: [.14, .14, .16], out: [.14, .14, .16] }), G('Ocean', { top: [.13, .40, .46], low: [.30, .36, .48], out: [.90, .88, .82] }), G('Shadow', { top: [.13, .13, .15], low: [.11, .11, .13], out: [.86, .46, .14] })] },
-  { id: 'tina', k: 18, n: 'Tina', about: 'Knows the name of every song on Lantern FM.', sets: [G('Peach', { top: [.90, .58, .44], low: [.20, .26, .40] }), G('Grey day', { top: [.58, .59, .62], low: [.13, .13, .15] }), G('Mint', { top: [.46, .70, .60], low: [.86, .84, .80] }), G('Tangerine', { top: [.90, .44, .14], low: [.15, .17, .26] }), G('Plum', { top: [.40, .18, .36], low: [.26, .26, .30] }), G('Snow', { top: [.93, .92, .90], low: [.36, .45, .60] })] },
+  { id: 'arjun', n: 'Arjun', about: 'Rider and dreamer. Knows every short cut.' },
+  { id: 'riya', n: 'Riya', about: 'Paints the harbor at sunrise and races home.' },
+  { id: 'veer', n: 'Veer', about: 'Fixes engines by day, listens to them by night.' },
+  { id: 'maya', n: 'Maya', about: 'Fastest courier on the six islands.' },
+  { id: 'sunny', n: 'Sunny', about: 'Always early, never in a hurry.' },
+  { id: 'tina', n: 'Tina', about: 'Knows the name of every song on Lantern FM.' },
 ];
 export const whoIs = (id) => WHO.find((w) => w.id === id) || WHO[0];
-// the colours of one person as a small picture for folk.js: a row for every outfit, a column for every cloth
-function palette(w) { const n = Math.max(1, w.sets.length), a = new Float32Array(16 * n).fill(1); w.sets.forEach(([, s], v) => ['top', 'low', 'out', 'hair'].forEach((k, g) => { if (s[k]) for (let i = 0; i < 3; i++) { const c = s[k], m = (c[0] + c[1] + c[2]) / 3; a[v * 16 + g * 4 + i] = lin(c[i] * .8 + m * .2) / (k === 'hair' ? 1 : lin(.62)); } })); const t = new THREE.DataTexture(a, 4, n, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; }
-// puts somebody on the player's bones. Until the full figure has come over the network the plain one stands in; call it again then (it says whether that is still to do)
-export function embody(hero, folk, w, set = 0) {
-  if (!w.k) { hero.become(null); return true; } const K = folk.kinds[w.k], near = folk.want(w.k), P = w.pal ||= palette(w), row = w.row ||= { value: 0 }, key = near ? 'near' : 'mid', B = w.body ||= {};
-  const b = B[key] ||= { J: K.J, rig: folk.rig.map((r) => r[0]), geo: near || K.mid, mat: folk.material(near ? K.map : folk.map, 'one', 0, { key: 'folkme', pars: 'varying vec4 vDye; uniform float uCut;', albedo: 'if (dot(vViewPosition, vViewPosition) < uCut*uCut) discard; diffuseColor.rgb *= vDye.rgb*(.42 + .58*vDye.a);', uniforms: { uPal: { value: P }, uCut: hero.cut, uRow: row } }) };
-  row.value = Math.min(set, Math.max(0, w.sets.length - 1)); hero.become(b); return !!near;
-}

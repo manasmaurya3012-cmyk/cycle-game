@@ -1,4 +1,4 @@
-// How people are drawn and how they move: thirty-three figures (tools/crowd.py) in three levels of detail, one set of movements for all of them (tools/clips.py).
+// How people are drawn and how they move: forty-six figures (tools/cast/folks.py) in three levels of detail, one set of movements for all of them (tools/clips.py).
 // The bones of everybody in sight are worked out here and sent as one small picture; the graphics chip bends the figures. So a hundred people cost a few draw calls,
 // nobody repeats the neighbour's step, and one movement fades into the next. The nearest level is fetched when somebody of that kind comes close.
 import * as THREE from 'three';
@@ -7,11 +7,11 @@ import { Pool } from './pools.js';
 import { quality } from './quality.js';
 import { Build } from './build.js';
 // who is who. The first eight take the places of the old figures; stories name them by number
-export const WORK = [8, 9, 10, 11, 12, 13, 14], COPS = [15, 16], TOWN = [0, 1, 2, 3, 4, 5, 6, 7, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32], WOMEN = new Set([1, 3, 5, 7, 12, 16, 18, 19, 23, 24, 25, 26, 28, 31, 32]), OLD = new Set([6, 7, 22, 23, 31]), HEAVY = new Set([13, 21]);
+export const WORK = [8, 9, 10, 11, 12, 13, 14], COPS = [15, 16], TOWN = [0, 1, 2, 3, 4, 5, 6, 7, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], WOMEN = new Set([1, 3, 5, 7, 12, 16, 18, 19, 23, 24, 25, 26, 28, 31, 32, 35, 36, 37, 40, 41, 45]), OLD = new Set([6, 7, 22, 23, 31]), HEAVY = new Set([13, 21]);
 const NB = 19, ROWS = 208, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lin = (c) => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
 // how somebody walks: the movement, the speed it was made for, how far the back is bent. r: 0..1, always the same for one person
 export function gaitOf(k, r) { if (OLD.has(k)) return r < .5 ? ['old', .52 + r * .2, .10] : ['casual', .82 + r * .12, .10]; if (HEAVY.has(k)) return ['strong', .84 + r * .14, 0]; if (WOMEN.has(k)) return r < .62 ? ['lady', 1.22 + r * .3, 0] : ['casual', 1.0 + r * .2, 0]; return r < .55 ? ['walk', 1.22 + r * .34, 0] : ['casual', .94 + r * .28, 0]; }
-export const idleOf = (k, r) => k === 29 ? (r < .6 ? 'easy' : 'stand') : WORK.includes(k) ? (r < .6 ? 'easy' : 'stand') : OLD.has(k) ? 'idle_o' : WOMEN.has(k) ? (r < .5 ? 'easy_f' : r < .8 ? 'idle_f' : 'stand') : HEAVY.has(k) ? (r < .5 ? 'easy' : 'idle_s') : r < .45 ? 'easy' : r < .65 ? 'idle_s' : r < .85 ? 'idle' : 'stand';
+export const idleOf = (k, r) => k === 29 || k > 37 && k < 41 ? (r < .6 ? 'easy' : 'stand') : WORK.includes(k) ? (r < .6 ? 'easy' : 'stand') : OLD.has(k) ? 'idle_o' : WOMEN.has(k) ? (r < .5 ? 'easy_f' : r < .8 ? 'idle_f' : 'stand') : HEAVY.has(k) ? (r < .5 ? 'easy' : 'idle_s') : r < .45 ? 'easy' : r < .65 ? 'idle_s' : r < .85 ? 'idle' : 'stand';
 const SKIN = `uniform highp sampler2D uB; vec3 qr(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); } vec3 sP, sN; void bend(int r, vec3 p, vec3 n, vec3 b, vec3 w){ sP = vec3(0.); sN = vec3(0.); for (int k = 0; k < 3; k++) { if (w[k] < .004) continue; int x = int(b[k] + .5)*2; vec4 q = texelFetch(uB, ivec2(x, r), 0), t = texelFetch(uB, ivec2(x + 1, r), 0); sP += w[k]*(qr(q, p) + t.xyz); sN += w[k]*qr(q, n); } }`;
 const DYE = 'uniform highp sampler2D uPal; varying vec4 vDye; vec3 dye(float g, float r){ return g < .5 ? vec3(1.) : texelFetch(uPal, ivec2(int(g + .5) - 1, int(r + .5)), 0).rgb; }';
 const LOOKS = { pars: 'varying vec4 vDye;', albedo: 'diffuseColor.rgb *= vDye.rgb*(.42 + .58*vDye.a);' };

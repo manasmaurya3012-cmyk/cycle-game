@@ -1,9 +1,9 @@
-"""The people of crowd.py in three levels of detail -> assets/folk/<k>.bin + <k>.webp (near, fetched when somebody of that kind comes close), assets/folk.bin + folk.webp (everybody, middle and far) + folk.json
+"""The people of cast/folks.py in three levels of detail -> assets/folk/<k>.bin + <k>.webp (near, fetched when somebody of that kind comes close), assets/folk.bin + folk.webp (everybody, middle and far) + folk.json
 usage: SCRATCH=dir python crowdpack.py [parts of 4: n]      vertex: int16 xyz (1/14000 m) + colour group, int8 normal + light, uint16 uv, uint8 3 bones + how much it lies under other clothes, uint8 3 weights + 0"""
 from folk import *
 import json, struct
 from scipy.spatial import cKDTree
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); COL = 6; TILE = 400; MID, FAR = 2300, 460
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); COL = 7; TILE = 360; MID, FAR = 2300, 460
 def reread(d, U0, P, T2, kk, KS):        # the picture and the shading of a simpler shape come from the same spot of the full one, never from across a seam
     I = islands(d['t'], d['u'].reshape(-1, 3, 2)); Q = d['p'].astype('f8') * 10; T = d['t']; U = d['u'].reshape(-1, 3, 2); tk = d['k'][T[:, 0]]; al, own, tr = {}, {}, {}
     for k in np.unique(tk): m = np.where(tk == k)[0]; al[k] = (BVHTree.FromPolygons(Q.tolist(), T[m].tolist()), m)
@@ -79,7 +79,7 @@ def order_tris(I):         # neighbours one after the other: the graphics chip r
 def raw_bytes(m, uv=None):
     n = len(m['p']); uv = m['uv'] if uv is None else uv; p = np.zeros((n, 4), '<i2'); p[:, :3] = np.round(m['p'] * 14000); p[:, 3] = m['g']; nn = np.zeros((n, 4), 'i1'); nn[:, :3] = np.round(m['n'] * 127); nn[:, 3] = np.round(m['ao'] * 127); b = np.zeros((n, 4), 'u1'); b[:, :3] = m['b']; b[:, 3] = m['un'] * 255; w = np.zeros((n, 4), 'u1'); w[:, :3] = m['w']; return p.tobytes() + nn.tobytes() + np.round(np.clip(uv, 0, 1) * 65535).astype('<u2').tobytes() + b.tobytes() + w.tobytes(), m['i'].astype('<u2').tobytes()
 def one(k):
-    d = dict(np.load(SCRATCH + f'/folk/{k}.npz')); im = Image.open(SCRATCH + f'/folk/{k}.png').convert('RGBA'); im = spread(legs(d, im), d['u']); L = [lod(d, None), lod(d, MID), lod(d, FAR)]; a, i = raw_bytes(L[0]); open(f'{OUT}/folk/{k}.bin', 'wb').write(struct.pack('<4I', len(L[0]['p']), len(L[0]['i']) * 3, 0, 0) + a + i + b'\0' * (-len(i) % 4)); im.save(f'{OUT}/folk/{k}.webp', quality=82, method=6)
+    d = dict(np.load(SCRATCH + f'/folk/{k}.npz')); im = Image.open(SCRATCH + f'/folk/{k}.png').convert('RGBA'); im = spread(legs(d, im), d['u']); m = {a: d['m_' + a] if 'm_' + a in d else d[a] for a in d if a[:2] != 'm_'}; q = {a: d['f_' + a] if 'f_' + a in d else d[a] for a in d if a[:2] != 'f_'}; L = [lod(d, None), lod(m, None if 'm_p' in d else MID), lod(q, None if 'f_p' in d else FAR)]; a, i = raw_bytes(L[0]); open(f'{OUT}/folk/{k}.bin', 'wb').write(struct.pack('<4I', len(L[0]['p']), len(L[0]['i']) * 3, 0, 0) + a + i + b'\0' * (-len(i) % 4)); im.save(f'{OUT}/folk/{k}.webp', quality=82, method=6)
     x, y = k % COL * TILE, k // COL * TILE; S = COL * TILE; at = np.array([x, y]); o = []
     for m in L[1:]: o.append((len(m['p']), len(m['i']) * 3, *raw_bytes(m, (at + 1 + m['uv'] * (TILE - 2)) / S)))
     al = np.asarray(im).astype('f4') / 255; pm = np.concatenate([al[..., :3] * al[..., 3:], al[..., 3:]], 2); sm = cv2.resize(pm, (TILE, TILE), interpolation=cv2.INTER_AREA); un = np.concatenate([sm[..., :3] / np.maximum(sm[..., 3:], .02), np.clip(sm[..., 3:] * 1.15, 0, 1)], 2); fl = np.asarray(im.convert('RGB').resize((TILE, TILE), Image.BOX)).astype('f4') / 255; un[..., :3] = np.where(sm[..., 3:] > .05, un[..., :3], fl)

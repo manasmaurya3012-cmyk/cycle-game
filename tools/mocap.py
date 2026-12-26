@@ -6,7 +6,7 @@ import os, json, base64, h5py, numpy as np
 from scipy.spatial.transform import Rotation as Ro, Slerp
 from scipy.ndimage import gaussian_filter1d as smooth
 S = os.environ.get('SCRATCH', '/tmp/claude-0/s/123585003516/scratchpad') + '/mocap/'; OUT = os.path.dirname(os.path.abspath(__file__)) + '/../assets/moves.json'; K = 1.04; DT = .03
-F = h5py.File(S + 'cmu.h5'); rig = [x for x in json.load(open(os.path.dirname(OUT) + '/man.gltf.json'))['nodes'] if x.get('name') == 'man'][0]['extras']; J = {k: np.array(v) for k, v in rig['joints'].items()}; TOE = {s: np.array(rig['ends']['toeEnd' + s]) for s in 'LR'}
+F = h5py.File(S + 'cmu.h5'); rig = json.load(open(os.path.dirname(OUT) + '/bones.json')); J = {k: np.array(v) for k, v in rig['joints'].items()}; TOE = {s: np.array(rig['ends']['toeEnd' + s]) for s in 'LR'}
 BODY = 'lhipjoint lfemur ltibia lfoot ltoes rhipjoint rfemur rtibia rfoot rtoes lowerback upperback thorax lowerneck upperneck head x lclavicle lhumerus lradius lwrist lhand lfingers lthumb rclavicle rhumerus rradius rwrist rhand rfingers rthumb'.split()
 z = np.load(S + 'zero.npz'); Z = {n: (p, Ro.from_quat(q[[1, 2, 3, 0]])) for n, p, q in zip(z['names'], z['pos'], z['quat'])}; C = Ro.from_matrix([[1, 0, 0], [0, 0, 1], [0, -1, 0]])     # z up -> y up
 MAP = dict(hips='lhipjoint', spine='upperback', chest='thorax', neck='upperneck', head='head'); PAR = dict(rig['rig'])

@@ -6,9 +6,10 @@ import { Build } from './build.js';
 import * as THREE from 'three';
 import { Roads } from './route.js';
 import { FLEET } from './fleet.js';
-import { CAST, STORY, JOBS, RACERS, CARS, WEAR, SHOPS, TOPS } from './tasks.js';
+import { CAST, STORY, JOBS, RACERS, CARS, SHOPS, TOPS } from './tasks.js';
 import { at as stationPoint } from './line.js';
-import { whoIs, embody, FREE } from './who.js';
+import { whoIs } from './who.js';
+import { ITEMS, FREE, TINT, lookOf, mend } from './wardrobe.js';
 const KEY = 'kesar-bay-1', D = Math.hypot, R = Math.random, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = (a) => a[R() * a.length | 0], TAU = Math.PI * 2;
 const KEEP = ['swipe', 'turn', 'unit', 'assist', 'people', 'cars', 'auto', 'gfx', 'found', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk'];
 const C3 = { gold: [1.0, .52, .10], blue: [.18, .55, 1.0], green: [.25, .85, .40], red: [1, .22, .12] };
@@ -22,21 +23,25 @@ export class Game {
     const box = new THREE.BoxGeometry(.62, .46, .46); this.boxes = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: 0x9a6a38, roughness: .8 })); m.visible = false; m.castShadow = true; m.layers.enable(1); const s = new Build(); hull(s, 1.7, .72, .38, .44, [.72, .70, .64], [.40, .28, .16]); const d = new THREE.Mesh(s.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })); d.position.y = -.55; d.layers.enable(1); d.userData.sea = 'boat'; d.visible = false; m.add(d); m.dinghy = d; scene.add(m); this.boxes.push(m); }
     for (const q of SHOPS) [q.x, q.y] = this.clear(q.x, q.y); for (const q of JOBS) [q.x, q.y] = this.clear(q.x, q.y); for (const k in CAST) [CAST[k].x, CAST[k].y] = this.clear(CAST[k].x, CAST[k].y); this.shops = SHOPS; this.offers = JOBS; this.people = CAST; this.story = STORY; this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(); this.V = new THREE.Vector3(); this.one = new THREE.Vector3(1, 1, 1); this.zero = new THREE.Vector3(0, 0, 0);
   }
-  fresh() { return { v: 1, map: 6, money: 100, chapter: 0, done: {}, best: {}, lap: {}, own: [], fit: { hood: 0, jean: 0, tee: 0, shoe: 0 }, wear: {}, tops: [], pos: null, hour: null, weather: null, set: {}, seen: 0, who: 'arjun', look: {}, bought: {} }; }
+  fresh() { return { v: 1, map: 6, money: 100, chapter: 0, done: {}, best: {}, lap: {}, own: [], tops: [], pos: null, hour: null, weather: null, set: {}, seen: 0, who: 'arjun', looks: {}, mine: [] }; }
   // ---------- saving
   static peek() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.v === 1 ? s : null; } catch { return null; } }
   save(quiet = true) { if (this.off) return false; const b = this.g.body(), s = this.s, me = this.g.me; if (this.g.mode !== 'fly' && !this.g.ending) { let x = b.x, y = -b.z, yaw = b.yaw; if ((b.y || 0) < -3 && this.g.metro.near) { const w = this.P.wells.find((q) => q.s === this.g.metro.near[0].s); if (w) { [x, y] = w.top; } } if (me.swim || (b.y || 0) < -1.5 || b.k) { if (this.lastDry) [x, y, yaw] = this.lastDry; } else { const t = (b.y || 0) > 20 && this.g.bay.tops.find((t) => Math.hypot(t.x - x, t.y - y) < 40 && Math.abs(b.y - t.h) < 2); if (t) [x, y, yaw] = [t.x2, t.y2, t.yaw2]; this.lastDry = [x, y, yaw]; } s.pos = [x, y, yaw].map((v) => +v.toFixed(2)); } { const b = this.g.bike; if ((b.y || 0) > -1 && this.g.cycles) s.bike = this.g.cycles.where(); } const rm = this.g.menu || this.g.room?.on && this.g.room.was; s.hour = rm ? rm.hour : this.g.sky.hour; s.weather = rm ? rm.weather : this.g.S.weather; for (const k of KEEP) s.set[k] = this.g.S[k]; try { localStorage.setItem(KEY, JSON.stringify(s)); if (!quiet) this.g.say('Saved', 1400); return true; } catch { if (!quiet) this.g.say('This browser does not allow saving', 2600); return false; } }
-  load(s) { if (s.map !== 6) { s = { ...s, map: 6, pos: null, best: { ...s.best } }; for (const k of ['r2', 'r3', 'r4']) delete s.best[k]; } /* a game saved before the six islands: money, story and vehicles stay, the place may be sea now */ this.s = { ...this.fresh(), ...s, fit: { ...this.fresh().fit, ...s.fit } }; for (const o of this.s.own || []) { if (!o.v && ['moto', 'sport', 'hyper'].includes(o.k)) o.c = null; o.v = 1; } /* bought when these came in one paint only */ for (const k of KEEP) if (s.set?.[k] !== undefined) this.g.S[k] = s.set[k]; if (s.hour != null) this.g.S.hour = s.hour; if (WEATHER[s.weather]) this.g.S.weather = s.weather; if (s.bike) this.g.cycles.put(...s.bike); else this.g.cycles.home_(); this.dress(); this.g.apply(); if (s.pos) this.g.go(s.pos[0], s.pos[1], s.pos[2]); }
-  reset() { try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } const o = this.s, W = whoIs(o.who), i = this.setOf(W); this.s = this.fresh(); this.s.who = W.id; /* the person chosen before a new game stays, in clothes that cost nothing */ this.outfit(W, i < 0 || i >= FREE ? 0 : i); }
+  load(s) { if (s.map !== 6) { s = { ...s, map: 6, pos: null, best: { ...s.best } }; for (const k of ['r2', 'r3', 'r4']) delete s.best[k]; } /* a game saved before the six islands: money, story and vehicles stay, the place may be sea now */ if (s.wear || s.bought) { let n = 0; const P = { hood: 60, jean: 40, tee: 25, shoe: 50 }; for (const k in s.wear || {}) n += (P[k] || 0) * Math.max(0, s.wear[k].length - 1); for (const k in s.bought || {}) n += 150 * s.bought[k].length; s = { ...s, money: (s.money || 0) + n }; for (const k of ['wear', 'bought', 'fit', 'look']) delete s[k]; } /* clothes bought before the new wardrobe are paid back */ this.s = { ...this.fresh(), ...s }; for (const o of this.s.own || []) { if (!o.v && ['moto', 'sport', 'hyper'].includes(o.k)) o.c = null; o.v = 1; } /* bought when these came in one paint only */ for (const k of KEEP) if (s.set?.[k] !== undefined) this.g.S[k] = s.set[k]; if (s.hour != null) this.g.S.hour = s.hour; if (WEATHER[s.weather]) this.g.S.weather = s.weather; if (s.bike) this.g.cycles.put(...s.bike); else this.g.cycles.home_(); this.dress(); this.g.apply(); if (s.pos) this.g.go(s.pos[0], s.pos[1], s.pos[2]); }
+  reset() { try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } const W = whoIs(this.s.who); this.s = this.fresh(); this.s.who = W.id; /* the person chosen before a new game stays, in clothes that cost nothing */ this.dress(); }
   // ---------- who one is and what that person wears
-  hasSet(W, i) { return i < FREE || !!this.s.bought[W.id]?.includes(i); }
-  setOf(W) { if (W.k) return this.s.look[W.id] || 0; const f = this.s.fit; return W.sets.findIndex(([, c]) => Object.keys(c).every((k) => c[k] === f[k])); }
-  outfit(W, i) { this.s.who = W.id; this.s.look[W.id] = i; if (!W.k && i >= 0) this.s.fit = { ...W.sets[i][1] }; this.dress(); }
+  static look(s, id) { return s.looks?.[id] ? mend(id, s.looks[id]) : lookOf(id); }
+  worn(id = this.s.who) { return this.s.looks[id] ||= Game.look(this.s, whoIs(id).id); }
+  owns(n) { return FREE.has(n) || this.s.mine.includes(n); }
+  // puts a whole look on; what is not owned yet is paid for. false: not enough money
+  wear(look, id = this.s.who) { const L = this.missing(look), p = L.reduce((a, n) => a + ITEMS[n].p, 0); if (p > this.s.money) return false; if (p) { this.earn(-p); this.g.sound.coin(); this.s.mine.push(...L); } this.s.looks[id] = look; this.dress(); return true; }
+  missing(look) { return Object.values(look).filter((q) => Array.isArray(q) && ITEMS[q[0]] && !this.owns(q[0])).map((q) => q[0]); }
+  be(id) { this.s.who = whoIs(id).id; this.dress(); }
   // a stand-in for a vehicle of one's own that is not on the street now, for the garage
   model(o) { return { kind2: o.k, K: this.g.motos.is(o.k), tint: o.c, dyed: o.c, fin: o.fi || 0, rims: o.ri, rimPt: o.rp || 0, up: o.up, v: 0 }; }
   // ---------- money and clothes
   earn(n, why) { this.s.money = Math.max(0, Math.round(this.s.money + n)); this.g.ui.cash(n, why); if (n > 0) this.g.sound.jingle(1); }
-  dress(fit = this.s.fit) { const W = whoIs(this.s.who); this.whole = embody(this.g.me.hero, this.g.folk, W, this.setOf(W)); if (W.k) { const c = W.sets[this.setOf(W)][1]; this.g.bike.sleeve.color.setRGB(...(c.out && W.id === 'riya' ? c.out : c.top).map((v) => v ** 2.2)); return; } this.g.bike.sleeve.color.set(0xb9a98a); { const c = WEAR.hood[2][fit.hood]?.[1]; if (c) this.g.bike.sleeve.color.setRGB(...c); } const u = this.g.me.hero.wear; for (const k in WEAR) { const c = WEAR[k][2][fit[k]]?.[1]; u[k].value.set(...(c || [0, 0, 0]), c ? 1 : 0); } }
+  dress(look = this.worn()) { const g = this.g, o = look.jacket || look.dress || look.top, bare = !o || /^(tee|fit|jersey|polo|dress|vest)/.test(o[0]); g.cast.dress(g.me.hero, whoIs(this.s.who).id, look); g.bike.sleeve.color.setRGB(...(bare ? [.50, .29, .19] : TINT(ITEMS[o[0]].c[o[1]]).map((v) => v ** 2.2))); }
   // ---------- places
   clear(x, y, h) { const W = this.g.world, ok = (a, b, up) => { const H = W.height(a, -b, h ?? 1.2); return H > (h === undefined ? up ? .1 : -1.9 : h - 1) && H < (h ?? 1.2) + .4 && !W.hit(a, -b, .55, { y: H }); }; /* the pavement first, anything firm second */ for (const up of [1, 0]) for (let r = 0; r < 14; r += .5) for (let i = 0; i < (r ? 14 : 1); i++) { const a = x + Math.sin(i / 14 * TAU) * r, b = y + Math.cos(i / 14 * TAU) * r; if (ok(a, b, up)) return [a, b]; } return [x, y]; }
   floor(x, y, h = 1.2) { return this.g.world.height(x, -y, h); }
@@ -161,7 +166,7 @@ export class Game {
   // ---------- every frame
   update(dt) {
     if (this.board && !this.task && (this.board.in -= dt) <= 0 && !this.g.ui.open && !this.g.ui.lines && !this.g.ending) { const b = this.board; this.board = null; this.g.ui.board(b.q, b); }
-    const g = this.g, b = g.body(), me = g.me; this.t += dt; if (!this.whole && (this.wt = (this.wt || 0) - dt) <= 0) { this.wt = .5; this.dress(); } if ((this.saveT += dt) > 20 && !this.task) { this.saveT = 0; this.save(); }
+    const g = this.g, b = g.body(), me = g.me; this.t += dt; g.cast.tick(dt); me.hero.carry(g.mode === 'walk' && !me.swim); if ((this.saveT += dt) > 20 && !this.task) { this.saveT = 0; this.save(); }
     if (this.clock != null && this.count <= 0 && !this.hold) { this.clock -= dt; if (this.clock <= 0) { this.clock = 0; if (this.step?.t === 'fare' && this.sub === 2) { /* late passengers still pay, without a tip */ } else this.stop(false, 'Out of time'); } }
     if (this.step && !this.hold) this['do_' + this.step.t]?.(this.step, dt); this.rockets(dt); g.ui.water(this.water);
     // the people of the story wait at their places

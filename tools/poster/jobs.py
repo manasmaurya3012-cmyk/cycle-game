@@ -1,9 +1,9 @@
 # part of the posters of assets/ui: run from the repository, in the order given in PROGRESS.md; works in a folder art/ that is not kept
 import json
 P=json.load(open('art/j1.json'))[0]['js']
-def m(n,id,set,**k): return {**dict(n=n,id=id,set=set,a=.6,sun=-.62,eye=-.45,d=2.6,up=-.02,fov=11.2,ly=-.075,js=P),**k}
+def m(n,id,set,**k): return {**dict(n=n,id=id,set=set,a=.6,sun=-.62,eye=-.45,d=2.6,up=.01,fov=12.6,ly=-.035,js=P),**k}
 def full(n,id,set,**k): return m(n,id,set,**{**dict(d=4.4,fov=20,ly=-.50,up=-.25),**k})
-busts=[m('b_arjun','arjun',0),m('b_riya','riya',4),m('b_veer','veer',2),m('b_maya','maya',4),m('b_sunny','sunny',1),m('b_tina','tina',2)]
+busts=[m('b_arjun','arjun',0),m('b_riya','riya',0),m('b_veer','veer',4),m('b_maya','maya',3),m('b_sunny','sunny',1),m('b_tina','tina',1)]
 json.dump(busts[:3]+[full('f_arjun','arjun',2,a=.5)],open('art/p1.json','w')); json.dump(busts[3:]+[full('f_riya','riya',4,a=.45,pose='hips')],open('art/p2.json','w'))
 H=json.load(open('art/cc.json')); HD=H[0]['js'].split("put('sedan_taxi'")[0]; RD=H[1]['js']
 def car(n,k,t,yaw,dist=6.6,fov=27,h=10,hgt=.95): return dict(n=n,h=h,js=HD+f"put('{k}',-1258,700,{yaw},{t}); await look([-1258-{dist}*.95,700-{dist}*.3,{hgt},-1258,700,.62,{fov}]); return find(g.cars);")

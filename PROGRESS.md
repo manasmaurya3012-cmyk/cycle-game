@@ -4,6 +4,19 @@ Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Saare kirdaar naye: player, almaari, sheher ke log (26 Dec 2026)
+- **User ki maang:** asli insaan jaise player aur log, asli chehre / baal / haath / kapde ki silvat; bahut saare top, jacket, pant, joote, chashme, cap, baal, daadhi, ghadi, bag kai rangon me, ghoomte model par dekh kar, save ho; sheher me alag alag log; phone par halka. Photo ke chehre, brand aur paid model istemaal NAHI kiye; chehre aur design apne hain.
+- **6 player (`tools/cast/`, `assets/cast/`):** Arjun, Riya, Veer, Maya, Sunny, Tina. Sharir k = m / f do hi hain, isliye har kapda sabko aata hai. Sirf pehni hui cheezein download hoti hain (`src/cast.js`).
+- **Banane ka tareeka:** `export SCRATCH=dir`; `items.py m:tee f:tee` (kapda, ~25 s) > `heads.py arjun` (chehra) > `pack.py [-f]` (sab game me) > `node tools/cast/thumbs.cjs` (chhoti tasveerein) > `folks.py [number]` + `tools/crowdpack.py` (sheher ke 46 log) > `sh tools/sizes.sh` > `node tools/people.cjs` (0 broken).
+- **Zaroori:** `heads.py` ka `limbs` niyam badla to `pack.py -f` AUR saare `folks.py` dobara chalao (chhupi chamdi ke nishaan triangle number se hain). `heads.py` me hissa hamesha `plain()` sharir se chunta hai. Bina aasteen wale top me armhole oonchi rakho (`holesat`), sharir ke dhake hisse assets me nahi hain.
+- **`pack.py`:** `tidy` kandhe ki mudi triangle seedhi karta hai (collar chhod kar), `calm` silai ke paas silvat ki tasveer halki karta hai.
+- **Almaari (`src/wardrobe.js`, `src/closet.js`):** cheezein, rang, daam, taiyaar set. Purane save ke kharide kapdon ke coin wapas milte hain.
+- **Sheher (`src/folk.js`):** 46 log x 4 rang, 3 level (paas ~6-8,000, beech ~2,300, door ~450 triangle). 8-14 mazdoor, 15-16 police, 38 guard, 39-40 soldier.
+- **Tests (26 Dec):** people 0 broken; flow, pages, hud, controls, touch, phone, keep, weak, news, life, feet, clip, doors (sedan, van), soak walk / ride / sedan theek (ride me (-489, 1187) par 0.3 m overlap purane game me bhi hai).
+- **Naap (software):** triangle +3 %, draw call +3 se +8 %, menu tak download 71.4 > 73.5 MB. Asli phone par fps abhi naapna baaki. Player ~50,000 triangle ka hai (baal sabse bhaari).
+- **Baaki chhoti kamiyan:** bina aasteen wale top me armhole ke neeche halki daanti; lambe coat / dress me baithte waqt ghutna thoda jhaankta hai.
+- **`tools/mocap.py` ab `assets/bones.json` padhta hai** (`man.gltf.json` hata diya).
+
 ## UI dobara: card menu, Bebas Neue, purple aur pink (26 Dec 2026) - HO GAYA
 - **User ki maang:** poora UI naya; GTA ka logo, art, naam kuch nahi. Yeh neeche likhe purane rang/font/layout ki jagah hai.
 - **Style (`src/style.css` ke upar `:root`):** gehra purple `#24104f`, pink `#ff4f8b`, violet `#8b5cf6`, safed. Chuni hui cheez par patla safed border (`--sel`). UI me orange/brown mat lana. Font `Bebas` = `assets/fonts/bebasneue.woff2` (sirf bade akshar).
@@ -93,7 +106,7 @@ Last update: 26 December 2026.
 - **Kapde aar-paar na dikhe:** har point ke saath "neeche hai" nishaan, shader use thoda peeche rakhta hai; aur `settle()` andar wali parat sikodta hai. `crowdpack.py`: `reread` halke model ka rang asli jagah se leta hai, `spread` tasveer ke khaali hisse bharta hai (seam par safed na dikhe), `legs` taang ka rang haath jaisa.
 - **Kamar aur pair ke chhed band:** `folk.py` `longer` chhoti tuck shirt ko neeche badhata hai, belt (`strap`) ab kapda nahi kaat-ti; khule jooton (ballet flats) wali kind me `open=('feet',)` zaroori hai, warna joota khaali dikhta hai; `crowdpack.py` zameen ke paas chamdi ko peeche nahi rakhta (warna ghaas joote me se dikhti thi); `src/folk.js` `soles` joote ke kinare zameen me nahi jaane deta. `tools/people.cjs` gardan, sir, haath, pair aur kamar sab dekhta hai.
 - **Aankhein:** helmet / cap ka kinara palak ko "chhupa hua" mat gine (`folk.py` `assemble`, `crowdpack.py` `eyt`), warna aankh ke neeche laal-kaale dhabbe aate hain. `crowd.py` `lids` palak ke peeche ka gaddha hataata hai aur kinara bachata hai; `sockets` bacha hua laal rang chamdi jaisa karta hai.
-- Purane `ped0-7.webp`, `peds.gltf.json` hata diye. `man.gltf.json` game load nahi karta, sirf `tools/mocap.py` padhta hai.
+- Purane `ped0-7.webp`, `peds.gltf.json` hata diye. (26 Dec: yeh hissa purana hai, upar "Saare kirdaar naye" dekho.)
 
 ## Gaadiyon ka sheesha, cracks, darwaze, interior (25 Dec 2026) – HO GAYA
 - **User ki maang:** har gaadi (traffic bhi) ka sheesha saaf aur halka tinted, andar ka interior aur driver bahar se dikhe, din-raat; takkar par sheeshe me asli jaise cracks, zor ki takkar par faile, garage theek kare; "Drive"/"Exit" par darwaza khule, player baithe/utre; khaali khol kabhi na dikhe. Gaadiyon ki shape, rang aur premium interior nahi badle.
