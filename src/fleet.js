@@ -40,6 +40,12 @@ export const FLEET = {
   firetruck: C('Fire engine', 'Fire engine', 2.9, 32, 7.0, 5.0, 1.3, 11.0, 3.8, 12, 0, [.50, .9, .35, .95], { siren: 1, tint: [.44, .010, .012] }),
 };
 export const BUSES = ['bus', 'decker', 'coach', 'school'], LORRIES = ['truck', 'tipper', 'tanker'];
+// what is under the bonnet (CARS in audio.js), and which horn. pop: it spits fire when the throttle shuts
+const MOTOR = { Hatchback: 'i4', Sedan: 'i4', SUV: 'v6', Van: 'd4', Taxi: 'i4', Police: 'v8', Ambulance: 'd4', 'Off-road': 'd4', Pickup: 'v8', Sports: 'i6', Supercar: 'v12', Racing: 'v10', Rally: 'i4', Muscle: 'v8', Drift: 'i6', Convertible: 'v6' };
+const HORNS = { Hatchback: 'small', Van: 'van', Ambulance: 'van', Pickup: 'loud', 'Off-road': 'loud', Muscle: 'loud', Supercar: 'race', Racing: 'race', Drift: 'race', Rally: 'race', Convertible: 'grand' };
+const OWNV = { nawab: ['v12', 'grand'], purana: ['i4', 'old'], chhotu: ['ev', 'small'], sher: ['v8', 'grand'], vajra: ['v10', 'race'], bus: ['d6', 'bus'], decker: ['d6', 'bus'], coach: ['d6', 'air'], school: ['d6', 'van'], truck: ['d6', 'air'], tipper: ['d6', 'air'], tanker: ['d6', 'air'], firetruck: ['d6', 'air'], shola: ['i6', 'car', [1, .8, .2, .7], .4], toofan: ['v6', 'grand', [.95, .6, .5, .7]], parbat: ['v6', 'grand', [.84, .4, .2, .7]], lehar: ['v10', 'race', [1.15, .7, .5, .8], .5], garjan: ['v8', 'loud', [.64, 1, .1, 1], .8], chattan: ['v8', 'loud', [.74, .7, .1, .8]], chandni: ['v12', 'grand', [1.2, .4, .3, .8]] };
+// [name, sort of engine, its numbers, how much it pops, horn]
+export const voice = (() => { const M = {}; return (k) => M[k] ||= (() => { const f = FLEET[k], o = OWNV[k] || []; return [k, o[0] || MOTOR[f?.cls] || 'i4', o[2] || f?.eng || [1, .5, .2, .5], o[3] ?? ({ Muscle: .8, Drift: 1, Rally: 1, Racing: .8, Supercar: .6 }[f?.cls] || 0), o[1] || HORNS[f?.cls] || 'car']; })(); })();
 export const BASIC = ['sedan', 'hatch', 'suv', 'van'], FILES = Object.keys(FLEET).filter((k) => !FLEET[k].from || FLEET[k].from === k);
 // what colours they come in: many quiet ones, some loud
 const Q = [[.012, .012, .014], [.012, .012, .014], [.09, .09, .095], [.36, .365, .37], [.36, .365, .37], [.74, .74, .72], [.74, .74, .72], [.014, .035, .11], [.03, .09, .24], [.30, .012, .010], [.13, .008, .014], [.030, .075, .050], [.26, .21, .15], [.10, .17, .22], [.42, .10, .012], [.05, .26, .25]],

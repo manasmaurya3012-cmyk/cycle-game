@@ -6,7 +6,7 @@ const run = ([only, part]) => {
   const all = only ? only.split(',') : Object.keys(C.looks).filter((_, i) => i % n0 === i0 - 1), up = () => { for (const k in g.keys) if (typeof g.keys[k] !== 'function') g.keys[k] = 0; };
   const S0 = W.solve, F0 = W.free, X = 360, Y = 1500;
   for (const k of all) { const r = { k }, bad = []; out.push(r); g.go(X + 60, Y, 0); g.step(dt); const c = C.add(k, X, Y, 0, [.3, .05, .04]); if (c.kind2 !== k) { r.bad = ['not there']; continue; } C.around(X, -Y, 200); C.enter(c); g.setMode('drive'); g.step(dt);
-    const put = (v) => { up(); Object.assign(c, { x: X, z: -Y, ox: X, oz: -Y, yaw: 0, oyaw: 0, v, st: 0, steer: 0, k: 0, y: null }); g.step(dt); c.v = v; };
+    const put = (v) => { up(); Object.assign(c, { x: X, z: -Y, ox: X, oz: -Y, yaw: 0, oyaw: 0, v, st: 0, steer: 0, k: 0, sl: 0, y: null }); g.step(dt); c.v = v; };
     W.solve = () => true; W.free = () => true; const H = W.height; W.height = () => 0;
     put(0); let t = 0, x = 0; for (; t < 40; t += dt) { g.keys.pedal = 1; g.step(dt); if (c.x ** 2 > 4e6 || Math.abs(c.z + Y) > 900) { c.z = c.oz = -Y; } if (!r.t60 && c.v > 16.67) r.t60 = +t.toFixed(1); if (!r.t100 && c.v > 27.78) r.t100 = +t.toFixed(1); } r.top = Math.round(c.v * 3.6); up();
     const v0 = Math.min(27.78, c.v); put(v0); x = 0; for (t = 0; t < 20 && c.v > .1; t += dt) { g.keys.brake = 1; const z = c.z; g.step(dt); x += Math.abs(c.z - z); } r.stop = +x.toFixed(0) + ' m from ' + Math.round(v0 * 3.6); up();

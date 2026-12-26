@@ -1,0 +1,15 @@
+// Listens to every engine without a loudspeaker: how loud it is standing, half way and flat out, and where most of the sound lies. Nothing may be silent or clip.
+// usage: node tools/voices.cjs [folder for wav files] [kinds, with commas]     PORT=8123. Ends with 1 if anything is wrong
+const { chromium } = require('playwright'), fs = require('fs'), [, , dir, only] = process.argv;
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage(); await p.goto(`http://localhost:${process.env.PORT || 8123}/README.md`).catch(() => 0);
+  const R = await p.evaluate(async (only) => {
+    const sr = 32000, len = 7, A = await import('/src/audio.js'), { FLEET, voice } = await import('/src/fleet.js'), L = only ? only.split(',') : [...Object.keys(FLEET), 'shola', 'toofan', 'parbat', 'lehar', 'garjan', 'chattan', 'chandni'], out = []; const O = OfflineAudioContext;
+    for (const k of L) { const A = await import('/src/audio.js?' + k); let X; window.AudioContext = function () { return X = new O(1, sr * len, sr); }; A.startAudio(); const v = voice(k), at = (t) => t < 2 ? [.16, 0] : t < 5 ? [.24 + (t - 2) / 3 * .7, 1] : [.94 - (t - 5) * .3, 0];
+      A.engine(true, v[0], v[1], v[2], .16, 0, v[3]); for (let t = .05; t < len - .05; t += .05) X.suspend(t).then(() => { const [r, l] = at(t); A.engine(true, v[0], v[1], v[2], r, l, v[3]); X.resume(); });
+      const d = (await X.startRendering()).getChannelData(0), rms = (a, b) => { let s = 0; for (let i = a * sr | 0; i < b * sr; i++) s += d[i] ** 2; return +Math.sqrt(s / (b - a) / sr).toFixed(3); }, mid = (a) => { const n = 8192, o = a * sr | 0; let S = 0, F = 0; for (let q = 1; q < 128; q++) { const f = 40 * 2 ** (q / 18), w = 6.28319 * f / sr; let c = 0, s = 0; for (let i = 0; i < n; i++) { c += d[o + i] * Math.cos(w * i); s += d[o + i] * Math.sin(w * i); } const P = (c * c + s * s) * f; S += P; F += P * Math.log(f); } return Math.round(Math.exp(F / S)); }; let m = 0; for (const x of d) m = Math.max(m, Math.abs(x));
+      out.push({ k, sort: v[1], horn: v[4], idle: rms(1, 2), half: rms(3, 3.8), full: rms(4.4, 5), shut: rms(5.2, 6), peak: +m.toFixed(2), hzIdle: mid(1.2), hzFull: mid(4.6), pcm: Array.from(d, (x) => Math.max(-32767, Math.min(32767, Math.round(x * 32767)))) }); }
+    return out; }, only);
+  let bad = 0; for (const r of R) { const w = []; if (r.idle < .008) w.push('silent'); if (r.full < r.idle) w.push('no louder with gas'); if (r.peak > .98) w.push('clips'); if (w.length) bad++; if (dir) { const n = r.pcm.length, B = Buffer.alloc(44 + n * 2); B.write('RIFF', 0); B.writeUInt32LE(36 + n * 2, 4); B.write('WAVEfmt ', 8); B.writeUInt32LE(16, 16); B.writeUInt16LE(1, 20); B.writeUInt16LE(1, 22); B.writeUInt32LE(32000, 24); B.writeUInt32LE(64000, 28); B.writeUInt16LE(2, 32); B.writeUInt16LE(16, 34); B.write('data', 36); B.writeUInt32LE(n * 2, 40); r.pcm.forEach((v, i) => B.writeInt16LE(v, 44 + i * 2)); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/${r.k}.wav`, B); } delete r.pcm; console.log(w.length ? 'BAD ' + w : 'ok ', JSON.stringify(r)); }
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

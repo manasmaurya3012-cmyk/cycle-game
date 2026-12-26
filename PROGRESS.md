@@ -23,7 +23,13 @@ Last update: 26 December 2026.
   - Akshar aur seedhe dabbe `_ink` / `boxes` me: triangle ghataane se bahar, warna akshar toot-te hain aur dabba door se tirchha dikhta hai. `inward()`: badi seedhi sateh ki chhaya kone par nahi, thoda andar naapi jaati hai.
   - Raat me bus ke andar light (`uIn`, carlook.js), route board, siren. Traffic me ilaake ke hisaab se kaun si bus / lorry: `large()` (cars.js); khadi bus: `sort()` (parking.js). Ek waqt me kam, isliye halka.
   - Purani gaadi ka poora code hata diya (`vehicles.js` me sirf `join`, `inside.js` me sirf `sitter`).
-- [ ] 7 awaaz (`eng` har gaadi ka fleet.js me likha hai, audio.js abhi nahi padhta) aur `dr` (drift), [ ] 8 ideas.
+- [x] **7. Chalane ka tareeka.** Har gaadi ka apna engine: 4, 6, 8, 10, 12 cylinder, diesel, electric (`engine` audio.js, kaun si kis me: `voice()` fleet.js), gear badalne par chhota gap, badi gaadi ka hawa wala brake, 11 horn.
+  - Drift (`c.sl` = fisalne ka kona, `drive()` cars.js): Drift button (ya Gas + Brake + mod), Drift aur Muscle gaadi sirf Gas se bhi. Bus / lorry nahi fisalti. Nishaan `Marks` (fx.js), dhuan `tyres()`, cheekh `squeal`.
+  - Nitro (`nitro()` main.js, `c.jet`, `c.tank`): 3.2 s ka tank, apne aap aur drift se bharta hai; 6 tonne se halki gaadi aur bike par. Computer: N nitro, B drift.
+  - Ret par aam gaadi dheemi, off-road / rally nahi (`mud`, `c.sand`).
+  - Test: `node tools/drift.cjs` 41/41, `node tools/fleet.cjs` 41/41, `node tools/voices.cjs` 41 awaaz (na chup, na phat-ti). Traffic 10 jagah 0 takraav. FPS pehle jaisa.
+  - Galti theek: `people.js` me jis raahgir ki koi galli tay nahi thi, uske paas jaane par game ruk sakta tha.
+- [ ] 8 ideas.
 
 ## Naye pul: 5 design, bina jhatke ki sadak (26 Dec 2026)
 - **User ki maang:** saare purane pul hatao, 5 photo jaise naye banao (photo sirf style ke liye, repo me nahi), gaadi na hile, na dhanse, na ude, na gire; ramp sadak se bina gap / step jude; ek hi lagataar sadak aur thos railing; paani me aur kuch nahi; 45+ fps; car, bike, cycle, scooter, bus se dono taraf, dheere aur poori speed par test.

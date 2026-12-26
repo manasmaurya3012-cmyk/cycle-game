@@ -37,6 +37,22 @@ export class Bits {
     for (const k in this.pools) this.pools[k].end();
   }
 }
+// what tyres leave on the road: strips that darken whatever lies under them and fade after a while. One draw call, the oldest ones are used again
+const MK = 1400;
+export class Marks {
+  constructor(scene, world) {
+    this.world = world; this.n = 0; this.last = new Map(); const g = this.g = new THREE.BufferGeometry(), I = new Uint16Array(MK * 6); this.p = new Float32Array(MK * 12); this.a = new Float32Array(MK * 12); for (let i = 0; i < MK; i++) I.set([0, 1, 2, 2, 1, 3].map((v) => v + i * 4), i * 6); g.setIndex(new THREE.BufferAttribute(I, 1)); for (const [n, a] of [['position', this.p], ['a', this.a]]) g.setAttribute(n, new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage)); for (let i = 1; i < this.a.length; i += 3) this.a[i] = -1e3;
+    const m = this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, uniforms: shared, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6,
+      vertexShader: 'attribute vec3 a; varying vec3 vA, vP; uniform float uTime; void main(){ vA = vec3(a.x, a.y, a.z); vP = position; gl_Position = projectionMatrix*viewMatrix*vec4(position, 1.); }',
+      fragmentShader: 'varying vec3 vA, vP; uniform float uTime; uniform sampler2D uNoise; void main(){ float t = uTime - vA.y, e = 1. - pow(abs(vA.z), 6.), n = texture2D(uNoise, vP.xz*1.7).r, rib = .8 + .2*smoothstep(.1, .3, abs(fract(vA.z*2.5) - .5)); float k = vA.x*e*rib*(.55 + .75*n)*(1. - smoothstep(35., 60., t))*(1. - smoothstep(60., 110., distance(vP, cameraPosition))); if (k < .01) discard; gl_FragColor = vec4(vec3(1. - .72*min(k, 1.)), 1.); }' })); m.frustumCulled = false; m.renderOrder = 1; m.visible = false; scene.add(m);
+  }
+  // key: whose wheel, w: width, k: how dark
+  put(key, x, z, y, w, k, t) {
+    const o = this.last.get(key), h = this.world.height(x, z, y + .3) + .014; if (!(k > .04)) { if (o) this.last.delete(key); return; } if (!o || t - o.t > .4 || Math.hypot(o.x - x, o.z - z) > 4 || Math.abs(o.h - h) > .4) { this.last.set(key, { x, z, h, t, k: 0 }); return; } const dx = x - o.x, dz = z - o.z, l = Math.hypot(dx, dz); if (l < .3) return;
+    const nx = -dz / l * w / 2, nz = dx / l * w / 2, i = this.n++ % MK, P = o.e || [o.x - nx, o.z - nz, o.x + nx, o.z + nz], e = [x - nx, z - nz, x + nx, z + nz]; this.p.set([P[0], o.h, P[1], P[2], o.h, P[3], e[0], h, e[1], e[2], h, e[3]], i * 12); this.a.set([o.k, t, -1, o.k, t, 1, k, t, -1, k, t, 1], i * 12); for (const n of ['position', 'a']) { const A = this.g.attributes[n]; A.addUpdateRange(i * 12, 12); A.needsUpdate = true; } this.at = t; this.mesh.visible = true; this.last.set(key, { x, z, h, t, k, e });
+  }
+  update(t) { if (this.mesh.visible && t - this.at > 60) this.mesh.visible = false; }
+}
 // pushes the corners round a point inwards and crumples them. p: local point, d: direction into the body, returns how much was moved
 export function dent(g, px, py, pz, dx, dz, depth, reach) {
   const p = g.attributes.position, k = g.attributes._d; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.hypot(x - px, (y - py) * .8, z - pz) / reach; if (q >= 1) continue; const f = (1 - q * q) ** 1.5, n = .65 + .35 * Math.sin(x * 17 + y * 23) * Math.cos(z * 19 - y * 13), m = depth * f * n; p.setXYZ(i, x + dx * m, y - m * .12 * Math.sin(x * 9 + z * 7), z + dz * m); k.setX(i, Math.max(k.getX(i), Math.min(1, k.getX(i) + f * (.35 + depth * 2.2)))); }

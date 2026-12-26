@@ -1,6 +1,6 @@
 // Touch: buttons (multi-touch, slides between buttons), a walking stick on the left, swipe to look on the rest of the screen. Keyboard for a desktop check.
-export const keys = { pedal: 0, brake: 0, left: 0, right: 0, wheelie: 0 }, stick = { x: 0, y: 0 }, look = { x: 0, y: 0, on: false }, cfg = { walk: true, heli: false, sens: 1 };
-const ids = { bP: 'pedal', bB: 'brake', bL: 'left', bR: 'right', bW: 'wheelie' }, live = new Map(), kb = new Set(), map = { ArrowUp: 'pedal', KeyW: 'pedal', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'wheelie' };
+export const keys = { pedal: 0, brake: 0, left: 0, right: 0, wheelie: 0, nitro: 0, drift: 0 }, stick = { x: 0, y: 0 }, look = { x: 0, y: 0, on: false }, cfg = { walk: true, heli: false, sens: 1 };
+const ids = { bP: 'pedal', bB: 'brake', bL: 'left', bR: 'right', bW: 'wheelie', bN: 'nitro', bD: 'drift' }, live = new Map(), kb = new Set(), map = { ArrowUp: 'pedal', KeyW: 'pedal', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'wheelie', KeyN: 'nitro', KeyB: 'drift' };
 const FK = { KeyJ: 'punch', KeyK: 'kick', KeyL: 'block', KeyI: 'duck' };
 let st = null, sw = null, el, knob;
 function sync() { const s = new Set(live.values()); for (const id in ids) { const on = s.has(id) || (cfg.heli ? kb.has(ids[id] === 'pedal' ? 'wheelie' : ids[id] === 'brake' ? 'shift' : '-') : !cfg.walk && kb.has(ids[id])); keys[ids[id]] = on ? 1 : 0; document.getElementById(id).classList.toggle('on', on); } if ((cfg.walk || cfg.heli) && !st) { const f = kb.has('shift') || cfg.heli ? 1 : .8; stick.x = (kb.has('right') - kb.has('left')) * f; stick.y = (kb.has('brake') - kb.has('pedal')) * f; } }
