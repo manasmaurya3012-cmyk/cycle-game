@@ -87,7 +87,7 @@ def lever(node, p, s, k, L=.165):      # p: the clamp on the bar; lever in front
     bm_put(node, tube(q, [.0075, .0065, .0055, .005, .0065], sg(8, 4), sg(4, 2)), k); bm_put(node, box(p + V3((0, .018, 0)), (.034, .036, .024), .005, 1), SATIN)
 def mirror(node, base, head, s, rad=.052):      # round mirror on a stem
     base, head = V3(base), V3(head); m = base.lerp(head, .55) + V3((s * -.006, -.008, .012)); bm_put(node, tube([base, m, head + V3((0, .012, -.004))], .0055, sg(8, 4), sg(5, 2)), BLK); n = V3((-s * .10, -1, .06)).normalized(); M = along(head - n * .010, head + n)
-    bm_put(node, lathe([(0, -.012), (rad * .55, -.009), (rad * .9, .001), (rad, .009), (rad, .0125), (rad - .003, .0135)], sg(28, 12), mx=M), BLK, uv=(LACQ, 0)); bm_put(node, lathe([(rad - .003, .0132), (0, .0136)], sg(28, 12), mx=M), col(.62, .66, .70, .03, 1))
+    bm_put(node, lathe([(0, -.012), (rad * .55, -.009), (rad * .9, .001), (rad, .009), (rad, .0125), (rad - .003, .0135)], sg(28, 12), mx=M), BLK, uv=(LACQ, 0)); bm_put(node, lathe([(rad - .003, .0146), (0, .0152)], sg(28, 12), mx=M), col(.62, .66, .70, .03, 1))
 def blinker(node, p, d, s, look=1):      # short stalk and a slim lamp; look: 1 shines forward, -1 backward
     p = V3(p); q = p + V3(d); bm_put(node, tube([p, p.lerp(q, .6), q], .0065, sg(7, 4), 2), RUB, uv=(RUBB, .1)); bm_put(node, egg([(q.y - .020, q.x + s * .012, q.z, .010, .008), (q.y - .012 * look, q.x + s * .014, q.z, .024, .015), (q.y + .010 * look, q.x + s * .014, q.z, .025, .016)], sg(12, 6)), BLK); bm_put(node, egg([(q.y + .0095 * look, q.x + s * .014, q.z, .0235, .0145), (q.y + .017 * look, q.x + s * .014, q.z, .017, .009)], sg(12, 6)), AMBER, uv=(LAMP, 0))
 LINKS = []
@@ -122,7 +122,7 @@ def word(s, size, slant=.0, gap=0):      # letters as a grey picture
     f = ImageFont.truetype(FONT, size * 4); w = sum(f.getlength(c) + gap * 4 for c in s); im = Image.new('L', (int(w) + size * 2, size * 6)); d = ImageDraw.Draw(im); x = size
     for c in s: d.text((x, size * .5), c, font=f, fill=255); x += f.getlength(c) + gap * 4
     im = im.transform(im.size, Image.AFFINE, (1, slant, -slant * size * 3, 0, 1, 0), Image.BICUBIC); return im.crop(im.getbbox()).resize([max(1, q // 4) for q in im.crop(im.getbbox()).size], Image.LANCZOS)
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moto_' + NAME + '.py')).read())
+HERE = os.path.dirname(os.path.abspath(__file__)); DES = os.path.join(HERE, 'moto_' + NAME + '.py'); exec(open(DES if os.path.exists(DES) else os.path.join(HERE, 'moto_cycle.py' if NAME in ('mountain', 'road', 'bmx', 'share') else 'moto_more.py')).read())      # moto_more: the plainer ones that share one picture
 
 # ------------------------------------------------------------------ build twice: in full, and a plain one for far away
 paint(); META = build(); HI = {n: merge(L) for n, L in NODE.items()}; NODE.clear(); links = list(LINKS); [NODE.pop(k) for k in list(NODE)]; Q, FINE = .20, False; build(); at = META['at']
@@ -136,13 +136,16 @@ def thin(m, goal):      # a piece with fewer triangles: every corner takes its l
     if not len(F): return m
     P = V_[F].reshape(-1, 3); f = np.cross(V_[F[:, 1]] - V_[F[:, 0]], V_[F[:, 2]] - V_[F[:, 0]]); f /= np.linalg.norm(f, axis=1)[:, None] + 1e-12; f = np.repeat(f, 3, 0); kd = KDTree(len(m[0])); [kd.insert((*(p + q * .02),), i) for i, (p, q) in enumerate(zip(m[0], m[1]))]; kd.balance(); I = np.array([kd.find(tuple(p + q * .02))[1] for p, q in zip(P, f)]); N = m[1][I]; bad = (N * f).sum(1) < .3; N = np.where(bad[:, None], f, N)
     A = np.concatenate([P, N, m[2][I], m[3][I]], 1); U, w = np.unique(np.round(A, 5), axis=0, return_inverse=True); return [U[:, :3], U[:, 3:6], U[:, 6:8], U[:, 8:12], w.reshape(-1, 3).astype(m[4].dtype)]
+def turned(n, m):
+    if not META.get('turned') or n not in ('steer', 'wf'): return m
+    a = META['turned']; c, s = math.cos(a), math.sin(a); R_ = np.array(((c, s, 0), (-s, c, 0), (0, 0, 1.))); o = np.array(at['steer']); return [(m[0] - o) @ R_ + o, m[1] @ R_, *[q.copy() for q in m[2:]]]
 LO = []; ALL = sum(len(m[4]) for n, L in NODE.items() for m in L)
 for n, L in NODE.items():
-    m = merge([thin(q, int(len(q[4]) * (5200 if q[3][:, 3].max() > 0 else 16000) / ALL)) for q in L])
+    m = merge([thin(q, int(len(q[4]) * (META.get('lo', 5200) if q[3][:, 3].max() > 0 else 16000) / ALL)) for q in L])
     if n in ('glass', 'link'): continue
     if n == 'shock':
         for s in (-1, 1)[:META['shockN']]: a, b = V3(META['shock'][0]), V3(META['shock'][1]); a.x *= s; b.x *= s; M = along(a, b) @ Matrix.Rotation(math.pi, 4, 'X'); T = np.array(M); LO.append([m[0] @ T[:3, :3].T + T[:3, 3], m[1] @ T[:3, :3].T, m[2], m[3].copy(), m[4]])
-    else: LO.append(m)
+    else: LO.append(turned(n, m))
 MESH = {n: m for n, m in HI.items()}; MESH['lo'] = merge([[q.copy() for q in m] for m in LO]); u = MESH['lo'][2]; u[np.abs(u[:, 0] - DISC) < 1e-6, 0] = PLAIN
 print('built', round(time.time() - T0, 1), {n: len(m[4]) for n, m in MESH.items()})
 still = [m for n, m in HI.items() if n not in ('glass', 'link', 'shock')]; TR = tree(still)
