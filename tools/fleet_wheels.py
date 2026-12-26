@@ -55,7 +55,16 @@ def w10(n):      # thin wires
         for x0, x1, d in ((.86, .60, .16), (.30, .84, -.16)) if FINE else ((.8, .7, 0),): a, b = TAU * i / N_, TAU * i / N_ + d; bm_put(n, cyl((OX * x0, .034 * math.sin(a), .034 * math.cos(a)), (OX * x1, .228 * math.sin(b), .228 * math.cos(b)), .0030 if FINE else .008, 4), CHR, C_)
 def w11(n):      # gold web
     tyre_(n, .250); rim_(n, .250, .232, GOLD, lk=CHR); hub_(n, GOLD, .050, .60); back_(n); [spoke(n, TAU * (i + .25 * s) / 8, (.050, .15, .234), (.0, -.020 * s, .030 * s), (OX * .56, OX * .72, OX * .92), (.0105, .0085, .0105), GOLD, thick=.026) for i in range(8) for s in ((-1, 1) if FINE else (1,))]
-WHEELS = [w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11]; M_ = {}
+def heavy_(n, a, b, dish, out, k=SIL):      # for buses and lorries: a tyre from a to b (in half widths), pressed steel with hand holes; dish: where the plate lies, out: how far the hub stands out
+    m = sg(64, 14); rr = .206; c, h = (a + b) / 2 * W_, (b - a) / 2 * W_; s = [(rr - .010, .84), (rr + .004, .95), (rr + .040, 1.0), (rr + .080, 1.0), (RW - .020, .95), (RW - .005, .84), (RW, .5), (RW, 0)]; pr = [(r, c + t * h) for r, t in s]; pr = pr + [(r, 2 * c - x) for r, x in pr[::-1][1:]]; pr = pr if FINE else [pr[i] for i in (1, 3, 5, 9, 13)]; loft(n, spin_(pr, m), RUB, (RUBB, .9), cyc=True, ang=50)
+    if FINE: [loft(n, spin_([(RW + .0006, c + x * h - .004), (RW + .0006, c + x * h + .004)], m), DARK, (RUBB, .1), cyc=True) for x in (-.55, -.18, .18, .55)]
+    if out is None: loft(n, spin_([(rr, c + h * .8), (.05, c + h * .6)], m), DARK, cyc=True, face=(9, 0, 0)); return
+    X = lambda t: c + h * t; loft(n, spin_([(rr - .008, X(.84)), (rr + .003, X(.97)), (rr - .006, X(1.0)), (rr - .020, X(.90)), (rr - .026, X(dish + .10)), (rr - .044, X(dish))], m), k, C_, cyc=True, face=(9, 0, 0) if 0 else None, ang=35); loft(n, spin_([(rr - .044, X(dish)), (.130, X(dish + (.10 if out > dish else 0))), (.112, X(dish + (.16 if out > dish else 0)))], m), k, C_, cyc=True, face=(9, 0, 0), ang=40)
+    loft(n, spin_([(.112, X(dish + (.16 if out > dish else 0))), (.072, X(dish + .14)), (.068, X(out - .10)), (.052, X(out)), (.02, X(out + .02)), (0, X(out + .02))], sg(40, 10)), k if FINE else SIL, C_, cyc=True, face=(9, 0, 0), ang=35)
+    if FINE: [bolt(n, (X(dish + .17), .092 * math.sin(TAU * i / 10), .092 * math.cos(TAU * i / 10)), (1, 0, 0), .0075, STEEL) for i in range(10)]; [bm_put(n, lathe([(.0165, 0), (0, .001)], 12, 'x', at=(X(dish + (.055 if out > dish else 0)) + .0035, .147 * math.sin(TAU * (i + .5) / 10), .147 * math.cos(TAU * (i + .5) / 10))), DARK) for i in range(10)]; [bm_put(n, lathe([(.006, 0), (.006, .006), (0, .007)], 8, 'x', at=(X(out), .034 * math.sin(TAU * i / 8), .034 * math.cos(TAU * i / 8))), STEEL) for i in range(8)]
+def w12(n): heavy_(n, -1, 1, .52, .92)      # lorry, front
+def w13(n): heavy_(n, .06, 1, -.55, .10); heavy_(n, -1, -.06, 0, None)      # lorry, behind: two tyres side by side
+WHEELS = [w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13]; M_ = {}
 for i, w in enumerate(WHEELS):
     FINE = True; w('w%d' % i); FINE = False; w('w%d_' % i); FINE = True
 disc('hub', .120, .200, .0); caliper('hub', .200, 0, -1.35, col(.42, .02, .015, .3), 1, .046)
@@ -71,7 +80,7 @@ TOPS = {}; sirens(.56, .26, .085); TOPS['police'] = merge(NODE.pop('bar')); sire
 bm_put('bar', box((0, 0, .075), (.56, .16, .13), .035, 3), col(.70, .42, .02, .35), (LACQ, .6)); bm_put('bar', box((0, 0, .010), (.62, .20, .03), .008, 1), BLK); [word('bar', 'TAXI', .10, axes(V3((0, f * .082, .040)), (-f, 0, 0), (0, f, 0)), BLK, wide=1.15, deep=.004) for f in (1, -1)]; TOPS['taxi'] = merge(NODE.pop('bar'))
 if 'look' in sys.argv:
     for i in range(len(WHEELS)):
-        for j, n in enumerate(('w%d' % i, 'w%d_' % i)): m = MESH[n]; T = np.array(Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix())[:3, :3]; P = m[0] @ T.T + np.array([(i % 6 - 2.5) * .75, -.0, (1 - i // 6) * 1.45 + (1 - j) * .72 + .36]); NODE.setdefault('x', []).append([P, m[1] @ T.T, m[2], m[3], m[4]])
+        for j, n in enumerate(('w%d' % i, 'w%d_' % i)): m = MESH[n]; T = np.array(Matrix.Rotation(-math.pi / 2, 4, 'Z') @ Matrix())[:3, :3]; P = m[0] @ T.T + np.array([(i % 6 - 2.5) * .75, -.0, (1 - i // 6) * 1.45 + .0 + (1 - j) * .72 + .36]); NODE.setdefault('x', []).append([P, m[1] @ T.T, m[2], m[3], m[4]])
     for i, (n, m) in enumerate(TOPS.items()): NODE['x'].append([m[0] + np.array([(i - 1) * 1.6, 0, 3.0]), *m[1:]])
     preview({'wheels': ((1.2, -7.6, 1.9), (0, 0, 1.6), 38)}, sys.argv[-1], 1500, 1100, 8); sys.exit()
 write(os.path.join(OUT, 'wheels.gltf.json'), MESH, {}, None); write(os.path.join(OUT, 'tops.gltf.json'), TOPS, {}, None); [say(f, os.path.getsize(os.path.join(OUT, f))) for f in ('wheels.gltf.json', 'tops.gltf.json')]

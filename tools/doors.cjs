@@ -1,7 +1,7 @@
 // Getting into every kind of car and out of it again, from both sides, in the open and with a wall or another car beside it.
 // It measures: that it works, that the figure never jumps, and that neither it nor the open door goes into a wall or another car.
 // usage: node tools/doors.cjs [kinds, by comma] [open|wall|car|cars]     Ends with 1 if anything is wrong
-const { chromium } = require('playwright'); const [, , KS = 'sedan,suv,hatch,van,sedan_taxi,police,ambulance,bus,truck,firetruck,shola,toofan,garjan,lehar,parbat,chandni,chattan', SC = 'open,wall,car'] = process.argv;
+const { chromium } = require('playwright'); const [, , KS = 'sedan,suv,hatch,van,sedan_taxi,police,ambulance,bus,decker,coach,school,truck,tipper,tanker,firetruck,shola,toofan,garjan,lehar,parbat,chandni,chattan', SC = 'open,wall,car'] = process.argv;
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 200, height: 100 } }); p.setDefaultTimeout(110000); p.on('pageerror', (e) => { console.log('ERR', e.message); process.exitCode = 1; });
   await p.goto(`http://127.0.0.1:${process.env.PORT || 8123}/index.html?dev&scale=.3&gfx=low`); await p.waitForFunction(() => document.getElementById('start').hidden, null, { polling: 300 });
@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const [, , KS = 'sedan,suv,hatch,van
   let bad = 0; for (const k of KS.split(',')) for (const sc of SC.split(',')) for (const side of ['L', 'R']) {
     const r = await p.evaluate(([k, sc, side]) => {
       const g = window.game, C = g.cars, X = 360, Y = 1500, W = g.world, sd = side === 'L' ? 1 : -1; if (g.mode !== 'walk') { g.go(X + 60, Y, 0); } for (const c of window.__l || []) { C.drop(c); W.remove(c); } if (window.__w) W.remove(window.__w); window.__w = null;
-      if (!C.list.concat(Object.keys(C.fit)).includes(k) && !C.looks?.[k] && !C.spec?.[k]) return { skip: 1 }; g.go(X - 40, Y, 0); g.step(.03);
+      if (!C.looks[k]) return { skip: 1 }; g.go(X - 40, Y, 0); g.step(.03);
       const c = C.add(k, X, Y, 0, [.32, .05, .04]), L = window.__l = [c]; if (sc === 'car' || sc === 'cars') for (const q of sc === 'cars' ? [1, -1] : [sd]) { const o = C.add('sedan', X - q * (c.hx + .95 + .80), Y, 0, [.1, .1, .3]); L.push(o); } C.around(X, -Y, 200); if (sc === 'wall') { const h = { kind: 'crate', hx: .15, hz: 7, h: 3, x: X - sd * (c.hx + .95), z: -Y, y: 0, yaw: 0, fixed: 1 }; window.__w = W.add(h); }
       const D = c.cab, f = -(D.pivot[2] + .7); g.go(X - sd * (c.hx + (sc === 'open' ? 1.0 : .33)), Y + f - (sc === 'open' ? .6 : 0), 0); g.step(.04); if (g.target !== c) { for (const z of [.3, -.3, .8, -.8, 1.3, -1.6, -2.4, 2.4]) { g.go(X - sd * (c.hx + (sc === 'open' ? .7 : .33)), Y + f + z, 0); g.step(.04); if (g.target === c) break; } } if (g.target !== c) return { no: 'not reached' };
       const o = { jump: 0, at: '', wall: 0, door: 0, side: '' }, run = (end) => { let px = g.me.x, pz = g.me.z, t = 0; for (let i = 0; i < 700 && g.mode !== end; i++) { g.step(1 / 30); t += 1 / 30; const q = g.me.seq, m = g.me; if (!q) { o.end = [m.lastk, +(m.x - X).toFixed(2), +(-m.z - Y).toFixed(2), JSON.stringify(window.__q)].join(' '); break; } window.__q = q.w && q.w.map((e) => e.map((n) => +n.toFixed(1))); if (!o.side) o.side = q.sd > 0 ? 'L' : 'R'; const d = i && !(q.k === 'xsit' && q.t < .05) ? Math.hypot(m.x - px, m.z - pz) : 0; if (d > o.jump) { o.jump = +d.toFixed(3); o.at = q.k + q.t.toFixed(2); } px = m.x; pz = m.z;

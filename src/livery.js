@@ -4,7 +4,7 @@ import { Pool } from './pools.js';
 // ---------------------------------------------------------- the wheels: one set for all, each design drawn once per frame
 export const WHEELS = ['Ten spoke', 'Rally', 'Twin chrome', 'Fork', 'Steel', 'Deep dish', 'Mud', 'Six', 'Turbine', 'Classic', 'Wire', 'Gold web'];
 export class WheelBank {
-  constructor(scene, node, mat, read) { this.p = {}; const o = { receive: true, shadow: true }; WHEELS.forEach((_, i) => { this.p['w' + i] = new Pool(scene, read(node, 'w' + i), mat, 12, o); this.p['w' + i + '_'] = new Pool(scene, read(node, 'w' + i + '_'), mat, 140, { shadow: true }); }); this.p.hub = new Pool(scene, read(node, 'hub'), mat, 12, o); }
+  constructor(scene, node, mat, read) { this.p = {}; const o = { receive: true, shadow: true }; [...WHEELS, 'lorry, front', 'lorry, behind: two side by side'].forEach((_, i) => { this.p['w' + i] = new Pool(scene, read(node, 'w' + i), mat, 12, o); this.p['w' + i + '_'] = new Pool(scene, read(node, 'w' + i + '_'), mat, 140, { shadow: true }); }); this.p.hub = new Pool(scene, read(node, 'hub'), mat, 12, o); }
   begin() { for (const k in this.p) this.p[k].begin(); } end() { for (const k in this.p) this.p[k].end(); }
 }
 // ---------------------------------------------------------- painted on. The picture holds the right side (nose to the right), below it the left side (turned over, but with lettering that reads right), then the top

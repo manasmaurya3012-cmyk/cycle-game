@@ -29,12 +29,22 @@ export const FLEET = {
   raftar: C('Raftar GT', 'Racing', 10.6, 80, 13.6, 13.2, .3, 5.4, 1.65, 1.2, 0, [1.10, 1, .8, .9], { liv: 'raftar', from: 'raftar' }),
   teer: C('Teer LM', 'Racing', 11.0, 88, 14.0, 13.6, .25, 5.5, 1.65, 1.1, 0, [1.42, .8, .9, .7], { liv: 'teer' }),
   pahadi: C('Pahadi rally', 'Rally', 7.8, 58, 11.4, 10.2, .85, 5.2, 1.8, 1.25, [1, 1, 1], [1.06, 1, .9, .7], { liv: 'pahadi', mud: 1, dr: 1.2, rwheel: 0 }),
+  // the big ones. A town bus is no racing car: slow to start, long to stop, and it leans
+  bus: C('City bus', 'City bus', 1.9, 25, 6.4, 4.6, 1.5, 12.4, 4.0, 11, 0, [.50, .8, .25, .9], { tints: [[.70, .73, .75], [.70, .73, .75], [.03, .20, .30], [.05, .24, .13]] }),
+  decker: C('Double-decker', 'Double-decker bus', 1.7, 22, 6.0, 4.1, 1.9, 13.2, 5.2, 14, 0, [.47, .8, .2, .95], { tints: [[.46, .012, .016], [.46, .012, .016], [.02, .08, .26]] }),
+  coach: C('Kesar Express coach', 'Coach', 2.2, 32, 6.8, 5.0, 1.35, 12.6, 4.4, 13, 0, [.52, .6, .35, .9], { tints: [[.72, .72, .70], [.20, .014, .03], [.02, .03, .07], [.30, .31, .32]] }),
+  school: C('School bus', 'School bus', 1.8, 23, 6.2, 4.4, 1.6, 12.2, 4.0, 10, 0, [.55, 1, .1, .8], { tints: [[.76, .36, .008]] }),
+  truck: C('Sitara lorry', 'Box truck', 2.1, 28, 6.2, 4.4, 1.5, 11.2, 4.0, 9, 0, [.48, 1, .15, .9], { tints: [[.02, .08, .26], [.46, .09, .02], [.04, .17, .10], [.42, .015, .014], [.55, .55, .53]] }),
+  tipper: C('Pahaad tipper', 'Tipper truck', 1.8, 24, 5.8, 4.2, 1.5, 11.2, 3.9, 13, 0, [.44, 1.1, .1, 1], { mud: .5, tints: [[.62, .22, .012], [.66, .40, .02], [.05, .15, .10]] }),
+  tanker: C('Doodh tanker', 'Tanker truck', 1.9, 27, 6.0, 4.0, 1.7, 11.4, 3.9, 12, 0, [.42, 1.1, .2, 1], { tints: [[.34, .012, .016], [.02, .05, .20], [.02, .02, .022], [.03, .14, .08]] }),
+  firetruck: C('Fire engine', 'Fire engine', 2.9, 32, 7.0, 5.0, 1.3, 11.0, 3.8, 12, 0, [.50, .9, .35, .95], { siren: 1, tint: [.44, .010, .012] }),
 };
+export const BUSES = ['bus', 'decker', 'coach', 'school'], LORRIES = ['truck', 'tipper', 'tanker'];
 export const BASIC = ['sedan', 'hatch', 'suv', 'van'], FILES = Object.keys(FLEET).filter((k) => !FLEET[k].from || FLEET[k].from === k);
 // what colours they come in: many quiet ones, some loud
 const Q = [[.012, .012, .014], [.012, .012, .014], [.09, .09, .095], [.36, .365, .37], [.36, .365, .37], [.74, .74, .72], [.74, .74, .72], [.014, .035, .11], [.03, .09, .24], [.30, .012, .010], [.13, .008, .014], [.030, .075, .050], [.26, .21, .15], [.10, .17, .22], [.42, .10, .012], [.05, .26, .25]],
   L = [[.62, .012, .008], [.70, .36, .006], [.012, .09, .50], [.70, .14, .004], [.24, .50, .012], [.012, .012, .014], [.78, .78, .76], [.012, .24, .26], [.20, .012, .26], [.36, .365, .37], [.50, .02, .16]], OLD = [[.36, .30, .18], [.10, .28, .27], [.52, .48, .38], [.30, .05, .03], [.22, .30, .16], [.42, .24, .05], [.10, .14, .26]];
-export function colour(k, r) { const f = FLEET[k]; if (f?.tint) return f.tint; const P = ['purana', 'mazdoor', 'tez'].includes(k) ? OLD : ['Sports', 'Supercar', 'Drift', 'Racing', 'Muscle', 'Convertible'].includes(f?.cls) || k === 'josh' ? L : k === 'pahadi' ? [[.74, .74, .72], [.70, .36, .006], [.012, .09, .50]] : Q; return P[Math.min(P.length - 1, r * P.length | 0)]; }
+export function colour(k, r) { const f = FLEET[k]; if (f?.tint) return f.tint; if (f?.tints) return f.tints[Math.min(f.tints.length - 1, r * f.tints.length | 0)]; const P = ['purana', 'mazdoor', 'tez'].includes(k) ? OLD : ['Sports', 'Supercar', 'Drift', 'Racing', 'Muscle', 'Convertible'].includes(f?.cls) || k === 'josh' ? L : k === 'pahadi' ? [[.74, .74, .72], [.70, .36, .006], [.012, .09, .50]] : Q; return P[Math.min(P.length - 1, r * P.length | 0)]; }
 // which cars one meets in this part of town: a few kinds to a quarter, so that the graphics chip has little to change. zone: 0 town, 1 rich, 2 harbour
 const hsh = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export function mix(x, y, zone = 0, ok = () => true) { const u = Math.floor(x / 170), v = Math.floor(y / 170), W = {}; Object.keys(FLEET).forEach((k, i) => { const f = FLEET[k]; if (!f.w || !ok(k)) return; const w = f.w[zone]; if (w && (i < 5 || hsh(u * 7 + i, v * 3 - i) < (w > 8 ? .55 : .34))) W[k] = i < 5 ? w : w * 2; }); return W; }

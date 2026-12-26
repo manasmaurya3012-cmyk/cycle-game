@@ -19,7 +19,11 @@ Last update: 26 December 2026.
   - Dukaan me sab bikte hain (`src/tasks.js`).
 - [x] **5 cycles.** City (purani), `mountain` TREKKA, `road` VAYU, `bmx` UCHHAL, `share` SAATHI. Design `tools/moto_cycle.py` (wahi `moto.py` banata hai) > `assets/cycle/`. `src/cycles.js`: `KINDS` (top speed, brake, mod, baithna), `CycleLook`; ek hi `Bike` object kind badalta hai (`bike.skin`), haath har handle par apne aap khisakte hain (`handsFor`). Kaun si cycle kahan: `MIX`. Save me kind bhi jaata hai.
 - **Test (3, 4, 5):** pul 6 x 14 kind x dono taraf x dheere/tez: 0 galat; mudna (`uturn.cjs`) sab alag; `parked.cjs use` 28/28 chadhe-utre; `later.cjs` (der se load) theek; soak ride 0. Khadi jagah: 1 car (`chandni`, 813/1374) ek pole ko chhoo rahi hai.
-- [ ] 6 bus/truck/fire (`src/vehicles.js` wale abhi purane), [ ] 7 awaaz (`eng` har gaadi ka fleet.js me likha hai, audio.js abhi nahi padhta) aur `dr` (drift), [ ] 8 ideas.
+- [x] **6. Bus aur doosri badi gaadiyan (8).** `bus`, `decker` (do manzil), `coach`, `school`, `truck` (SITARA dabba), `tipper`, `tanker` (KESAR BAY DAIRY, lambi naak), `firetruck`. Taxi, police, ambulance category 2 me ban chuke. Design `tools/heavy_all.py`, banane wala `tools/heavy.py <naam>` (5-28 s), phir `sh tools/sizes.sh`. Pahiye 12, 13 (do tyre saath) `fleet_wheels.py` me.
+  - Akshar aur seedhe dabbe `_ink` / `boxes` me: triangle ghataane se bahar, warna akshar toot-te hain aur dabba door se tirchha dikhta hai. `inward()`: badi seedhi sateh ki chhaya kone par nahi, thoda andar naapi jaati hai.
+  - Raat me bus ke andar light (`uIn`, carlook.js), route board, siren. Traffic me ilaake ke hisaab se kaun si bus / lorry: `large()` (cars.js); khadi bus: `sort()` (parking.js). Ek waqt me kam, isliye halka.
+  - Purani gaadi ka poora code hata diya (`vehicles.js` me sirf `join`, `inside.js` me sirf `sitter`).
+- [ ] 7 awaaz (`eng` har gaadi ka fleet.js me likha hai, audio.js abhi nahi padhta) aur `dr` (drift), [ ] 8 ideas.
 
 ## Naye pul: 5 design, bina jhatke ki sadak (26 Dec 2026)
 - **User ki maang:** saare purane pul hatao, 5 photo jaise naye banao (photo sirf style ke liye, repo me nahi), gaadi na hile, na dhanse, na ude, na gire; ramp sadak se bina gap / step jude; ek hi lagataar sadak aur thos railing; paani me aur kuch nahi; 45+ fps; car, bike, cycle, scooter, bus se dono taraf, dheere aur poori speed par test.

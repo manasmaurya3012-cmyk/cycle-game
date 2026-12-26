@@ -33,10 +33,8 @@ import { Motos, Moto, MOTOS, FIRST, filesOf } from './moto.js';
 import { LOOKS, SHOW } from './carlook.js';
 import { BASIC, FILES } from './fleet.js';
 import { board, alight, away, headless } from './enter.js';
-import { glassMaterial } from './glass.js';
 import { Craft } from './craft.js';
 import { Puffs, Bits } from './fx.js';
-import { livery } from './vehicles.js';
 import { People } from './people.js';
 import { Actors } from './actors.js';
 import { Fight } from './fight.js';
@@ -198,14 +196,14 @@ function buildCity(env, cenv, map, spec) {
   const g = (n) => { const o = T.arch.getObjectByName(n), q = (o.isMesh ? o : o.children[0]).geometry; q.setAttribute('_k', q.attributes.color); q.deleteAttribute('color'); q.setAttribute('_i', new THREE.BufferAttribute(new Uint8Array(q.attributes.position.count * 4), 4, true)); const m = new THREE.Mesh(q, M.stone); m.position.set(P.arch.x, .15, -P.arch.y); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; scene.add(m); return m; }; city.arch = [g('arch'), g('arch_lo')]; city.arch[0].geometry.computeBoundingBox(); const archTop = .15 + city.arch[0].geometry.boundingBox.max.y; for (const q of [-1, 1]) world.rect(P.arch.x + q * 7 - 3.04, -P.arch.y - 3.94, P.arch.x + q * 7 + 3.04, -P.arch.y + 3.94, 'wall', { top: archTop }); world.rect(P.arch.x - 4, -P.arch.y - 3.94, P.arch.x + 4, -P.arch.y + 3.94, 'wall', { lo: archTop * .72, hi: archTop });
   stuff = new Furniture(scene, P, world, { kit: T.kit, leaf: T.leaf }, M, city.inst, P.ground); places.stalls(stuff); city.leaf = M.leaf; blob = blobPool(scene, 360);
   const folk = G.folk = new Folk(scene, { json: T.folk_j, bin: T.folk_b, map: T.folk, clips: T.clips_j, moves: T.folk_m }, kd, async (k) => { const [q, map] = await Promise.all([fetch(`${A}folk/${k}.bin`), tex(`folk/${k}.webp`, { srgb: true, flip: false, repeat: false, aniso: 4 })]); if (!q.ok) throw new Error('folk ' + k); const bin = await q.arrayBuffer(); renderer.initTexture(map); return { bin, map }; });
-  const dot = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; }, white = dot(255, 255, 255), lacquer = dot(255, 72, 90), SZ = { bus: [10.4, 3.1], truck: [8.4, 3.45], firetruck: [8.4, 2.9] }, mc = {}, lv = {};
-  const cm = (k, hurt, see = '', cab) => mc[k + (hurt || '') + see] ||= (() => { if (see === 'pane') return glassMaterial(cenv, T.cprobe, { plain: 1, hurt, hinge: cab }); const l = SZ[k] ? lv[k] ||= livery(k, ...SZ[k]) : null; return carMaterial(white, lacquer, cenv, T.cprobe, l, hurt, see, cab); })();
+  const dot = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; }, white = dot(255, 255, 255), lacquer = dot(255, 72, 90);
+  let plain; const cm = () => plain ||= carMaterial(white, lacquer, cenv, T.cprobe, null);
   const kd2 = kd; life = G.life = new Life(scene, G, kd2); life.settle(P, world);
-  bike = new Bike(scene, { tex: T, bike: T.bike, hands: T.hands }, world); cars = new Cars(scene, { cars: T.cars, solo: kd, hands: bike.hands, looks: Object.fromEntries([...FILES.filter((k) => T['f_' + k]).map((k) => [k, T['f_' + k]]), ...LOOKS.filter((k) => T[k + '_g']).map((k) => [k, T[k + '_g']])]), wheels: T.f_wheels, tops: T.f_tops, van: spec.spec.van, env: cenv, probe: T.cprobe, people: folk }, P, spec.spec, spec.street.filter((q) => q[1] > 30), world, cm, kd, blob);
+  bike = new Bike(scene, { tex: T, bike: T.bike, hands: T.hands }, world); cars = new Cars(scene, { cars: T.cars, solo: kd, hands: bike.hands, looks: Object.fromEntries([...FILES.filter((k) => T['f_' + k]).map((k) => [k, T['f_' + k]]), ...LOOKS.filter((k) => T[k + '_g']).map((k) => [k, T[k + '_g']])]), wheels: T.f_wheels, tops: T.f_tops, env: cenv, probe: T.cprobe, people: folk }, P, spec.spec, spec.street.filter((q) => q[1] > 30), world, blob);
 
   // two-wheelers at the kerb (where they stand: parking.js), boats at the marina, helicopters on their pads, smoke and flying pieces
-  motos = new Motos(scene, bike.hands, world, P.bikes, [T, cenv, T.cprobe], T.bikefar); if (DEV && !Q.has('later')) for (const k of MOTOS) if (!FIRST.includes(k)) { const [f, p] = filesOf(k); motos.learn(k, T[f + '_g'], T[p], T[p + '_m']); } cycles = new Cycles(scene, bike, cm('moto'), world, P.cycles, T.bikefar); for (const k of CYCLES) if (T['cy_' + k]) cycles.learn(k, T['cy_' + k], T[cycleFiles.pic], T.cycle_m, cenv, T.cprobe);
-  puffs = new Puffs(scene); bits = new Bits(scene, world, cm('moto'), kd); cars.fx = puffs; cars.bits = motos.bits = bits; rd = bike;
+  motos = new Motos(scene, bike.hands, world, P.bikes, [T, cenv, T.cprobe], T.bikefar); if (DEV && !Q.has('later')) for (const k of MOTOS) if (!FIRST.includes(k)) { const [f, p] = filesOf(k); motos.learn(k, T[f + '_g'], T[p], T[p + '_m']); } cycles = new Cycles(scene, bike, cm(), world, P.cycles, T.bikefar); for (const k of CYCLES) if (T['cy_' + k]) cycles.learn(k, T['cy_' + k], T[cycleFiles.pic], T.cycle_m, cenv, T.cprobe);
+  puffs = new Puffs(scene); bits = new Bits(scene, world, cm(), kd); cars.fx = puffs; cars.bits = motos.bits = bits; rd = bike;
   world.add(bike); bike.ride_(false); cars.glow = glow; me = new Walker(new Hero(scene, T), world); bike.hero = cars.hero = me.hero; cars.cock.hide = (on) => { if (on) { cars.cock.mv = me.mesh.visible; me.mesh.visible = false; } else me.mesh.visible = cars.cock.mv; }; motos.hero = me.hero; craft = new Craft(scene, P, world, kd, M.kit, cars.wheelG.clone(), me.hero, [T, cenv, T.cprobe]); craft.fx = puffs; me.put(0, 0, 0); world.add(me);
   for (const c of cars.list) if (Math.abs(c.x) < 9 && -c.z > -30 && -c.z < 365) world.add(c), c.on = true; crowd = new Crowd(folk, meta.stands, world, map, blob); people = new People(scene, folk, P, world, blob); scene.userData.env = env; scene.userData.cenv = cenv;
   // everybody with a will of their own, the player's fists, the police

@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), [, , only = '', part = '1/1'] = process.argv;
 const run = ([only, part]) => {
   const g = window.game, C = g.cars, dt = 1 / 30, W = g.world, out = [], [i0, n0] = part.split('/').map(Number); g.S.auto = g.S.assist = false; g.S.people = g.S.cars = 0; g.apply(); g.renderOff = true; g.advance(.1);
-  const all = only ? only.split(',') : [...Object.keys(C.looks), 'bus', 'truck', 'firetruck'].filter((_, i) => i % n0 === i0 - 1), up = () => { for (const k in g.keys) if (typeof g.keys[k] !== 'function') g.keys[k] = 0; };
+  const all = only ? only.split(',') : Object.keys(C.looks).filter((_, i) => i % n0 === i0 - 1), up = () => { for (const k in g.keys) if (typeof g.keys[k] !== 'function') g.keys[k] = 0; };
   const S0 = W.solve, F0 = W.free, X = 360, Y = 1500;
   for (const k of all) { const r = { k }, bad = []; out.push(r); g.go(X + 60, Y, 0); g.step(dt); const c = C.add(k, X, Y, 0, [.3, .05, .04]); if (c.kind2 !== k) { r.bad = ['not there']; continue; } C.around(X, -Y, 200); C.enter(c); g.setMode('drive'); g.step(dt);
     const put = (v) => { up(); Object.assign(c, { x: X, z: -Y, ox: X, oz: -Y, yaw: 0, oyaw: 0, v, st: 0, steer: 0, k: 0, y: null }); g.step(dt); c.v = v; };
