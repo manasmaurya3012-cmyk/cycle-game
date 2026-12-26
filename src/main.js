@@ -30,7 +30,7 @@ import { Walker } from './walk.js';
 import { Hero } from './hero.js';
 import { Cycles } from './cycles.js';
 import { Motos, Moto, MOTOS } from './moto.js';
-import { LOOKS } from './carlook.js';
+import { LOOKS, SHOW } from './carlook.js';
 import { BASIC, FILES } from './fleet.js';
 import { board, alight, away, headless } from './enter.js';
 import { glassMaterial } from './glass.js';
@@ -282,7 +282,7 @@ const PLACES = [['Start street', () => go(0, 0, 0)], ['Arch square', () => go(1.
 function light() { sun.intensity = meta.sun.E * S.sun; sun.color.copy(sky.sunK); city.leaf.uniforms.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity); sea.u.uSunC.value.copy(city.leaf.uniforms.uSunC.value); shared.uFogK.value = S.haze * sky.fogK; for (const m of glassy) m.uniforms.k.value = shared.uEnvK.value; for (const m of leafy) m.color.copy(shared.uAmbK.value).lerp(LC.setRGB(1, .62, .30), .30 * shared.uNight.value); }
 const glassy = [], leafy = [], LC = new THREE.Color();
 // one of the three levels; 'auto' stands for the one found for this phone
-function graphics(k = S.gfx === 'auto' ? S.found : S.gfx) { const o = quality.tier, T = setTier(k); if (S.gfx === 'auto') S.found = T.k; S.shadows = T.shadow > 0; S.shadowSize = T.shadow || 512; S.lite = T.lite; lodK = T.lod; S.lod = 1; now_ = T.k; if (post) { post.smooth(T.msaa); if (o !== T) { S.scale = Math.min(T.max, devicePixelRatio || 1); resize(); keeper.rest = 2; keeper.cap = 1; } } }
+function graphics(k = S.gfx === 'auto' ? S.found : S.gfx) { const o = quality.tier, T = setTier(k); if (S.gfx === 'auto') S.found = T.k; S.shadows = T.shadow > 0; S.shadowSize = T.shadow || 512; S.lite = T.lite; lodK = T.lod; S.lod = 1; now_ = T.k; SHOW.near = T.ql > 1 ? 15 : T.ql ? 10 : 8; SHOW.full = T.ql > 1 ? 3 : 2; if (post) { post.smooth(T.msaa); if (o !== T) { S.scale = Math.min(T.max, devicePixelRatio || 1); resize(); keeper.rest = 2; keeper.cap = 1; } } }
 let now_ = '', frameN = 0; const keeper = new Keeper({ S, resize: () => resize(), say: (t) => say(t, 3200), apply: (k) => { S.found = k; graphics(k); apply(); } });
 function apply() { const want = S.gfx === 'auto' ? S.found : S.gfx; if (want !== now_) graphics(want);  post.fin.uniforms.bloom.value = S.bloom; shared.uFill.value = S.fill; shared.uWet.value = S.wet; if (sky.dusk !== S.dusk) { sky.dusk = S.dusk; sky.set(sky.hour); } light();  sun.castShadow = S.shadows; if (sun.shadow.mapSize.x !== S.shadowSize) { sun.shadow.mapSize.setScalar(S.shadowSize); sun.shadow.map?.dispose(); sun.shadow.map = null; } bike.unit = cars.unit = S.unit; bike.assist = cars.assist = S.assist; motos.assist = S.assist; cfg.sens = S.swipe; turning.k = S.turn; volume(S.vol, S.voice);  $('fps').hidden = !S.showFps; if (renderer.domElement.width !== Math.round(W * S.scale)) resize(); }
 

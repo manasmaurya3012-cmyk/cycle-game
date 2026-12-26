@@ -12,6 +12,7 @@ Last update: 26 December 2026.
   - LOD: paas 33k tris (max 2 gaadi + apni), 10 m ke baad ~4.7k, door ~1k. Shuru me sirf sedan, hatch, suv, van load; baaki khelte waqt ek-ek, jo paas khadi hain woh pehle (`fetchCars`). Mohalle ke hisaab se 5-10 kind (`mix`).
   - Gali me chamak: pehle door ki gaadiyan safed dikhti thin (khula aasman reflect). Ab `HEMMED` (glass.js) unchi imaraton ke beech side ki reflection kam karta hai.
   - Galti jo mili: triangle kam karte waqt rang ki seema toot jaati thi; ab `parts_` har rang ko alag tukda bana kar kam karta hai.
+  - Silwatein: triangle kam karne ke baad normal purani surface se, kone se 16 mm andar se padhe jaate hain (`smooth_`), warna panel ke gap ka jhuka hua normal poore bonnet par phailta tha. `SHOW` (carlook.js): kitne paas aur kitni gaadiyan poori detail me, graphics level se.
   - Test: `tools/fleet.cjs` 36/36 (0-100, top speed, brake, dono taraf mudna, light, takkar, theek hona), `doors.cjs` sab theek, pul 26 gaadi x 2 pul x dono taraf x dheere/tez = 416 daud, 413 theek; 3 me 230 km/h par railing se ragadne se hp 81-82 (limit 85 thi, tez gaadi ke liye 78 ki). `traffic.cjs` 0 takkar, soak hawa/jungli 0; dhoom me 13 frame 3.7 cm khadi bike me (purani jaani hui baat).
 - [ ] 3 bikes, [ ] 4 scooter, [ ] 5 cycle, [ ] 6 bus/truck/fire (`src/vehicles.js` wale abhi purane), [ ] 7 awaaz (`eng` har gaadi ka fleet.js me likha hai, audio.js abhi nahi padhta) aur `dr` (drift), [ ] 8 ideas.
 

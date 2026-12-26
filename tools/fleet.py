@@ -143,7 +143,7 @@ def finish(S):
     for n, m in HI.items():
         q = GOAL.get('door' if n.startswith('door') else n)
         if q and len(m[4]) > q: HI[n] = squeeze_(m, int(q * S.get('fat', 1)))
-    MESH = dict(HI); big_ = lambda m: len(m[0]) and (np.linalg.norm(np.ptp(m[0], axis=0)) > .30 or m[3][0, 3] > .99); MESH['far'] = merge([slim_([[q.copy() for q in m] for m in LO if big_(m)], 560), wheels_far()]); MESH['lo'] = slim_(LO, 4400); g = globals(); SPOT = {'steer': Matrix.Translation(WHC) @ Matrix.Rotation(WHT, 4, 'X')}; g['SPOT'], g['MESH'], g['HI'] = SPOT, MESH, HI; exec(SRC[SRC.index('def place('):SRC.index("for n in MESH:\n")], globals())
+    MESH = dict(HI); big_ = lambda m: len(m[0]) and (np.linalg.norm(np.ptp(m[0], axis=0)) > .30 or m[3][0, 3] > .99); MESH['far'] = merge([slim_([[q.copy() for q in m] for m in LO if big_(m)], 560), wheels_far()]); MESH['lo'] = slim_(LO, 6000); g = globals(); SPOT = {'steer': Matrix.Translation(WHC) @ Matrix.Rotation(WHT, 4, 'X')}; g['SPOT'], g['MESH'], g['HI'] = SPOT, MESH, HI; exec(SRC[SRC.index('def place('):SRC.index("for n in MESH:\n")], globals())
     H = float(TOP.G[..., 2].max()) if not S['top'].get('open') else S['top'].get('Ho', S['top']['mz'] + .28); v3 = lambda p: [p[0], p[2], -p[1]]; yl, yt = -frontat(*L_).y - .01, -backat(*T_).y + .01
     E = {'L': float(max(-yl, 0) * 0 + BODY.G[..., 1].max() - BODY.G[..., 1].min()), 'mid': float(BODY.G[..., 1].max() + BODY.G[..., 1].min()) / 2, 'W': float(BODY.G[..., 0].max() * 2), 'H': H, 'wr': RW, 'axF': AY, 'axR': BY, 'xF': WX['F'], 'xR': WX['R'], 'eye': v3(EYE), 'steer': v3(WHC), 'tilt': WHT, 'grip': .178, 'pivot': v3(PIV), 'dial': PAR['dial'], 'nav': PAR['nav'], 'mir': PAR['mir'], 'gauge': PAR['gauge'], 'lamp': [L_[0], L_[1], yl], 'tail': [T_[0], T_[1], yt], 'handle': [float(sideat(-.42 + DY, S.get('hz', .74)).x), S.get('hz', .74), .42 - DY], 'seat': [-.36, .435 + DZ, .245 - DY], 'pull': [.72, .67 + DZ, -.20 - DY], 'open': 1.12, 'pedal': [.70 + DY, .27 + DZ], 'up': DZ, 'fwd': DY, 'line': float(BODY.at(BB[len(BB) // 2:len(BB) // 2 + 1])[0][2]), 'roof': H - .05, 'rw': S.get('rw', [.9, .9]), 'wheel': S.get('wheel', 0), 'open_': int(bool(S['top'].get('open'))), 'rows': 2 if S.get('rdoor') or S.get('back', 0) else 1, 'floor': .26 + DZ}
     for n in MESH: MESH[n] = pure(MESH[n]) if len(MESH[n][4]) > 4 else MESH[n]
@@ -161,14 +161,30 @@ def wheels_far():      # four plain wheels for cars far down the street
         for s in (1, -1):
             for r, x, c, uv in ((RW, .10, RUB, (RUBB, .9)), (RW * .70, .104, col(.30, .30, .31, .3), (CAST, 0))): loft('w', [[(s * (WX[k] + x), y + q * math.sin(a), RW + q * math.cos(a)) for a in np.linspace(0, TAU, 10)] for q in (.001, r)], c, uv, face=(9 * s, y, RW))
     m = merge(NODE['w']); NODE.clear(); NODE.update(K); return m
+def smooth_(a, b):      # b is a thinned: its normals read off the old surface, blended across the old triangle, or wide paint looks crumpled
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    P, N, T = a[0], a[1], a[4]; V = [Vector(p) for p in P]; tr = BVHTree.FromPolygons(V, T.tolist()); F = b[4]; Q = b[0][F]; f = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); f /= np.linalg.norm(f, axis=1)[:, None] + 1e-12; I = F.reshape(-1); O = b[1][I].copy(); p0 = Q.reshape(-1, 3); mid = np.repeat(Q.mean(1), 3, 0) - p0; l = np.linalg.norm(mid, axis=1); p1 = p0 + mid * np.minimum(.6, .016 / (l + 1e-9))[:, None]; f = np.repeat(f, 3, 0)      # read a little inside the triangle: right at a panel gap the old surface already rolls over the edge
+    for i in range(len(I)):
+        best = None
+        for c, fn, t, d in tr.find_nearest_range(tuple(p1[i]), .006) or [tr.find_nearest(tuple(p1[i]))]:
+            if t is None: continue
+            g = T[t]; w = poly_3d_calc([V[j] for j in g], c); m = sum(x * N[j] for x, j in zip(w, g)); q = np.linalg.norm(m); e = d - .004 * (m @ f[i]) / (q + 1e-9)
+            if q > 1e-6 and (m @ f[i]) / q > .5 and (best is None or e < best[0]): best = (e, m / q)
+        if best: O[i] = best[1]
+    key = np.unique(np.round(p0 * 4000).astype(int), axis=0, return_inverse=True)[1].reshape(-1); R = O.copy(); G = {}
+    for i, k in enumerate(key): G.setdefault(k, []).append(i)
+    for L in G.values():      # corners that meet share one normal unless there is an edge between them
+        M = O[L]; W = (M @ M.T) > .94; A = W @ M; R[L] = A / (np.linalg.norm(A, axis=1)[:, None] + 1e-9)
+    A = np.concatenate([p0, R, b[2][I], b[3][I]], 1); U, w = np.unique(np.round(A, 4), axis=0, return_inverse=True); return [U[:, :3], U[:, 3:6], U[:, 6:8], U[:, 8:12], w.reshape(-1, 3).astype(F.dtype)]
 def parts_(m):      # a sheet in pieces of one material and one colour each, so that thinning leaves the borders between them alone
     m = pure(m); F = m[4]; c = F[:, 0]; key = np.floor(m[2][c, 0] * 16) * 1000 + np.where(np.isin(np.floor(m[2][c, 0] * 16), (6, 12)), np.round(m[2][c, 1] * 20), 0) * 20 + (0 if m is None else np.round(m[3][c, :3].max(1) * 6)); out = []
     for k in np.unique(key): f = F[key == k]; u = np.unique(f); out.append([m[0][u], m[1][u], m[2][u], m[3][u], np.searchsorted(u, f)])
     return out
 def squeeze_(m, goal):      # fewer triangles: letters and lamps keep theirs, wide sheets give
     L = parts_(m); kind = [int(q[2][0, 0] * 16) for q in L]; fix = sum(len(q[4]) for q, k in zip(L, kind) if k in (12, 13)); n = sum(len(q[4]) for q in L) - fix; r = max(.05, (goal - fix) / max(n, 1))
-    return merge([q if k in (12, 13) or r >= 1 else thin(q, int(len(q[4]) * r)) for q, k in zip(L, kind)])
-def slim_(L, goal): L = [p for m in L for p in (parts_(m) if len(m[4]) > 60 else [m])]; return slim(L, goal)
+    return merge([q if k in (12, 13) or r >= 1 else smooth_(q, thin(q, int(len(q[4]) * r))) if len(q[4]) > 60 and k == 1 or len(q[4]) > 400 else thin(q, int(len(q[4]) * r)) for q, k in zip(L, kind)])
+def slim_(L, goal): L = [p for m in L for p in (parts_(m) if len(m[4]) > 60 else [m])]; n = sum(len(m[4]) for m in L); t = [(q, thin(q, int(len(q[4]) * goal / n))) for q in L]; return merge([smooth_(q, w) if len(q[4]) > 60 and w is not q else w for q, w in t])
 exec(open(os.path.join(HERE, 'fleet_cars.py')).read()); S = CARS[NAME]() if callable(CARS[NAME]) else CARS[NAME]
 looks(PNT, S.get('lea', col(.045, .045, .047, .60)), S.get('lea2', col(.085, .083, .080, .70)), S.get('sti', col(.35, .35, .34, .7)), trim=S.get('inl', col(.10, .10, .105, .30, 1)), roof=S['top'].get('rk_', None), skirt=S.get('sk'), lining=S.get('lining', col(.055, .054, .052, .95)), mirror=S.get('mirk')); PAR.update(S.get('par', {})); shape(S); shapes_only(); cutlines()
 if 'look' in sys.argv:
