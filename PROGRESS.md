@@ -4,7 +4,7 @@ Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
-## Saari gaadiyan nayi (shuru 26 Dec 2026) - CHAL RAHA HAI
+## Saari gaadiyan nayi (26 Dec 2026) - HO GAYA
 - **User ki maang (poori):** backup pehle; sab design apne, koi asli brand naam/logo nahi. 1 purani gaadiyan behtar (body, chamakta paint, pahiye, light, interior, saaf sheesha; premium sports car rehne do, sirf polish). 2 cars: sports, supercar, racing, muscle, rally, drift, sedan, hatchback, SUV, off-road, pickup, convertible. 3 bikes: sport, superbike, cruiser, scrambler, dirt, touring. 4 scooter: classic, modern, electric, delivery. 5 cycle: city, mountain, road racing, BMX, share bike. 6 bus aur baaki: city bus, double-decker, coach, school bus, truck, taxi, police, ambulance, fire engine. 7 handling: har type ki apni speed, brake, mudna, engine awaaz; darwaze, horn, light, takkar ka nuksan. 8 ideas: nitro, race + lap timer + leaderboard, garage (paint, pahiye), showroom, drift dhuan aur tyre ke nishaan. 45+ fps, LOD, instancing, saanjhe material, sirf paas spawn. Category by category: test, publish, PROGRESS, Hinglish report.
 - **Backup:** branch `backup-before-new-vehicles` (= `43a61f5`).
 - [x] **1 aur 2: cars.** 23 nayi body + taxi, police, ambulance = 26 kind, 7 premium waise hi. `tools/fleet.py` ek gaadi 5 s me banata hai: `python fleet.py sedan` (bpy chahiye), design `fleet_cars.py` me. Phir `tools/sizes.sh`.
@@ -29,7 +29,12 @@ Last update: 26 December 2026.
   - Ret par aam gaadi dheemi, off-road / rally nahi (`mud`, `c.sand`).
   - Test: `node tools/drift.cjs` 41/41, `node tools/fleet.cjs` 41/41, `node tools/voices.cjs` 41 awaaz (na chup, na phat-ti). Traffic 10 jagah 0 takraav. FPS pehle jaisa.
   - Galti theek: `people.js` me jis raahgir ki koi galli tay nahi thi, uske paas jaane par game ruk sakta tha.
-- [ ] 8 ideas.
+- [x] **8. Naye ideas.** Nitro, drift dhuan aur tyre ke nishaan number 7 me ban chuke.
+  - **Race (`src/tasks.js` JOBS, `src/game.js`):** 4 nayi: Kesar City Circuit (3 lap, 4 cars), Udaan Speed Ring (2 lap, supercar), Motia Moto Cup (bike, 2 lap), Rangoli Rally; aur Airfield Drift Show (60 s, point). Lap timer, har lap ka time, sabse achha lap, medal. Phone > Races: Start seedha line par le jaata hai, Table = leaderboard (aur 8 naam banawati hain, `RACERS`; online nahi, sirf isi phone par). Gold ke time rival gaadiyon ke asli naap se: `tools/races.cjs rivals`.
+  - **Showroom (`src/showroom.js`):** Lantern Pier par ghoomta 3D stage, 47 gaadiyan, tab se chhantna, ungli se ghumana, speed / power / brake / grip ki patti (speed wahi jo gaadi sach me chalti hai). Dukaan ya Phone > My vehicles se. Model maangne par hi load (`need()` main.js).
+  - **Garage:** Phone > My vehicles > Paint and wheels: 14 rang, 4 finish, 12 tarah ke pahiye, 8 pahiye ke rang; save me rehta hai. Bike aur scooter par sirf rang.
+  - Test: `tools/races.cjs follow` 5/5, `tools/garage.cjs` 13/13 (47 gaadiyan stage par, khareedna, rang, save, wapas bulana), pul: agni, dhoom, bus, decker, hyper, delivery, raftar, bhim x 6 pul theek, `fleet.cjs` 41/41, phone, touch, life, keep, parked, solid, walls, voices theek; traffic 4 jagah 0 takraav; race me 270 draw call / 855k triangle (Medium). Asli phone ka fps nahi naapa.
+  - Galti jo mili: gaadi par `c.rim` naam railing ke function (`s.rim`, physics.js) se takraata tha, ab `c.rims`.
 
 ## Naye pul: 5 design, bina jhatke ki sadak (26 Dec 2026)
 - **User ki maang:** saare purane pul hatao, 5 photo jaise naye banao (photo sirf style ke liye, repo me nahi), gaadi na hile, na dhanse, na ude, na gire; ramp sadak se bina gap / step jude; ek hi lagataar sadak aur thos railing; paani me aur kuch nahi; 45+ fps; car, bike, cycle, scooter, bus se dono taraf, dheere aur poori speed par test.
