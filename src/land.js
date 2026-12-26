@@ -10,7 +10,7 @@ const no = (who) => { REFUSED[who] = (REFUSED[who] || 0) + 1; return false; };
 export const onLand = (x, y, s = 1.2) => { const d = dist(x, y); return d > 6 || d > -7 && (isle(x, y) >= 0 || d > -(beachAt(x, y) ? 3 : s)); };
 const along = (b, x, y) => [(x - b.x) * b.ux + (y - b.y) * b.uy, Math.abs((x - b.x) * b.uy - (y - b.y) * b.ux)];
 // on a bridge (m metres beyond its railing: towers and cables), on the pier, on a dock
-export const onBridge = (x, y, m = .5) => WAYS.some((b) => { const [s, t] = along(b, x, y); return s > -9 && s < b.L + 9 && t < b.w + m; });
+export const onBridge = (x, y, m = .5) => WAYS.some((b) => { const [s, t] = b.along(x, y), a = Math.abs(t); return s > -9 && s < b.L + 9 && a < b.edge(s) + m && (m > 1 || !b.eye || a > b.inner(s) - m); });
 export const onPier = (x, y, m = .6) => { const s = PIER.x - x, t = Math.abs(y - PIER.y); return s > -8 && s < PIER.L + m && t < (s > PIER.L - PIER.head - m ? PIER.hw : PIER.w) + m || DOCKS.some((d) => { const [a, b] = along(d, x, y); return a > -3 && a < d.L + m && b < d.w + m + .3; }); };
 // ships and yachts that lie still, with room for their lamps
 export const MOORED = []; export const moor = (x, y, r) => { MOORED.push({ x, y, r }); };
@@ -41,4 +41,6 @@ export const LISTS = { slabs: ring, lawns: ring, hex: ring, blds: ring, trees: P
 export const BAY = { towers: ring, palms: P1, heaps: BOX, halls: R4, tanks: P1, lit: P1, rtg: P1, boxes: P1, cols: P1, cast: 0, floor: 0 };
 const ROAD = { cars: 'way', bikes: 'way', cycles: 'way', lamps: 'way', marks: 'way', marksB: 'way', stands: 'way', people: 'way', props: 'way', places: 'way' };
 export const roadKind = (k) => ROAD[k];
-export function gatePlan(P) { for (const k in LISTS) if (LISTS[k] && P[k]) gate('plan.' + k, P[k], LISTS[k], ROAD[k]); for (const k in BAY) if (BAY[k] && P.bay?.[k]) gate('bay.' + k, P.bay[k], BAY[k]); }
+// beside a ramp there is room for its railings, anchors and steel, not for trees and lamp posts
+const besideRamp = (x, y, m) => WAYS.some((b) => { const [s, t] = b.along(x, y); return s > b.s0 - 2 && s < b.L - b.s0 + 2 && Math.abs(t) < b.edge(s) + .34 + m; });
+export function gatePlan(P) { for (const k of ['trees', 'lamps', 'props', 'stands', 'stalls', 'signals']) if (P[k]) P[k] = P[k].filter((q) => LISTS[k](q).every(([x, y]) => !besideRamp(x, y, k === 'trees' ? 3.4 : 3.1))); if (P.bay?.palms) P.bay.palms = P.bay.palms.filter((q) => !besideRamp(q[0], q[1], 3.4)); for (const k in LISTS) if (LISTS[k] && P[k]) gate('plan.' + k, P[k], LISTS[k], ROAD[k]); for (const k in BAY) if (BAY[k] && P.bay?.[k]) gate('bay.' + k, P.bay[k], BAY[k]); }

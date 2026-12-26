@@ -68,7 +68,7 @@ export class Player {
   cajon(q, bar, t) { if (q === 0 || q === 10 || q === 7 && this.pat[10] < .5) { this.kick(t, .5, 62); this.beat(t, 'both', 1); } if (q === 4 || q === 12) { this.hiss(t, 'bandpass', 2100, .30, .09); this.osc(230, 'triangle', t, .07, this.env(t, .16, .07)); this.beat(t, 'tap', 1); } if (q % 2 === 1 && this.pat[q] < .35) { this.hiss(t, 'bandpass', 2600, .06, .03); this.beat(t, 'tap', .4); } void bar; }
 }
 // ---------- the radio
-const DJ = [['You are listening to', 'Stay golden, Kesar Bay.'], ['This is', 'The ferries are on time, and so are we.'], ['Good to have you on', 'Traffic on the Blue Bridge is slow, so enjoy the view.'], ['Still with us?', 'If you see a small golden top somewhere, spin it for luck.'], ['Hello from', 'The harbour is calm and the gulls are hungry.'], ['You found', 'Somebody left a cycle at Lantern Square. It is still there. What a city.']];
+const DJ = [['You are listening to', 'Stay golden, Kesar Bay.'], ['This is', 'The ferries are on time, and so are we.'], ['Good to have you on', 'Traffic on the Jyoti Bridge is slow, so enjoy the view.'], ['Still with us?', 'If you see a small golden top somewhere, spin it for luck.'], ['Hello from', 'The harbour is calm and the gulls are hungry.'], ['You found', 'Somebody left a cycle at Lantern Square. It is still there. What a city.']];
 export class Radio {
   constructor() { this.on = false; this.i = 0; this.vol = .7; this.out = null; this.pl = null; this.n = 1 + (Math.random() * 1e5 | 0); }
   get st() { return STATIONS[this.i]; } get title() { return this.pl?.title || ''; }

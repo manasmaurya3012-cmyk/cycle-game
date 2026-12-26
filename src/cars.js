@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { Pool, beamPool } from './pools.js';
 import { shared } from './materials.js';
 import { keys } from './input.js';
-import { Spring, ease, wrap } from './physics.js';
+import { Spring, ease, wrap, follow } from './physics.js';
+import { aim } from './coast.js';
 import { rng } from './plan.js';
 import { quality } from './quality.js';
 import { steer, bite, curve, lock } from './turn.js';
@@ -67,7 +68,7 @@ export class Cars {
     // steering: turn.js says how far the wheels may go at this speed
     const ask = k.left - k.right, wb = s.axF - s.axR; c.st = steer(c.st, ask, sp, dt); let want = bite(c.st) * Math.min(1, Math.atan(wb * curve(sp, lock(s), f.g)));
     if (c.hp < 50 && c.v > 3) want += (c.bias ||= (this.R() < .5 ? -1 : 1) * .012) * (1 - c.hp / 60);
-    if (this.assist !== false && !ask && c.v > 4 && Math.abs(c.st) < .25) { const e = wrap(c.yaw - Math.round(c.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .16) want -= e * Math.min(.10, 1.4 / c.v); } c.steer = ease(c.steer, want, 16, dt); c.k = Math.tan(c.steer) / wb;
+    if (this.assist !== false && !ask && c.v > 4 && Math.abs(c.st) < .25) { const [e, bend] = aim(c.x, c.z, c.yaw); if (Math.abs(e) < .16) want += Math.atan(wb * bend) - e * Math.min(.10, 1.4 / c.v); } c.steer = ease(c.steer, want, 16, dt); c.k = Math.tan(c.steer) / wb;
     const n = Math.max(1, Math.ceil(sp * dt / .12)); let hit = 0, H = null;
     for (let i = 0; i < n; i++) {
       const h = dt / n, r = s.axR; let rx = c.x - Math.sin(c.yaw) * r, rz = c.z - Math.cos(c.yaw) * r; c.yaw += c.v * c.k * h; rx -= Math.sin(c.yaw) * c.v * h; rz -= Math.cos(c.yaw) * c.v * h; c.x = rx + Math.sin(c.yaw) * r; c.z = rz + Math.cos(c.yaw) * r; let shove = 0;
@@ -119,7 +120,8 @@ export class Cars {
     this.t += dt; for (const c of this.hurt) { if (c.hp > 45 || c.wet || Math.hypot(c.x - cam.position.x, c.z - cam.position.z) > 90) continue; c.sm = (c.sm || 0) + dt * (c.hp > 20 ? 4 : c.hp > 0 ? 8 : 11); while (c.sm > 1) { c.sm--; const f = c.hz * (c.m > 6 ? .95 : .72), s = Math.sin(c.yaw), k = Math.cos(c.yaw); this.fx?.smoke(c.x - s * f, (c.y || 0) + (c.m > 6 ? .9 : .92), c.z - k * f, c.hp > 20 ? .15 : c.hp > 0 ? .55 : .9, c.hp > 20 ? .6 : 1, -s * c.v, -k * c.v); } }
     this.dumped = this.dumped.filter((c) => { if (!c.wreck || c === this.me) return true; const dx = c.x - cam.position.x, dz = c.z - cam.position.z, e = cam.matrixWorld.elements; if (Math.hypot(dx, dz) < 110 || dx * -e[8] + dz * -e[10] > 0) return true; this.repair(c); this.slides.delete(c); this.drop(c); return false; });
   }
-  settle(c, dt, own) { const Y = c.y ?? undefined, h = (x, z) => this.world.height(x, z, Y), s = Math.sin(c.yaw), k = Math.cos(c.yaw), S = c.s, w = S.x * .9, at = (f, d) => h(c.x - s * f + k * d, c.z - k * f - s * d), a = at(S.axF, -w), b = at(S.axF, w), d = at(S.axR, -w), e = at(S.axR, w), y = (a + b + d + e) / 4, p = Math.atan((a + b - d - e) / 2 / (S.axF - S.axR)), r = Math.atan((b + e - a - d) / 2 / (2 * w)); if (c.sus) { const u = Math.max(-.05, Math.min(.05, (a - b - d + e) / 4)); [u, -u, -u, u].forEach((q, i) => { c.sus[i] = dt ? ease(c.sus[i], q, 13, dt) : q; }); } if (own && c.y !== null && (y < c.y - .5 || c.vy)) return this.airborne(c, y, dt); if (c.y === null || dt === 0) { c.y = y; c.pitch = p; c.roll = r; } else { const q = Math.abs(y - c.y) / .1; if (q > .5 && c === this.me) this.shake = Math.max(this.shake || 0, Math.min(.35, Math.abs(c.v) * .02)); c.y = ease(c.y, y, 16, dt); c.pitch = ease(c.pitch, p, 14, dt); c.roll = ease(c.roll, r, 14, dt); } }
+  // the four wheels on the ground. The body stays on the road it rolls over (follow in physics.js); a kerb jolts it
+  settle(c, dt, own) { const up = c.y == null ? 0 : Math.tan(c.pitch || 0), s = Math.sin(c.yaw), k = Math.cos(c.yaw), S = c.s, w = S.x * .9, at = (f, d) => this.world.height(c.x - s * f + k * d, c.z - k * f - s * d, c.y == null ? undefined : c.y + f * up), a = at(S.axF, -w), b = at(S.axF, w), d = at(S.axR, -w), e = at(S.axR, w), T = (a + b - d - e) / 2 / (S.axF - S.axR), y = (d + e) / 2 - S.axR * T, p = Math.atan(T), r = Math.atan((b + e - a - d) / 2 / (2 * w)); if (c.sus) { const u = Math.max(-.05, Math.min(.05, (a - b - d + e) / 4)); [u, -u, -u, u].forEach((q, i) => { c.sus[i] = dt ? ease(c.sus[i], q, 13, dt) : q; }); } if (own && c.y !== null && (y < c.y - .5 - Math.abs(c.v) * dt * .15 || c.vy)) { c.fo = null; return this.airborne(c, y, dt); } const first = c.y === null || dt === 0, step = follow(c, y, p, dt, 16, 14, 'pitch'); if (step > .05 && c === this.me) this.shake = Math.max(this.shake || 0, Math.min(.35, Math.abs(c.v) * .02)); c.roll = first ? r : ease(c.roll, r, 14, dt); }
   // off a wall or through a railing: falls, lands hard, or goes into the water and sinks
   airborne(c, y, dt) {
     const sea = -2.3; c.vy = (c.vy || 0) + 9.8 * dt; if (c.y < sea && y < -3) { if (!c.wet) { c.wet = .01; this.splash = c; this.bang = .6; c.siren = c.brakeOn = false; } c.wet += dt; c.v *= Math.exp(-dt * 1.6); c.vy = Math.min(c.vy, .25 + c.wet * .22); c.pitch = ease(c.pitch, -.42, .7, dt); if (this.R() < dt * 9) this.fx?.spray(c.x, sea - .05, c.z, 2, 1, 2.2); } else c.pitch = Math.max(-.7, c.pitch - dt * .55 * Math.min(1, c.vy / 3));

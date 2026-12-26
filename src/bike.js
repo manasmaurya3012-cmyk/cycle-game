@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { bake } from './materials.js';
 import { keys } from './input.js';
-import { Spring, ease, wrap } from './physics.js';
+import { Spring, ease, wrap, follow } from './physics.js';
+import { aim } from './coast.js';
 import { steer, bite, curve, tilt } from './turn.js';
 import { chase } from './cars.js';
 const M = (o, k = {}) => bake(new THREE.MeshStandardMaterial(o), 'dyn', { tint: false, key: 'bk' + (k.key || ''), ...k });
@@ -66,7 +67,7 @@ export class Bike {
     // ---- steering: the thumb asks, the bars ease over, the rider leans in first and the bike follows. Grip sets how tight it can turn at speed
     const ask = k.left - k.right; this.st = steer(this.st, ask, sp, dt);
     const s = bite(this.st), most = curve(sp, .62, 6.4 * (this.slick || 1)) * (up ? .4 : 1); let want = s * most;
-    if (this.assist !== false && !ask && this.v > 2 && Math.abs(this.st) < .3) { const e = wrap(this.yaw - Math.round(this.yaw / (Math.PI / 2)) * Math.PI / 2); if (Math.abs(e) < .24) want -= e * Math.min(.55, this.v * .09) / Math.max(this.v, 2); }   // settles along the street once it is nearly straight
+    if (this.assist !== false && !ask && this.v > 2 && Math.abs(this.st) < .3) { const [e, bend] = aim(this.x, this.z, this.yaw); if (Math.abs(e) < .24) want += bend - e * Math.min(.55, this.v * .09) / Math.max(this.v, 2); }   // settles along the street once it is nearly straight
     if (this.bent && sp > .4) want += .05 * this.bent * Math.sin(this.parts.wheelF.rotation.x * 1) / (1 + sp * .4);
     this.k = this.turn.to(want, dt); const lean = tilt(want * sp * sp, .62); this.lean2.to(lean + (sp < 2 ? Math.sin(this.t * 2.1) * .010 * (1 - sp / 2) * (sp > .1 ? 1 : 0) : 0), dt); this.ln = this.lean2.x;
     // ---- move in small steps so nothing thin can be jumped over
@@ -82,7 +83,7 @@ export class Bike {
       if (this.world.free(this, SHAPE)) { this.ox = this.x; this.oz = this.z; this.oyaw = this.yaw; } else if (!ok || this.world.solve(this, SHAPE) === false) { if (this.ox !== undefined) { this.x = this.ox; this.z = this.oz; this.yaw = this.oyaw; } this.v = 0; break; }
     }
     // ---- kerbs
-    const [hf, hr] = this.ride(), y0 = this.y; this.y = ease(this.y, hr, 34, dt); this.slope = ease(this.slope, Math.atan2(hf - hr, 1.12), 34, dt); const jolt = Math.abs(hf - (this.hf ?? hf)) / dt; if (jolt > .5 && !up) { this.bump = Math.max(this.bump, Math.min(.8, jolt * .28)); this.v *= 1 - Math.min(.02, jolt * .004); } this.hf = hf;
+    const rise = this.v * dt * Math.tan(this.slope), [hf, hr] = this.ride(); follow(this, hr, Math.atan2(hf - hr, 1.12), dt, 34, 34, 'slope'); const jolt = Math.abs(hf - (this.hf ?? hf - rise) - rise) / dt; if (jolt > .5 && !up) { this.bump = Math.max(this.bump, Math.min(.8, jolt * .28)); this.v *= 1 - Math.min(.02, jolt * .004); } this.hf = hf;
     // ---- wheelie: pulling lifts the bars, the rider hunts for the balance point, letting go or braking lets gravity bring it down
     const can = this.v > 1.3 && !this.brk0; this.brk0 = this.brk > .25; const bal = .44; this.pull = ease(this.pull || 0, k.wheelie && can ? 1 : 0, k.wheelie ? 7 : 10, dt);
     if (this.w > 0 || this.pull > .1) {

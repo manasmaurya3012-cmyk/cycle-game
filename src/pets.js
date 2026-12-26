@@ -127,7 +127,7 @@ export class Pets {
       const hg = W.height(p.x, p.z, p.y); if (hg < -.6 && p.y > -.4) { p.x = x0; p.z = z0; p.v = 0; if (p.st === 'round') p.dir = -p.dir; } else p.y = ease(p.y, hg, 14, dt); const mvd = D(p.x - x0, p.z - z0) / Math.max(dt, 1e-3); p.still = mvd < .1 && v > .5 ? (p.still || 0) + dt : 0; if (p.still > 1.5) { p.still = 0; if (p.st === 'round') { p.dir = -p.dir; p.s += p.dir * 3; } else p.to = R() * TAU; }
       const vis = (p.x - cx) * -e[8] + (p.z + cy) * -e[10] > -1.5 && d < 75; b.mesh.visible = vis; if (!vis) { b.ph += mvd * dt; continue; } b.mesh.position.set(p.x, p.y, p.z); b.mesh.rotation.y = p.yaw; b.pose(dt, Math.min(mvd, 6), { sit: sit && p.v < .3, wag, sniff, arch, mouth, look: look && md > .3 ? [wrap(Math.atan2(mx, mz) - p.yaw), clamp(1.3 - p.y - S * .7 + me.y, -1, 1) / Math.max(.8, md) * .7] : null, paw: p.stroke > 1 && p.stroke < 1.6 && !p.cat });
       b.fur.visible = d < 9 && !L; b.fur.geometry.instanceCount = SHELLS; b.mesh.castShadow = d < 18; M4.compose(T.set(p.x, p.y + .012, p.z), Q.setFromAxisAngle(UP, p.yaw), SC.set(.13 * S + .04, 1, .36 * S)); this.blob.put(M4.elements, 0, .5, 0, 0, 0);
-      if (p.owner && ro < this.rope.length && d < 40) this.lead(this.rope[ro++], p, cam);
+      if (p.owner && ro < this.rope.length && d < 40 && D(p.owner.x - p.x, p.owner.z - p.z) < 6 /* no line across the map to a walker who has just been put elsewhere */) this.lead(this.rope[ro++], p, cam);
     }
     for (; ro < this.rope.length; ro++) this.rope[ro].visible = false;
   }

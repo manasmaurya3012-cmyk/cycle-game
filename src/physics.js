@@ -27,6 +27,7 @@ export class World {
   remove(b) { const i = this.bodies.indexOf(b); if (i >= 0) this.bodies.splice(i, 1); }
   // signed gap between a circle and one shape; o receives the push-out normal
   gap(s, x, z, r, o) {
+    if (s.rim) return s.rim(x, z, r, o);      // a railing of a bridge: one long curve (span.js)
     if (s.r !== undefined) { const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1e-6; o.nx = dx / d; o.nz = dz / d; return d - r - s.r; }
     if (s.E) { let inn = -1e9, best = 1e9, bx = 0, bz = 1; for (const [px, pz, tx, tz, l] of s.E) { const dx = x - px, dz = z - pz, d = dx * tz - dz * tx; if (d > inn) { inn = d; if (d <= 0 && best > 1e8) { bx = tz; bz = -tx; } } if (d > 0) { const t = Math.max(0, Math.min(l, dx * tx + dz * tz)), ex = dx - tx * t, ez = dz - tz * t, q = Math.hypot(ex, ez); if (q < best) { best = q; bx = ex / (q || 1); bz = ez / (q || 1); } } } o.nx = bx; o.nz = bz; return (inn <= 0 ? inn : best) - r; }
     if (s.hx !== undefined) {
@@ -74,4 +75,10 @@ export class World {
 // second-order follower: natural ease in and out, w = speed, z = damping
 export class Spring { constructor(w, z = 1, x = 0) { this.w = w; this.z = z; this.x = x; this.v = 0; } to(t, dt) { this.v += ((t - this.x) * this.w * this.w - 2 * this.z * this.w * this.v) * dt; this.x += this.v * dt; return this.x; } set(x) { this.x = x; this.v = 0; } }
 export const ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+// Rolling over the ground. o: { x, z, yaw, y }; y: how high the road is under it, p: how steep. Where the ground is smooth the body stays exactly on it, however steep the road and however fast the drive;
+// only a real step, such as a kerb, is taken up softly: k for the height, kp for the slope that stands in o[name]. Gives back how high that step was
+export function follow(o, y, p, dt, k, kp, name) {
+  const q = o.fo, dx = q ? o.x - q.x : 0, dz = q ? o.z - q.z : 0; if (!q || !dt || o.y == null || dx * dx + dz * dz > 36) { o.y = y; o[name] = p; o.fo = { x: o.x, z: o.z, y, p }; return 0; }
+  const d = y - q.y + (dx * Math.sin(o.yaw) + dz * Math.cos(o.yaw)) * Math.tan((p + q.p) / 2), a = Math.abs(d), b = p - q.p, on = (v) => Math.max(0, Math.min(1, v)); o.y = y + (o.y - q.y - d * on((a - .006) / .02)) * Math.exp(-k * dt); o[name] = p + (o[name] - q.p - b * on((Math.abs(b) - .012) / .02)) * Math.exp(-kp * dt); q.x = o.x; q.z = o.z; q.y = y; q.p = p; return a;
+}
 export const wrap = (a) => a - Math.round(a / 6.283185307) * 6.283185307;

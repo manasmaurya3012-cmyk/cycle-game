@@ -7,11 +7,12 @@ import { shared, FOG } from './materials.js';
 import { rng, SEA, KERB } from './plan.js';
 import { hull } from './harbour.js';
 import { kitMaterial } from './pools.js';
-import { WAYS, wayAt, way, DOCKS, LIGHT, Frame, dist, isle } from './coast.js';
+import { DOCKS, LIGHT, Frame, dist, isle } from './coast.js';
 import { dry, dryAt, gate, moor } from './land.js';
 import { WHEEL, EYE } from './bay.js';
 import { Port } from './port.js';
 import { motorYacht } from './portkit.js';
+import { Spans } from './spans.js';
 const TAU = 6.2831853, CONC = [.34, .33, .31], WHITE = [.62, .62, .60], DARK = [.05, .055, .06], WOOD = [.20, .13, .08], M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E3 = new THREE.Euler();
 const at = (x, y, z, yaw = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, z, -y), new THREE.Quaternion().setFromEuler(E3.set(0, yaw, 0)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
 const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -24,46 +25,13 @@ const litMat = (day = .10, wave = 0) => new THREE.ShaderMaterial({ toneMapped: f
 export class BayView {
   constructor(scene, P, M, world, LL, GL, cenv, probe, T) {
     this.scene = scene; this.P = P; this.M = M; this.W = world; this.LL = LL; this.GL = GL; this.near = []; this.tops = []; this.t = 0; this.dots = []; this.runs = []; this.R = rng(88); this.flood = kitMaterial(cenv, probe, 'city', false, 0, .42); this.lit = litMat(); this.neon = litMat(.10, 1); this.B = P.bay; this.T = T; this.env = [cenv, probe];
-    for (const b of WAYS) { b.a0 = 0; b.a1 = b.L; b.F = new Frame(b.x, b.y, b.yaw); b.W = b.F.world(world); if (!b.jyoti && !b.blue) this.way(b); } this.jyoti(way('jyoti')); this.port(); this.wheel(); this.light(); this.crowns(); this.docks(); this.palms(); this.terrace(); this.eye(); this.lights(); this.sky();
+    new Spans(this); this.port(); this.wheel(); this.light(); this.crowns(); this.docks(); this.palms(); this.terrace(); this.eye(); this.lights(); this.sky();
   }
   // o.sea: what it is, if it is not simply something on land (land.js)
-  put(b, mat, far = 3000, o = {}) { if (!b.p.length) return null; const m = b.mesh(mat || this.M.kit); if (o.hub) { const [x, y, q] = o.hub; if (!gate('wheel', [[[x - q, y], [x + q, y]]], (p) => p).length) return m; } else dry(m.geometry, 'bay', o.sea); m.userData.sea = o.sea; m.matrixAutoUpdate = false; m.receiveShadow = !!o.receive; m.castShadow = !!o.shadow; m.geometry.computeBoundingSphere(); this.scene.add(m); this.near.push([m, far, o.from || 0]); return m; }
+  put(b, mat, far = 3000, o = {}) { if (!b.p.length) return null; const m = b.mesh(mat || this.M.kit); if (o.hub) { const [x, y, q] = o.hub; if (!gate('wheel', [[[x - q, y], [x + q, y]]], (p) => p).length) return m; } else dry(m.geometry, 'bay', o.sea); m.userData.sea = o.sea; m.matrixAutoUpdate = false; m.receiveShadow = !!o.receive; m.castShadow = !!o.shadow; m.geometry.computeBoundingSphere(); this.scene.add(m); this.near.push([m, far, o.from || 0, o.night]); return m; }
   // many of the same thing, standing still
   stamp(b, mat, L, far = 3000, o = {}) { const g = b.geo(); g.setAttribute('_k', g.attributes.color); g.deleteAttribute('color'); g.setAttribute('_i', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4), 4, true)); L = dryAt(g, 'bay copies', L, o.sea); const m = new THREE.InstancedMesh(g, mat || this.M.kit, L.length); m.userData.sea = o.sea; L.forEach((q, i) => m.setMatrixAt(i, q)); m.matrixAutoUpdate = false; m.castShadow = !!o.shadow; m.computeBoundingSphere(); this.scene.add(m); this.near.push([m, far, o.from || 0]); return m; }
   lamp(x, y, h, c = [1.7, .98, .42], reach = 30, size = 3) { this.GL.push([x, y, h, ...c, size]); this.LL.push([x, y, ...c.map((v) => v * 1.05), reach]); }
-  // ---------------------------------------------------------------- bridges. Local space: x along, y up, z to the right
-  frame(g, b) { return g.push(b.x, 0, -b.y, b.yaw); }
-  rect(b, s0, s1, q0, q1, kind, o) { b.W.rect(s0, q0, s1, q1, kind, o); }
-  wp(b, s, q) { return b.F.pt(s, -q); }      // plan position (x, y)
-  deck(b, g, l, o = {}) {
-    const w = b.w, h = (s) => wayAt(b, s), N = Math.round((b.a1 - b.a0) / 7), st = (b.a1 - b.a0) / N; b.W.deck({ x0: b.a0, x1: b.a1, z0: -w, z1: w, at: (x) => h(x) });
-    for (let i = 0; i < N; i++) {
-      const a = b.a0 + i * st, e = a + st, h0 = h(a), h1 = h(e), T = o.thick || .9; g.col([.055, .055, .058], .85).quad([a, h0, w], [e, h1, w], [e, h1, -w], [a, h0, -w]); g.col(o.side || CONC, .7).quad([a, h0 - T, -w], [e, h1 - T, -w], [e, h1 - T, w], [a, h0 - T, w]);
-      for (const q of [-1, 1]) { const z = q * w, zi = q * (w - .35), F = (p, r, s, t) => q > 0 ? g.quad(p, r, s, t) : g.quad(r, p, t, s); g.col(o.side || CONC, .6); F([a, h0 - T, z], [e, h1 - T, z], [e, h1 + .55, z], [a, h0 + .55, z]); F([e, h1, zi], [a, h0, zi], [a, h0 + .55, zi], [e, h1 + .55, zi]); g.quad([a, h0 + .55, Math.max(z, zi)], [e, h1 + .55, Math.max(z, zi)], [e, h1 + .55, Math.min(z, zi)], [a, h0 + .55, Math.min(z, zi)]); g.col([.40, .41, .42], .5).bar([a, h0 + 1.15, z - q * .15], [e, h1 + 1.15, z - q * .15], .05, .05, 4, 0).bar([a, h0 + .55, z - q * .15], [a, h0 + 1.15, z - q * .15], .04, .04, 4, 0);
-        // a line of light under the railing
-        l.col(o.led || [1, .62, .26], .20); (q > 0 ? l.quad([a, h0 - .34, z + .03], [e, h1 - .34, z + .03], [e, h1 - .16, z + .03], [a, h0 - .16, z + .03]) : l.quad([e, h1 - .34, z - .03], [a, h0 - .34, z - .03], [a, h0 - .16, z - .03], [e, h1 - .16, z - .03])); this.rect(b, a, e, Math.min(z, zi) - .02, Math.max(z, zi) + .02, 'rail', { lo: Math.min(h0, h1) - .9, hi: Math.max(h0, h1) + 1.35 }); }
-      g.col([.62, .40, .06], .8); for (const q of [-.14, .14]) g.quad([a, h0 + .02, q + .05], [e, h1 + .02, q + .05], [e, h1 + .02, q - .05], [a, h0 + .02, q - .05]); if (i % 2 === 0) { g.col([.62, .61, .58], .8); for (const q of [-3.9, 3.9]) g.quad([a, h0 + .02, q + .06], [a + 3, h0 + (h1 - h0) * 3 / st + .02, q + .06], [a + 3, h0 + (h1 - h0) * 3 / st + .02, q - .06], [a, h0 + .02, q - .06]); }
-      if (i % 4 === 2) for (const q of [-1, 1]) { g.col([.06, .07, .075], .5).bar([a, h0 - .5, q * (w + .1)], [a, h0 + 7, q * (w + .1)], .11, .07, 5).bar([a, h0 + 7, q * (w + .1)], [a, h0 + 7.3, q * (w - 1.9)], .05, .05, 4); const p = this.wp(b, a, q * (w - 2)), p2 = this.wp(b, a, q * (w - 2.6)); this.GL.push([...p, h0 + 7.2, 1.5, .9, .42, 1.6]); this.LL.push([...p2, 1.5, .88, .38, 18]); if (h0 > 2) this.runs.push([...p, h0 + 7, 1.5, .85, .36, 1.6, .5]); }
-    } return h;
-  }
-  way(b) {
-    const g = new Build(), l = new Build(), s = new Build(); for (const q of [g, l, s]) this.frame(q, b); this.deck(b, g, l, { led: b.led }); this.piers(b, s, 30, b.a1 - 18, 32); this.put(g, null, 2800, { receive: 1, sea: 'bridge' }); this.put(s, null, 2200, { sea: 'bridge' }); this.put(l, this.lit, 2600, { sea: 'bridge' });
-  }
-  piers(b, s, x0, x1, D) { for (let x = x0; x < x1; x += D) { const t = wayAt(b, x) - .9; if (t < 1.2) continue; s.col(CONC, .8); const y0 = -9; s.loft([[y0, 1.5, 5.2], [t - 2.6, 1.1, 4.2], [t - .9, 1.2, 5.6], [t, 1.3, 6.6]].map(([y, a, c]) => { const o = []; for (let k = 0; k < 10; k++) { const q = k / 10 * TAU; o.push([x + Math.cos(q) * a, y, Math.sin(q) * c]); } return o; }), { flip: 1 }); this.rect(b, x - 1.4, x + 1.4, -5.2, 5.2, 'wall', { lo: -30, hi: t }); } }
-  // the landmark: a cable bridge whose two towers are open flames of white steel, with fans of light from saffron to violet
-  jyoti(b) {
-    const g = new Build(), l = new Build(), f = new Build(); for (const q of [g, l, f]) this.frame(q, b); const h = this.deck(b, g, l, { thick: 1.6, side: [.52, .52, .54], led: [1, .44, .14] }), TOP = 104, A = [b.L / 3, b.L * 2 / 3], REACH = b.L / 6 - 13, leg = (t) => [-10 + (TOP + 10) * t, 11.5 * (1 - t) ** .62 * (1 + 1.55 * Math.sin(Math.PI * Math.min(1, t * 1.12)) * (1 - t * .55)) + .25];
-    for (const X of A) {
-      for (const q of [-1, 1]) { const R = [], n = 22, L = []; for (let i = 0; i <= n; i++) { const t = i / n, [y, z] = leg(t), a = 2.4 - 1.5 * t, c = 1.7 - 1.05 * t; R.push([[X + a, y, q * z + c], [X - a, y, q * z + c], [X - a, y, q * z - c], [X + a, y, q * z - c]]); L.push([y, z, a, c]); }
-        f.col([.60, .60, .62], .45).loft(R, { flip: 1, smooth: 0, caps: 1 }); for (let i = 4; i < n; i++) { const [y0, z0, a0, c0] = L[i], [y1, z1, a1, c1] = L[i + 1], u = (i - 4) / (n - 4), col = mixc([1, .40, .08], [1, .16, .52], u); l.col(col, .42 + .3 * u); for (const s of [-1, 1]) { const e = X + s * (a0 + .06), e1 = X + s * (a1 + .06); l.quad([e, y0, q * (z0 - c0 - .05)], [e1, y1, q * (z1 - c1 - .05)], [e1, y1, q * (z1 - c1 + .45)], [e, y0, q * (z0 - c0 + .45)]); } }
-        for (let i = 0; i < n; i++) { const [y0, z0] = L[i], [y1, z1] = L[i + 1], m = Math.min(z0, z1) - 1.9, M_ = Math.max(z0, z1) + 1.9; this.rect(b, X - 2.4, X + 2.4, q > 0 ? m : -M_, q > 0 ? M_ : -m, 'wall', { lo: i ? y0 : -30, hi: y1 }); } }
-      f.col([.55, .55, .57], .5).box(X - 2, h(X) - 4, -19, X + 2, h(X) - 1.6, 19); g.col(CONC, .85).box(X - 5, -9, -21, X + 5, 1.2, 21); this.rect(b, X - 5, X + 5, -21, 21, 'wall', { lo: -30, hi: 1.2 });
-      // the burning tip
-      l.col([1, .42, .10], 1).lathe([[.2, TOP - 6], [1.5, TOP - 2], [2.0, TOP + 1.5], [1.4, TOP + 5], [.5, TOP + 9], [.02, TOP + 12]], 10, X, 0); this.GL.push([...this.wp(b, X, 0), TOP + 3, 5, 2.0, .6, 9]); this.runs.push([...this.wp(b, X, 0), TOP, 2.6, .9, .25, 5, 1.5], [...this.wp(b, X, 6), 50, 1.6, .42, .20, 9, 1]);
-      for (const s of [-1, 1]) for (const q of [-1, 1]) for (let k = 0; k < 14; k++) { const u = k / 13, y = 46 + 50 * u, end = X + s * (9 + REACH * (k + .6) / 13.6), hy = h(end) + .3, zt = leg((y + 10) / (TOP + 10))[1], p0 = [X, y, q * zt], p1 = [end, hy, q * (b.w + .15)]; g.col([.5, .5, .52], .5).bar(p0, p1, .07, .07, 4, 0); const col = u < .5 ? mixc([1.6, .46, .06], [1.5, .12, .28], u * 2) : mixc([1.5, .12, .28], [.45, .20, 1.6], u * 2 - 1), n = 5 + k; for (let i = 0; i < n; i++) { const t = (i + .7) / n, p = mixc(p0, p1, t), w = this.wp(b, p[0], p[2]); this.dots.push([...w, p[1], ...col.map((v) => v * 1.25), .55, .16 + .3 * u, 0]); } }
-    }
-    this.piers(b, g, 40, b.L / 6 + 4, 34); this.piers(b, g, b.L - b.L / 6 - 4, b.L - 34, 34); this.put(g, null, 3400, { receive: 1, sea: 'bridge' }); this.put(f, this.flood, 3400, { sea: 'bridge' }); this.put(l, this.lit, 3400, { sea: 'bridge' });
-  }
   // ---------------------------------------------------------------- the port
   port() {
     this.sheds(); this.quay = new Port(this, this.T, ...this.env);
@@ -167,7 +135,7 @@ export class BayView {
     const one = (b, n) => { const m = this.stamp(b, null, Array.from({ length: n }, () => new THREE.Matrix4()), 1e9, { sea: 'air' }); m.frustumCulled = false; return m; }; this.air = one(a, 4); this.hel = one(h, 2); this.rot = one(r, 2); this.fly = [[-300, -2500, 900, 330, 46, 0], [300, -1900, 700, 250, 40, 2.1], [-900, -1600, 1000, 420, 52, 4.2], [700, -900, 1100, 520, 55, 1]]; this.hx = [[60, -850, 300, 178, 20, .3], [-150, -1230, 200, 150, 17, 3.4]];
   }
   update(dt, cam, night, glow, H, fov) {
-    this.t += dt; const t = this.t, x = cam.position.x, z = cam.position.z, pos = cam.position, qk = cam.position.y > 25 ? Math.max(1, quality.tier.lod * 1.6) : quality.tier.lod; for (const [m, far, from] of this.near) { const s = m.boundingSphere || m.geometry.boundingSphere, c = m === this.whl || m === this.wnl ? this.wc : s.center, d = Math.hypot(c.x - x, c.z - z) - s.radius; m.visible = d < (far < 1200 ? far * qk : far) && (d >= from || !from) && (m.material !== this.lit && m.material !== this.neon || night > .02 || far < 1e9); }
+    this.t += dt; const t = this.t, x = cam.position.x, z = cam.position.z, pos = cam.position, qk = cam.position.y > 25 ? Math.max(1, quality.tier.lod * 1.6) : quality.tier.lod; for (const [m, far, from, dark] of this.near) { const s = m.boundingSphere || m.geometry.boundingSphere, c = m === this.whl || m === this.wnl ? this.wc : s.center, d = Math.hypot(c.x - x, c.z - z) - s.radius; m.visible = d < (far < 1200 ? far * qk : far) && (d >= from || !from) && (!dark || night > .02); }
     const a = -t * .045; if (this.whl.visible || this.wnl.visible) { this.whl.rotation.z = this.wnl.rotation.z = a; this.cab.visible = this.cabl.visible = true; for (let k = 0; k < 24; k++) { const q = a + k / 24 * TAU; M4.makeTranslation(this.wc.x + Math.cos(q) * this.wr, this.wc.y + Math.sin(q) * this.wr, this.wc.z); this.cab.setMatrixAt(k, M4); this.cabl.setMatrixAt(k, M4); } this.cab.instanceMatrix.needsUpdate = this.cabl.instanceMatrix.needsUpdate = true; } else this.cab.visible = this.cabl.visible = false;
     this.quay.update(dt, cam, night, glow, H, fov);
     this.beam.visible = night > .3; this.beam.rotation.y = t * .42; const px = H / Math.tan(fov * Math.PI / 360) / 2; this.du.uPx.value = px; this.du.uR.value = Math.max(1, H / 900); this.dotM.visible = this.runM.visible = night > .03; this.runM.visible &&= !shared.uUnder.value;

@@ -13,7 +13,7 @@ import { COMMON, ROOM } from './arch.js';
 import { SKYGL } from './sky.js';
 const DARK = [0, 0, 0, 0], PLAIN = 40, GRAVEL = 41, CANVAS = 43, TILE = 380;
 const SHRINK = (pts, d) => { if (!d) return pts; const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length; return pts.map(([x, y]) => [x - Math.sign(x - cx) * d, y - Math.sign(y - cy) * d]); };
-class Geo {      // growing vertex buffers; coordinates come in as x, y (north), z (up)
+export class Geo {      // growing vertex buffers; coordinates come in as x, y (north), z (up)
   constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.l = []; this.i = []; this.f = []; this.cr = DARK; }
   // the light on this part at night, four bytes: height where it starts (two), colour and strength, kind (1 floodlit wall, 2 lit top floors behind glass, 3 a line of light) and reach
   crown(z = 0, hue = 0, s = 0, kind = 0, reach = 0) { const k = Math.round(z * 20); this.cr = kind ? [k >> 8, k & 255, hue * 32 + Math.min(31, Math.round(s * 16)), kind * 64 + Math.min(63, Math.round(reach))] : DARK; return this; }

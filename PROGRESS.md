@@ -1,8 +1,25 @@
 # Golden Hour Ride: progress
 
-Last update: 25 December 2026.
+Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Naye pul: 5 design, bina jhatke ki sadak (26 Dec 2026)
+- **User ki maang:** saare purane pul hatao, 5 photo jaise naye banao (photo sirf style ke liye, repo me nahi), gaadi na hile, na dhanse, na ude, na gire; ramp sadak se bina gap / step jude; ek hi lagataar sadak aur thos railing; paani me aur kuch nahi; 45+ fps; car, bike, cycle, scooter, bus se dono taraf, dheere aur poori speed par test.
+- **Kaun sa pul kaun sa design:** Motia = narangi-laal cantilever truss (raat me neeche se garam floodlight). Jyoti = 871 m lamba, halka mud-ta viaduct, 7 safed khambe, safed cable, neeche dhundh. Rangoli = 3 tirchhi safed mehraab, sadak do hisso me bant-ti hai aur beech me rangoli bani hai. Udaan = ek muda hua safed khamba, 40 peeli cable. Sunehri = laal suspension, do oonche tower. Map me 6 pul hain, isliye Nilam par bhi suspension hai (chhota, neeli-safed batti).
+- **Gaadi kyon hilti thi (asli wajah):** `settle` gaadi ko dhalaan se peeche rakhta tha (dheere 5, tez 30 cm sadak ke andar ya hawa me), aur isi fark ko gaddha samajh kar camera hilata tha; tez gaadi dhalaan par ud jaati thi; tirchhe pul par auto-seedha gaadi ko 90 degree ki taraf kheenchta tha. Ab `src/physics.js` `follow()`: gaadi seedhe sadak par, sirf asli step naram hota hai.
+- **`src/span.js` (naya, dil yahi hai):** har pul sirf numbers me. `FORM` = oonchai, dhalaan, mod. `h(s)` oonchai, `c(s)` mod, `edge(s)` railing, `inner(s)` beech ki patti, `lane(s)`, `at(s,t)`, `along(x,y)`. `lay()` physics me ek lagataar sadak + railing (ek hi curve, tukdon ke jod nahi) + ramp daalta hai. Pahiye, tasveer, traffic, police, naksha, boat sab isi se poochhte hain, isliye jo dikhta hai wahi thos hai.
+- **`src/spans.js` (naya):** dikhne wala hissa: `road`, `sides`, `lamps`, phir `truss` / `viaduct` / `arches` / `pylon` / `suspension`. `src/coast.js` `aim()` = haath chhodne par gaadi pul ke mod ke saath chalti hai aur railing se door rehti hai; `guide()` = police aur racer.
+- Purane pul ka code `bayview.js` aur `places.js` se poora hata diya. Ramp ke paas ke ped, lamp, saaman `land.js` `gatePlan` hataata hai. Naav ke raaste `tools/boats.mjs` (`GAPS` = har pul me khula hissa) se dobara bane. "Bridge dash" aur "Harbour sprint" race ke point theek.
+- `src/build.js` `bar()` ki sateh andar ki taraf dekhti hai (poore game me, purani baat); pul `out = 1` se sahi banate hain.
+- **Test:** `node tools/bridges.cjs [pul] [gaadi] [lane,edge,zig,free]` = 6 pul x 6 gaadi (sedan, shola, moto, scooter, cycle, bus) x dono taraf x dheere / poori speed x 4 tareeke (apni lane, railing se ragad kar, lehraate hue, bina steering) = **576 drives: sab paar pahunchi; 0 dhansi, 0 udi, 0 giri, 0 railing ke paar.** Sirf 133-181 km/h par railing se ragadne par ek jhatka aur 0-11 % kharoch (5 drives me), jo sahi hai.
+- Traffic: 6 pulon par sab chalta raha, sab bilkul sadak par. `water.cjs`: paani me 0 cheez. Aur theek: traffic (0 takraav), soak (walk, ride, sedan, bus, shola, van), uturn, turning, touch, phone, life, metro, keep, doors, feet, world, lots, people.
+- **Police pul par (`src/law.js`):** pehle pul ke bagal ki railing se atakti thi, aur pul 3 m se oonchi hote hi laut jaati thi. Ab ghoom kar pul ke sire se aati hai, lane me peecha karti hai, ek doosre ke peeche (`o.d < d`), bagal me ragadti nahi. `up()` = kaun sach me pul ke upar hai, neeche naav me nahi.
+- **Speed (software renderer, purana/naya, medium, raat):** Jyoti ke beech 282 > 164 ms; baaki pul dekhte waqt 9-19 % zyada; pul se door barabar. CPU ka kaam barabar. Asli phone par fps abhi naapna baaki.
+- `src/pets.js`: kutte ki rassi ab door bheje gaye maalik tak lambi lakeer nahi banati (6 m se zyada par nahi dikhti).
+- **Pehle se, nahi chheda:** Sunehri beach par (-650, 855) sadak ka chhota trikon ret par; car se khadi bike dhakelne par 1-3 frame halka overlap (purani game me bhi utna hi).
+- `tools/lots.cjs` mat chalana jab tak parking badalni na ho: wo `src/lots.js` dobara likh deta hai.
+- **Wapas jaane ke liye:** commit `d84a44a` (pul badalne se pehle ka poora game). Alag backup tag GitHub ne lene se mana kiya, isliye commit hi backup hai.
 
 ## Sab insaan naye (25 Dec 2026)
 - **User ki maang:** player: jawan ladka, wavy brown hair, beige sweatshirt, navy jogger, safed sneakers (apna chehra, photo wale ki copy nahi); industrial area me mazdoor (peela helmet, orange vest, navy suit, kaale boots); baaki jagah aam log; alag umar, rang, baal, body, kapde; toota sharir (gardan gayab) theek; asli chalna, khada hona, baat, kaam; 45+ fps.
@@ -90,7 +107,7 @@ Last update: 25 December 2026.
 **Cars (ho gaya).** User ne 7 apni design ki, bahut detail wali gaadiyan maangi hain. Niyam: pehle EK gaadi poori, 3 photo dikhao (bahar, darwaza khula, andar), user ke OK ke baad hi baaki 6. **Shola ki OK mil gayi, baaki 6 bhi ban kar game me hain.** Ab user ki raay ka intezaar.
 
 **Naya kaam (23 Dec 2026): khaadi aur sunset – HO GAYA, user ko 3 sunset me se ek chunna hai** (1 Violet harbour = abhi default, 2 Golden rose, 3 Ember blue). Isse pehle ka backup: commit `b149435` aur artifact version `1798042050-626b`.
-- **Data `src/bay.js`** (jagah, sadkein, pul, dock, tower ki list), **shapes aur roshni `src/bayview.js`**: Nilam Container Port, Sindoor Point (~75 tower), Motia Marina, Rangoli Wheel, Diya Lighthouse, Jyoti Bridge (cable pul) aur 3 chhote pul, Harbour Eye (118 m, lift aur photo deck), Sanjh Terrace (chhat, lift). Sab hamare apne design.
+- **Data `src/bay.js`** (jagah, sadkein, pul, dock, tower ki list), **shapes aur roshni `src/bayview.js`**: Nilam Container Port, Sindoor Point (~75 tower), Motia Marina, Rangoli Wheel, Diya Lighthouse, Harbour Eye (118 m, lift aur photo deck), Sanjh Terrace (chhat, lift). Sab hamare apne design. Pul ab `src/span.js` aur `src/spans.js` me hain.
 - **Sunset ke rang `src/sky.js` > `DUSKS`** (5 rang neeche se upar, dhundh, badal). Setting `S.dusk` 0/1/2: phone > Settings > "Sunset sky". 18:20 se 20:00 tak ghadi 0.4 speed par chalti hai, isliye poora din lagbhag 1 minute lamba.
 - **Roshni:** `dots` = hazaaron chhoti lights ek draw call me; `runs` = paani par lambi parchhaiyan ek draw call me; `litMat` = jo khud chamakta hai; `flood` = floodlight wali cheezein.
 - Door ka nakli kinara (`coast()`) 24 Dec ko poora HATA diya. Hawa ke plane aur helicopter se takraav nahi hota.

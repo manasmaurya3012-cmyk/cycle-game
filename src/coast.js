@@ -1,8 +1,9 @@
 // The shape of the six islands for everybody who asks: is there land here, how far is the shore, how deep is the sand, where do walls and railings run, and the bridges between them.
 // The outlines come from isles.js. Metres, x east, y north, like the plan.
 import { COAST, DRY, DECKS, NAMES } from './isles.js';
+import { Span, RAIL } from './span.js';
 export const WORLD = { x0: -1420, y0: -2360, x1: 1460, y1: 1860 }, SEA = -2.4;
-const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+const wrap = (a) => a - Math.round(a / 6.283185307) * 6.283185307;
 export const COAST_ = COAST.map((c) => c[0]);
 // ---------------------------------------------------------------- inside or outside: the outline cut into strips of 8 m
 const ST = 8, N0 = Math.ceil((WORLD.y1 - WORLD.y0) / ST), rows = Array.from({ length: N0 }, () => []);
@@ -24,12 +25,23 @@ export const beachAt = (x, y) => { const { D, w, h, own } = FIELD, i = Math.floo
 // ---------------------------------------------------------------- the beach goes round the whole first island: SAND.w metres of sand, then on under the water
 export const SAND = { w: 42, out: 34, d: .056 };
 export const sand = (d) => .10 - (SAND.w - d) * SAND.d;
-// ---------------------------------------------------------------- bridges. A straight line from p to q; s runs along it, t to its right
-const STYLE = { sunehri: { top: 11, ramp: 150, led: [1, .60, .24] }, udaan: { top: 13, ramp: 135, blue: 1 }, jyoti: { top: 14.5, ramp: 170, jyoti: 1 }, rangoli: { top: 10, ramp: 125, led: [.95, .30, .55] }, motia: { top: 12, ramp: 160, led: [.25, .85, .80] }, nilam: { top: 11, ramp: 140, led: [1, .60, .24] } };
+// ---------------------------------------------------------------- bridges. What each looks like in numbers is in span.js; s runs along it, t to its right
 export const NAME = { sunehri: 'Sunehri Bridge', udaan: 'Udaan Bridge', jyoti: 'Jyoti Bridge', rangoli: 'Rangoli Bridge', motia: 'Motia Bridge', nilam: 'Nilam Bridge' };
-export const WAYS = DECKS.map(([id, p, q, w]) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L; return { id, name: NAME[id], x: p[0], y: p[1], ux: Math.abs(ux) < 1e-3 ? 0 : ux, uy: Math.abs(uy) < 1e-3 ? 0 : uy, L, w, yaw: Math.atan2(uy, ux), ...STYLE[id] }; });
-export const wayAt = (b, s) => b.top * sm(s / b.ramp) * sm((b.L - s) / b.ramp);
+export const WAYS = DECKS.map((d) => new Span(d, NAME[d[0]]));
+export const wayAt = (b, s) => b.h(s);
 export const way = (id) => WAYS.find((b) => b.id === id);
+export const bridgeAt = (x, y, m = 0) => WAYS.find((b) => b.on(x, y, m));
+// where a vehicle left to itself would like to point: along the street, on a bridge along the bridge and round its bends. [how far off it is, bend of the road]
+export function aim(x, z, yaw) {
+  const b = bridgeAt(x, -z); if (!b) return [wrap(yaw - Math.round(yaw / (Math.PI / 2)) * Math.PI / 2), 0]; const [s, t] = b.along(x, -z), e = wrap(yaw - b.head(s, t)), d = Math.abs(e) > Math.PI / 2 ? -1 : 1;
+  // close to a railing it leans away from it; where the road parts in two it keeps to the middle of its half
+  const a = Math.abs(t), l = b.lane(s), k = b.eye ? Math.max(l - .8, Math.min(l + .8, a)) : Math.max(b.inner(s) > -.6 ? b.inner(s) + 2 : 0, Math.min(b.edge(s) - 1.9, a)), off = Math.max(-.17, Math.min(.17, (a - k) * .09)) * (t < 0 ? -1 : 1);
+  return [(d < 0 ? wrap(e - Math.PI) : e) - d * off, d * b.bend(s, t)];
+}
+// somebody at (x, y) on a bridge who wants to get to (tx, ty) further along it: the point of the right-hand lane to steer for, look metres ahead
+export function guide(x, y, tx, ty, look = 14) { const b = bridgeAt(x, y, 6); if (!b) return null; const [s, t] = b.along(x, y); if (Math.abs(t) > b.edge(Math.max(0, Math.min(b.L, s)))) return null; const q = Math.max(-12, Math.min(b.L + 12, b.along(tx, ty)[0])), d = Math.sign(q - s) || 1; if (Math.abs(q - s) < look) return null; const e = s + d * look; return e < 0 || e > b.L ? null : b.at(e, d * b.lane(e)); }
+// how far the ramps are solid: over the land, until somebody can walk below them
+export const solidTo = (b) => [0, 1].map((k) => { const at = (u) => k ? b.L - u : u; let u = b.s0 + 2; for (; u < 90; u += 1) { if (b.h(at(u)) > 4.4) break; if ([-1, -.5, 0, .5, 1].every((q) => { const p = b.at(at(u), q * b.edge(at(u))); return isle(p[0], p[1]) < 0; })) break; } return u; });
 // ---------------------------------------------------------------- wooden docks and jetties: root on the land, direction, length, half width. kind: y yachts, s small floating jetty
 export const DOCKS = [];
 const cross = (x, y, ux, uy) => { let s = 0; while (s < 260 && isle(x + ux * s, y + uy * s) >= 0) s += .25; return s; };      // how far it is to the water
@@ -42,6 +54,8 @@ export const PIER = (() => { const y = 700; let x = -1040; while (dist(x, y) > S
 export const EDGES = []; COAST.forEach(([P, op], k) => P.forEach((p, i) => {
   const q = P[(i + 1) % P.length]; if (k === 0) return void EDGES.push({ a: p, b: q, open: 3, k }); if (op[i]) return void EDGES.push({ a: p, b: q, open: 1, k }); if (Math.hypot(p[0] - LIGHT.x, p[1] - LIGHT.y) < 60) { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3), g = (u) => [p[0] + (q[0] - p[0]) * u / n, p[1] + (q[1] - p[1]) * u / n]; for (let j = 0; j < n; j++) { const a = g(j), b = g(j + 1); EDGES.push({ a, b, open: Math.hypot((a[0] + b[0]) / 2 - LIGHT.x, (a[1] + b[1]) / 2 - LIGHT.y) < LIGHT.r + .6 ? 2 : 0, k }); } return; } const cut = [];
   for (const d of DOCKS) { const f = (v) => (v[0] - d.x) * -d.uy + (v[1] - d.y) * d.ux, g = (v) => (v[0] - d.x) * d.ux + (v[1] - d.y) * d.uy, a = f(p), b = f(q); if (Math.min(Math.abs(g(p)), Math.abs(g(q))) > 90 || (a > d.w && b > d.w) || (a < -d.w && b < -d.w) || Math.abs(b - a) < 1e-6) continue; let u0 = (-d.w - a) / (b - a), u1 = (d.w - a) / (b - a); if (u0 > u1) [u0, u1] = [u1, u0]; u0 = Math.max(0, u0); u1 = Math.min(1, u1); const m = (u0 + u1) / 2, X = [p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m]; if (u1 > u0 && Math.abs(g(X)) < 6) cut.push([u0, u1]); }
+  // the ends of a bridge are a little wider than the gap in the outline: no wall and no railing under them
+  for (const b of WAYS) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(l / .1); if (Math.min(...[p, q].map((v) => Math.abs(b.along(v[0], v[1])[1]))) > l + 12) continue; let u0 = -1; for (let i = 0; i <= n + 1; i++) { const u = i / n, on = i <= n && b.on(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, .02); if (on && u0 < 0) u0 = u; if (!on && u0 >= 0) { if (u - u0 > 1.5 / n) cut.push([u0, Math.min(1, u - 1 / n)]); u0 = -1; } } }
   cut.sort((a, b) => a[0] - b[0]); const at = (u) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; let u = 0; for (const [a, b] of cut) { if (a > u) EDGES.push({ a: at(u), b: at(a), open: 0, k }); EDGES.push({ a: at(a), b: at(b), open: 2, k }); u = b; } if (u < 1) EDGES.push({ a: at(u), b: q, open: 0, k });
 }));
 // ---------------------------------------------------------------- building something in its own space and putting it down turned: x, y of the origin, turn a (against the clock)
