@@ -41,7 +41,8 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 
 ## Credits
 
-- Typeface: Calistoga by Yvonne Schüttler, Sorkin Type and Eben Sorkin, SIL Open Font License (`assets/fonts/OFL.txt`).
+- Typeface of every screen: Bebas Neue by Ryoichi Tsunekawa (Dharma Type). Signs and dials inside the city: Calistoga by Yvonne Schüttler, Sorkin Type and Eben Sorkin. Both SIL Open Font License (`assets/fonts/OFL.txt`).
+- Posters on the loading screen and the menu (`assets/ui`): drawn by this project's own scripts (`tools/poster`) from its own characters, vehicles and city.
 - Textures, sky and street furniture: [Poly Haven](https://polyhaven.com), CC0.
 - Ribbed metal wall and concrete wall of the new buildings: [Box Profile Metal Sheet](https://polyhaven.com/a/box_profile_metal_sheet) (Amal Kumar) and [Concrete Wall 009](https://polyhaven.com/a/concrete_wall_009) (Charlotte Baglioni), Poly Haven, CC0.
 - People: MakeHuman base mesh, skins, eyes, some hair and clothes, CC0. Further clothes and hair from the [MakeHuman community asset packs](http://www.makehumancommunity.org), recoloured, cut and simplified for this game:

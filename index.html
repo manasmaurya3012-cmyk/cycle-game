@@ -6,8 +6,9 @@
 <meta name="description" content="Harbor City V: an open city game for phones. Walk, ride, drive, sail, fly and swim in Harbor City, take any vehicle from the street, earn coins with jobs and races, buy and upgrade your own.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1a0f0a">
-<link rel="preload" href="./assets/fonts/calistoga.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#1a0b3d">
+<link rel="preload" href="./assets/fonts/bebasneue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/ui/load.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -46,13 +47,13 @@
     <div id="fade"><b></b><span></span></div>
   </div>
   <div id="start" class="loading">
-    <h1 class="logo" aria-label="Harbor City V"><span class="w1" data-t="HARBOR">HARBOR</span><span class="w2" data-t="CITY">CITY</span><span class="v" data-t="V">V</span></h1>
+    <h1 class="logo" aria-label="Harbor City V"><span class="w">HARBOR CITY</span><span class="v">V</span></h1>
     <div id="load">
       <p id="tip"></p>
       <div id="bar" role="progressbar" aria-label="Loading"><i></i></div><span id="golab">Loading 0%</span>
       <p id="err" role="alert"></p>
     </div>
-    <nav id="menu" hidden></nav>
+    <div id="menu" hidden></div>
   </div>
   <div id="ask" hidden></div>
 </div>

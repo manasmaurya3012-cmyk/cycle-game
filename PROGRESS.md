@@ -4,7 +4,17 @@ Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## UI dobara: card menu, Bebas Neue, purple aur pink (26 Dec 2026) - HO GAYA
+- **User ki maang:** poora UI naya; GTA ka logo, art, naam kuch nahi. Yeh neeche likhe purane rang/font/layout ki jagah hai.
+- **Style (`src/style.css` ke upar `:root`):** gehra purple `#24104f`, pink `#ff4f8b`, violet `#8b5cf6`, safed. Chuni hui cheez par patla safed border (`--sel`). UI me orange/brown mat lana. Font `Bebas` = `assets/fonts/bebasneue.woff2` (sirf bade akshar).
+- **Calistoga ab sirf sheher ke andar** ke board, gaadi ke dial aur metro ke liye hai; file mat hatana.
+- **Menu (`Start.show` in `src/start.js`):** bada card Continue (save na ho to New Game), do character card (pehla = jo abhi khel raha hai), Free Roam / Races / Jobs (`play(fresh, to)`), kone me New Game aur Settings.
+- **Tasveerein (`assets/ui`, 0.5 MB):** game ke apne logon, gaadiyon aur sheher se bani. Banane ka tareeka `tools/poster`: `cut.cjs` (game se cutout; server 8123) -> `jobs.py`, `ink.py` (drawing jaisa) -> `mk.py`, `people.py`, `cards.py`, `collage.py`.
+- **Lambi list:** `more()` in `src/flat.js` neeche/upar halka fade deta hai jab aur cheezein baaki hon.
+- **Tests:** `flow.cjs` me naya hissa `cards`. 915x412 aur 667x375 dono par `pages.cjs`, `hud.cjs`, `flow.cjs`; khadi aur leti screen par `touch.cjs`, `phone.cjs`, `controls.cjs`.
+
 ## Poora naya UI: "Harbor City V" (26 Dec 2026) - HO GAYA
+(Rang, font, menu aur loading ab upar wale hisse jaise hain; baaki baatein sahi hain.)
 - **User ki maang:** ek hi style (gehra bhoora kaanch, sunset orange, cream), sab jagah Calistoga font, loading, main menu, character, HUD, coins, garage, pause menu, alerts. Sheher ka naam Harbor City.
 - **Shuruaat (`src/start.js`):** loading (`assets/cover.jpg` = game ki apni raat wali tasveer) -> menu (4 camera view `SHOTS`, 30 fps par, kyunki door ka view gali se dugna bhaari hai) -> Continue / New Game (poochh kar) / Character / Settings. `G.menu` jab tak bhara hai tab tak game ruka hai. `?dev` seedha game me jaata hai.
 - **Character (`src/who.js`):** Arjun, Riya, Veer, Maya, Sunny, Tina; har ek ke 6 kapde (3 free, baaki 150 coin). Arjun ke kapde dukaan me alag-alag bhi milte hain, baaki logon ke poore set me.

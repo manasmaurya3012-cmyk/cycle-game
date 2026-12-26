@@ -1,4 +1,5 @@
-Copyright 2019 The Calistoga Project Authors (https://github.com/SorkinType/Calistoga)
+Bebas Neue: Copyright © 2010 by Dharma Type.
+Calistoga: Copyright 2019 The Calistoga Project Authors (https://github.com/SorkinType/Calistoga)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
