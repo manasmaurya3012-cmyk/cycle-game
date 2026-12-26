@@ -56,6 +56,13 @@
   </div>
   <div id="ask" hidden></div>
 </div>
-<script type="module" src="./src/main.js"></script>
+<script>
+// A bad connection must not stop the game: a file that does not come is asked for again, and a missing part of the program loads the page again (3 times, then a button).
+{ const F = window.fetch.bind(window), wait = (ms) => new Promise((r) => setTimeout(r, ms)); window.fetch = async (u, o) => { for (let i = 0; ; i++) { try { const r = await F(u, o); if (r.status < 500 || i > 3) return r; } catch (e) { if (i > 3) throw e; } await wait(600 * 2 ** i); } }; }
+window.again = () => { sessionStorage.removeItem('hc-again'); location.reload(); };
+window.lost = (text) => { const e = document.getElementById('err'), b = document.createElement('button'); e.textContent = text; b.className = 'go'; b.type = 'button'; b.textContent = 'Try again'; b.onclick = window.again; e.append(b); };
+window.broken = () => { let n = 0; try { n = +sessionStorage.getItem('hc-again') || 0; sessionStorage.setItem('hc-again', n + 1); } catch { n = 9; } if (n < 3) setTimeout(() => location.reload(), 800 * (n + 1)); else window.lost('The internet is weak. Some parts did not arrive.'); };
+</script>
+<script type="module" src="./src/main.js" onerror="broken()"></script>
 </body>
 </html>

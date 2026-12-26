@@ -13,6 +13,7 @@ Last update: 26 December 2026.
 - **Alerts:** `ui.alert(text, {kind})`: bad, cop, good, get, head, place. Jagah ka naam: `ui.where()`, doori `NEAR` me. Wahi naam 60 s tak dobara nahi.
 - **Mat badalna:** save ki chaabi `kesar-bay-1`, `golden-hour-controls`, `kesar-bay-photos` (purana naam hai, par badla to sabka save chala jaayega).
 - **Hataya:** purana Tweakpane panel (`src/panel.js`); kaam ki cheezein Settings > Picture aur Travel me hain.
+- **Kamzor internet:** `index.html` ka chhota script: file na aaye to dobara maangta hai, code ki file na aaye to page 3 baar tak khud reload, phir "Try again". Test: `weak.cjs`.
 - **Tests:** `flow.cjs` (menu, who, play), `hud.cjs`, `pages.cjs`, `news.cjs`, `phone.cjs` (talk, save), `touch.cjs`, `life.cjs`.
 - **Pata hai, theek nahi kiya:** `parked.cjs place` me airport parking ki 1 gaadi khambe se lagti hai (is kaam se pehle bhi thi). Asli phone par fps abhi naapna baaki.
 
