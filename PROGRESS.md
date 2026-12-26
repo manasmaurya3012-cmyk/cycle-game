@@ -481,3 +481,11 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Khidkiyan: poore floor ya lambi line me, alag chamak; door ka average zyada. `uLit` raat me .42 tak hi girta hai (pehle .30), subah 3 baje .24.
 - Purani galti theek: `aT.a` interpolate hokar spire ki khidkiyon me chhote dots banata tha; ab `aSd` gol kiya hua.
 - Frame time (software) nayi/purani: 519–602/543–593, 368–414/435–447, gali 560–661/536–580 ms = naap ke shor ke andar. Triangle aur draw call same.
+
+## Saaf rang, neela aasman, naye palm (26 Dec 2026)
+- Din: `K` in `src/sky.js` me suraj safed, chhaon thandi, door ki dhund halki neeli-grey. Naya uniform `uDay` (din 1, raat 0): isi se orange/beige grading (`post.js`), purani gali ki baked sunehri roshni (`whiteAmb`) aur gaadi/sheeshe ke mirror ki garmi (`whiteEnv`) din me hat jaati hai. Raat me `uDay` 0 = sab purana.
+- Sunset: teeno `DUSKS` ab sirf aasman (aur paani me uska pratibimb) rangte hain; suraj, chhaon aur dhund neutral. Aasman ~17:54 se ~19:54. Ghadi ab sunset me dheemi nahi hoti (`SLOW` 1), poora din 30 minute hi hai. Street lamp ab 19:12 tak sirf 34%.
+- Raat ke saare number (20:18–04:48 me 8 waqt, teeno sky) purane se milaye: 21:00 ke baad koi farak nahi; 20:18 par pehle sunset ka bacha hua rang tha, ab seedha raat.
+- Palm: `src/palms.js`. 4 kism, 3 roop (paas ~3.5k tris, beech, door), sirf jo dikhe wahi draw. Hawa vertex shader me. Jagah aur takkar (`W.circle` in bayview.js) wahi. Orange pedon ko nahi chhua.
+- Din me baarish ke waqt geeli sadak par lamp ka naarangi pratibimb bhi din me 85% kam (raat me wahi).
+- Triangle (Medium) naya/purana: beach 417k/392k, doosri taraf 622k/599k, shehar ke kinare 822k/814k; draw call zyadatar jagah kam. Asli phone par fps nahi naapa.
