@@ -4,6 +4,15 @@ Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Screen ke button: icon, ek jaise, hilane layak (26 Dec 2026) - HO GAYA
+- **User ki maang:** text ki jagah icon; steering bade, indicator chhote aur blink; music / headlight upar ki line me; kuch bhi overlap nahi, player / gaadi dhake nahi; ek size, ek style, dabane par animation; sirf zaroori button, ladai wale tabhi jab koi paas ho; Settings me "Edit controls" (hilana, chhota bada, reset). Gameplay wahi.
+- **`src/icons.js`:** saare icon SVG (48x48), khud banaye. `face(id, naam)` (`src/controls.js`) button par icon lagata hai; naya kaam = ICONS + LABEL me ek line.
+- **`src/style.css` (ant me `.key`):** sirf do size (`--k`): anguthe wale screen ki oonchai se, chhote 44 px. Jagah `--c` (kinare se kitna), `--w` (kaun si line). Kaun sa kab dikhe: `#hud` ki class (`walk ride drive boat heli boost slide brawl`). Nitro ka tank = button ke chaaro taraf neeli ring. Fullscreen me fullscreen button chhup jaata hai (`whole`).
+- **Ladai ke button:** `foe()` (main.js): 2.4 m me koi ho, ya ladai chal rahi ho.
+- **Edit controls:** jagah screen ki oonchai ke hisse me `localStorage` ke `golden-hour-controls` me, har tareeke (paidal, bike, car, naav, heli) ki alag, upar wali line sabme ek. CSS `clamp` button ko screen se bahar nahi jaane deta.
+- Yaad rahe: tez drag ke turant baad browser agla tap (click) kha jaata hai, isliye us panel ke button `pointerup` par chalte hain.
+- Test: `tools/controls.cjs` (land, port), touch, phone, life theek; 915x412 aur 667x375 par 0 overlap.
+
 ## Saari gaadiyan nayi (26 Dec 2026) - HO GAYA
 - **User ki maang (poori):** backup pehle; sab design apne, koi asli brand naam/logo nahi. 1 purani gaadiyan behtar (body, chamakta paint, pahiye, light, interior, saaf sheesha; premium sports car rehne do, sirf polish). 2 cars: sports, supercar, racing, muscle, rally, drift, sedan, hatchback, SUV, off-road, pickup, convertible. 3 bikes: sport, superbike, cruiser, scrambler, dirt, touring. 4 scooter: classic, modern, electric, delivery. 5 cycle: city, mountain, road racing, BMX, share bike. 6 bus aur baaki: city bus, double-decker, coach, school bus, truck, taxi, police, ambulance, fire engine. 7 handling: har type ki apni speed, brake, mudna, engine awaaz; darwaze, horn, light, takkar ka nuksan. 8 ideas: nitro, race + lap timer + leaderboard, garage (paint, pahiye), showroom, drift dhuan aur tyre ke nishaan. 45+ fps, LOD, instancing, saanjhe material, sirf paas spawn. Category by category: test, publish, PROGRESS, Hinglish report.
 - **Backup:** branch `backup-before-new-vehicles` (= `43a61f5`).
