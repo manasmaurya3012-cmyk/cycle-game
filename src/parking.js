@@ -3,9 +3,13 @@
 // It writes P.cars [x, y, yaw, kind, seed, turned as given], P.bikes [kind, x, y, yaw, paint], P.cycles [x, y, yaw, paint] and P.parks (what city.js paints on the ground).
 import { PARKS } from './lots.js';
 import { isle, WAYS } from './coast.js';
+import { mix } from './fleet.js';
 const rng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // half length, half width
 const SIZE = { sedan: [2.4, .93], suv: [2.35, .96], hatch: [2.05, .89], van: [2.68, 1.01], sedan_taxi: [2.4, .93], police: [2.4, .93], ambulance: [2.68, 1.05], bus: [5.25, 1.3], truck: [4.25, 1.28], firetruck: [4.25, 1.28], bike: [.98, .42] };
+// half length and width of the cars of the fleet; and what sort of quarter this is: 0 town, 1 rich, 2 harbour
+const FIT = { sedan: [2.39, .94], hatch: [1.99, .91], suv: [2.33, .96], van: [2.61, 1], nawab: [2.59, .97], purana: [2.25, .86], chhotu: [1.67, .84], josh: [2, .97], sher: [2.45, 1.02], safar: [2.13, .93], jungli: [2.02, .92], dumdaar: [2.68, .98], mazdoor: [2.39, .93], bijli: [2.25, 1], vajra: [2.28, 1.02], agni: [2.32, 1.04], bhim: [2.39, .97], dhoom: [2.27, .93], hawa: [2.36, .97], tez: [1.96, .88], raftar: [2.28, 1.06], teer: [2.37, 1.07], pahadi: [2, 1] };
+const RICH = [[0, 0]]; export const ZONE = (x, y) => isle(x, y) === 3 && y < -1140 ? 2 : RICH.some((q) => Math.hypot(q[0] - x, q[1] - y) < 260) ? 1 : 0;
 export const PREMIUM = ['shola', 'toofan', 'parbat', 'lehar', 'garjan', 'chattan', 'chandni'], BIG = { bus: 1, truck: 1, firetruck: 1 };
 const face = (dx, dy) => Math.atan2(-dx, dy);      // the yaw of something that looks along (dx, dy)
 // the frame of a car park: a along the street, b away from it
@@ -68,5 +72,8 @@ export function settle(P, g, street, fixed) {
   const best = [], luxe = (L, n, first) => { const c = L.filter((q) => ['sedan', 'suv', 'hatch'].includes(q[3])); for (let i = 0; i < n && c.length; i++) { const q = c.splice(first ? 0 : Math.floor((i + .5) / n * c.length) % c.length, 1)[0]; q[3] = PREMIUM[lux++ % PREMIUM.length]; best.push(q); } }; let lux = 0; const air = cars.filter((q) => isle(q[0], q[1]) === 1), hall = P.places.find((p) => p.k === 'airport'); air.sort((a, b) => Math.hypot(a[0] - hall.x, a[1] - hall.y) - Math.hypot(b[0] - hall.x, b[1] - hall.y)); luxe(air, 30);
   for (const n of ['Business Bay', 'Kesar Bay Stadium', 'Motia Marina', 'Sunset Beach', 'Sanjh Terrace', 'Lantern Square', 'Bank of Kesar Bay', 'Harbour Eye']) { const p = P.places.find((q) => q.name === n); if (p) luxe(cars.slice().sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y)), 1, 1); }
   // with room on both sides, so that their wide doors open
+  // everybody else: whichever cars of the fleet are at home in this quarter and fit where one stands
+  const L2 = rng(77), hers = new Set(best); RICH.length = 0; for (const p of P.places) if (/Business Bay|Marina|Sanjh Terrace|Bank of|Airport/i.test(p.name || '')) RICH.push([p.x, p.y]);
+  for (const q of cars) { if (hers.has(q) || !['sedan', 'suv', 'hatch', 'van'].includes(q[3])) continue; const [l, w] = SIZE[q[3]], W = mix(q[0], q[1], ZONE(q[0], q[1]), (k) => FIT[k] && FIT[k][0] < l + .06 && FIT[k][1] < w + .07); let t = 0; for (const k in W) t += W[k]; t *= L2(); for (const k in W) if ((t -= W[k]) < 0) { q[3] = k; break; } }
   P.cars.push(...cars.filter((q) => best.includes(q) || !best.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 3.4))); P.bikes = bikes; P.cycles = cycles;
 }

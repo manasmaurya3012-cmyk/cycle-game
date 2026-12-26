@@ -1,0 +1,42 @@
+// The fleet: which cars there are, how each drives, in what colours, and where one meets them. Only data in here. The models come from tools/fleet.py (assets/fleet), carlook.js draws them, livery.js has what is painted on them and their wheels.
+// from: whose body it has. a: power, top: m/s, b: brakes, g: grip, lean, cd and ch: distance and height of the camera, m: tonnes. cls: what sort of car it is, w: how often one meets it (town, rich quarter, harbour)
+// eng: the voice of the engine [pitch, roughness, whine, depth], see audio.js. dr: how readily the tail comes round
+const C = (name, cls, a, top, b, g, lean, cd, ch, m, w, eng, o = {}) => ({ name, cls, a, top, b, g, lean, cd, ch, m, w, eng, ...o });
+export const FLEET = {
+  sedan: C('Kesar saloon', 'Sedan', 4.5, 47, 9.2, 7.8, 1, 5.7, 1.9, 1.5, [30, 14, 18], [1, .5, .2, .5]),
+  hatch: C('Mango hatch', 'Hatchback', 4.1, 41, 9.4, 8.0, .95, 5.2, 1.85, 1.15, [24, 6, 14], [1.18, .55, .25, .4]),
+  suv: C('Neem SUV', 'SUV', 4.2, 44, 8.7, 6.9, 1.4, 5.9, 2.15, 2.0, [20, 14, 12], [.88, .5, .2, .65]),
+  van: C('Work van', 'Van', 3.0, 35, 7.6, 5.8, 1.7, 7.0, 2.6, 2.3, [7, 2, 22], [.80, .8, .1, .7]),
+  sedan_taxi: C('City taxi', 'Taxi', 4.2, 43, 9.0, 7.6, 1.05, 5.7, 1.9, 1.6, [9, 8, 3], [.96, .6, .2, .5], { from: 'sedan', wheel: 4, liv: 'taxi', on: ['taxi', -.25], tint: [.72, .40, .012] }),
+  police: C('Patrol car', 'Police', 6.0, 58, 10.4, 8.8, .85, 5.7, 1.9, 1.7, 0, [.92, .7, .3, .6], { from: 'sedan', wheel: 5, liv: 'police', on: ['police', -.22], siren: 1, tint: [.012, .022, .06] }),
+  ambulance: C('Ambulance', 'Ambulance', 4.0, 43, 8.4, 6.4, 1.6, 7.0, 2.6, 2.9, 0, [.84, .75, .2, .7], { from: 'van', wheel: 4, liv: 'ambulance', on: ['ambulance', .55], siren: 1, tint: [.82, .82, .80] }),
+  nawab: C('Nawab', 'Sedan', 5.9, 60, 9.8, 8.0, .9, 6.0, 1.95, 2.1, [3, 14, 1], [.78, .3, .25, .8]),
+  purana: C('Purana', 'Sedan', 3.4, 36, 7.4, 6.6, 1.45, 5.5, 1.85, 1.2, [7, 1, 5], [.90, .95, .05, .5]),
+  chhotu: C('Chhotu EV', 'Hatchback', 4.0, 33, 8.8, 7.4, 1.0, 4.8, 1.85, .95, [10, 6, 2], [1, 0, 1, .1]),
+  josh: C('Josh R', 'Hatchback', 6.2, 57, 10.8, 9.4, .7, 5.1, 1.75, 1.3, [5, 5, 3], [1.10, .85, .5, .6]),
+  sher: C('Sher', 'SUV', 6.6, 63, 10.2, 8.4, 1.05, 6.0, 2.05, 2.3, [4, 14, 1], [.74, .75, .35, .85]),
+  safar: C('Safar', 'SUV', 4.3, 43, 9.0, 7.4, 1.25, 5.5, 2.0, 1.5, [14, 8, 6], [1.02, .5, .25, .5]),
+  jungli: C('Jungli', 'Off-road', 4.4, 38, 8.4, 6.8, 1.7, 5.6, 2.15, 1.8, [3, 5, 8], [.82, .9, .1, .7], { mud: 1 }),
+  dumdaar: C('Dumdaar', 'Pickup', 5.0, 47, 8.6, 6.9, 1.4, 6.6, 2.2, 2.4, [7, 5, 16], [.70, .85, .15, .9], { mud: .6 }),
+  mazdoor: C('Mazdoor 64', 'Pickup', 3.8, 36, 7.2, 6.2, 1.6, 6.0, 2.05, 1.6, [4, 2, 9], [.72, 1, 0, .8]),
+  bijli: C('Bijli S', 'Sports', 7.4, 66, 11.2, 10.0, .6, 5.0, 1.65, 1.4, [2, 8, 1], [1.04, .8, .4, .7]),
+  vajra: C('Vajra', 'Supercar', 9.6, 82, 12.6, 11.6, .4, 5.0, 1.55, 1.4, [0, 4, 0], [1.22, .7, .7, .8]),
+  agni: C('Agni 12', 'Supercar', 9.2, 84, 12.2, 11.2, .42, 5.0, 1.6, 1.45, [0, 4, 0], [1.34, .55, .6, .7]),
+  bhim: C('Bhim 427', 'Muscle', 7.9, 62, 9.4, 8.2, 1.1, 5.7, 1.85, 1.75, [3, 5, 4], [.60, 1, .1, 1], { dr: 1.25 }),
+  dhoom: C('Dhoom drift', 'Drift', 7.6, 60, 10.6, 8.4, .6, 5.4, 1.75, 1.3, [2, 3, 3], [.98, 1, .8, .7], { dr: 1.7, liv: 'dhoom' }),
+  hawa: C('Hawa', 'Convertible', 6.8, 64, 10.4, 9.2, .75, 5.3, 1.7, 1.65, [2, 9, 0], [.86, .5, .3, .7]),
+  tez: C('Tez 60', 'Convertible', 6.0, 54, 9.6, 9.0, .85, 4.7, 1.6, .85, [1, 4, 1], [1.12, .95, .1, .5]),
+  raftar: C('Raftar GT', 'Racing', 10.6, 80, 13.6, 13.2, .3, 5.4, 1.65, 1.2, 0, [1.10, 1, .8, .9], { liv: 'raftar', from: 'raftar' }),
+  teer: C('Teer LM', 'Racing', 11.0, 88, 14.0, 13.6, .25, 5.5, 1.65, 1.1, 0, [1.42, .8, .9, .7], { liv: 'teer' }),
+  pahadi: C('Pahadi rally', 'Rally', 7.8, 58, 11.4, 10.2, .85, 5.2, 1.8, 1.25, [1, 1, 1], [1.06, 1, .9, .7], { liv: 'pahadi', mud: 1, dr: 1.2, rwheel: 0 }),
+};
+export const BASIC = ['sedan', 'hatch', 'suv', 'van'], FILES = Object.keys(FLEET).filter((k) => !FLEET[k].from || FLEET[k].from === k);
+// what colours they come in: many quiet ones, some loud
+const Q = [[.012, .012, .014], [.012, .012, .014], [.09, .09, .095], [.36, .365, .37], [.36, .365, .37], [.74, .74, .72], [.74, .74, .72], [.014, .035, .11], [.03, .09, .24], [.30, .012, .010], [.13, .008, .014], [.030, .075, .050], [.26, .21, .15], [.10, .17, .22], [.42, .10, .012], [.05, .26, .25]],
+  L = [[.62, .012, .008], [.70, .36, .006], [.012, .09, .50], [.70, .14, .004], [.24, .50, .012], [.012, .012, .014], [.78, .78, .76], [.012, .24, .26], [.20, .012, .26], [.36, .365, .37], [.50, .02, .16]], OLD = [[.36, .30, .18], [.10, .28, .27], [.52, .48, .38], [.30, .05, .03], [.22, .30, .16], [.42, .24, .05], [.10, .14, .26]];
+export function colour(k, r) { const f = FLEET[k]; if (f?.tint) return f.tint; const P = ['purana', 'mazdoor', 'tez'].includes(k) ? OLD : ['Sports', 'Supercar', 'Drift', 'Racing', 'Muscle', 'Convertible'].includes(f?.cls) || k === 'josh' ? L : k === 'pahadi' ? [[.74, .74, .72], [.70, .36, .006], [.012, .09, .50]] : Q; return P[Math.min(P.length - 1, r * P.length | 0)]; }
+// which cars one meets in this part of town: a few kinds to a quarter, so that the graphics chip has little to change. zone: 0 town, 1 rich, 2 harbour
+const hsh = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+export function mix(x, y, zone = 0, ok = () => true) { const u = Math.floor(x / 170), v = Math.floor(y / 170), W = {}; Object.keys(FLEET).forEach((k, i) => { const f = FLEET[k]; if (!f.w || !ok(k)) return; const w = f.w[zone]; if (w && (i < 5 || hsh(u * 7 + i, v * 3 - i) < (w > 8 ? .55 : .34))) W[k] = i < 5 ? w : w * 2; }); return W; }
+// a colour and a finish in one number each, see material() in carlook.js. finish: 0 metallic, 1 plain gloss, 2 matt, 3 chrome
+export const dye = (c) => Math.max(1, c.reduce((s, v, i) => s + Math.round(Math.sqrt(Math.min(1, Math.max(0, v))) * 63) * 64 ** i, 0));

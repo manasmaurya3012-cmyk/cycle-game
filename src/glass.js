@@ -41,7 +41,9 @@ export const ROOM = `uniform vec4 uRa, uRb, uRc; varying vec3 vCam;
     return vec4(c, out_); }`;
 export const ROOMV = { pars: ' varying vec3 vCam;', main: ' vCam = transpose(mat3(instanceMatrix))*(cameraPosition - instanceMatrix[3].xyz);' };
 // how a window is lit when the room behind it is worked out: the light of the far window, a faint glow of the instruments at night
-export const ROOMLIT = (r) => `if (${r}.a > -.5) { reflectedLight.directDiffuse *= .35; reflectedLight.directSpecular *= .4; reflectedLight.indirectDiffuse += ${r}.rgb*(1. - ${r}.a)*uNight*vec3(.30, .27, .24); if (${r}.a > .5) { vec3 cd = normalize(vWp - cameraPosition); vec2 cu = vec2(atan(cd.x, -cd.z)/6.2831853 + .5, asin(clamp(cd.y, -1., 1.))/3.14159265 + .5); reflectedLight.indirectDiffuse += textureLod(uProbe, cu, 2.).rgb*uEnvK*.55*(.3 + .7*clamp(dot(bakedAmb, vec3(.33))*3., 0., 1.)); } }`;
+// between tall houses a car has house walls round it, not the horizon: what it mirrors sideways gets darker the less sky there is. y: how steeply the ray goes up
+export const HEMMED = (y) => `(1. - .86*(1. - smoothstep(.10, .34, dot(bakedAmb, vec3(.33))/(max(uAmbK.g, .05)*(1. + 1.8*max(gWn.y, 0.)))))*(1. - smoothstep(.15, .75, ${y})))`;
+export const ROOMLIT = (r) => `if (${r}.a > -.5) { reflectedLight.directDiffuse *= .35; reflectedLight.directSpecular *= .4; reflectedLight.indirectDiffuse += ${r}.rgb*(1. - ${r}.a)*uNight*vec3(.30, .27, .24); if (${r}.a > .5) { vec3 cd = normalize(vWp - cameraPosition); vec2 cu = vec2(atan(cd.x, -cd.z)/6.2831853 + .5, asin(clamp(cd.y, -1., 1.))/3.14159265 + .5); reflectedLight.indirectDiffuse += textureLod(uProbe, cu, 2.).rgb*uEnvK*.55*(.3 + .7*clamp(dot(bakedAmb, vec3(.33))*3., 0., 1.))*${HEMMED('cd.y')}; } }`;
 // the pane itself. o: map, mask: the car's pictures say where its windows are; hinge: doors that turn in the shader (see inside.js); hurt: may be cracked
 export function glassMaterial(env, probe, o = {}) {
   const { hurt, plain, mask, hinge } = o;

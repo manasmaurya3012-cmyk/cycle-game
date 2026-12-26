@@ -4,6 +4,17 @@ Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Saari gaadiyan nayi (shuru 26 Dec 2026) - CHAL RAHA HAI
+- **User ki maang (poori):** backup pehle; sab design apne, koi asli brand naam/logo nahi. 1 purani gaadiyan behtar (body, chamakta paint, pahiye, light, interior, saaf sheesha; premium sports car rehne do, sirf polish). 2 cars: sports, supercar, racing, muscle, rally, drift, sedan, hatchback, SUV, off-road, pickup, convertible. 3 bikes: sport, superbike, cruiser, scrambler, dirt, touring. 4 scooter: classic, modern, electric, delivery. 5 cycle: city, mountain, road racing, BMX, share bike. 6 bus aur baaki: city bus, double-decker, coach, school bus, truck, taxi, police, ambulance, fire engine. 7 handling: har type ki apni speed, brake, mudna, engine awaaz; darwaze, horn, light, takkar ka nuksan. 8 ideas: nitro, race + lap timer + leaderboard, garage (paint, pahiye), showroom, drift dhuan aur tyre ke nishaan. 45+ fps, LOD, instancing, saanjhe material, sirf paas spawn. Category by category: test, publish, PROGRESS, Hinglish report.
+- **Backup:** branch `backup-before-new-vehicles` (= `43a61f5`).
+- [x] **1 aur 2: cars.** 23 nayi body + taxi, police, ambulance = 26 kind, 7 premium waise hi. `tools/fleet.py` ek gaadi 5 s me banata hai: `python fleet.py sedan` (bpy chahiye), design `fleet_cars.py` me. Phir `tools/sizes.sh`.
+  - Paint: model safed banta hai, rang `_i.x` me (dye in `src/fleet.js`), finish `_i.y` me (metallic, gloss, matt, chrome). Pahiye sab gaadiyon ke saanjhe (`WheelBank`, 12 design), isliye draw call purane jitne.
+  - LOD: paas 33k tris (max 2 gaadi + apni), 10 m ke baad ~4.7k, door ~1k. Shuru me sirf sedan, hatch, suv, van load; baaki khelte waqt ek-ek, jo paas khadi hain woh pehle (`fetchCars`). Mohalle ke hisaab se 5-10 kind (`mix`).
+  - Gali me chamak: pehle door ki gaadiyan safed dikhti thin (khula aasman reflect). Ab `HEMMED` (glass.js) unchi imaraton ke beech side ki reflection kam karta hai.
+  - Galti jo mili: triangle kam karte waqt rang ki seema toot jaati thi; ab `parts_` har rang ko alag tukda bana kar kam karta hai.
+  - Test: `tools/fleet.cjs` 36/36 (0-100, top speed, brake, dono taraf mudna, light, takkar, theek hona), `doors.cjs` sab theek, pul 26 gaadi x 2 pul x dono taraf x dheere/tez = 416 daud, 413 theek; 3 me 230 km/h par railing se ragadne se hp 81-82 (limit 85 thi, tez gaadi ke liye 78 ki). `traffic.cjs` 0 takkar, soak hawa/jungli 0; dhoom me 13 frame 3.7 cm khadi bike me (purani jaani hui baat).
+- [ ] 3 bikes, [ ] 4 scooter, [ ] 5 cycle, [ ] 6 bus/truck/fire (`src/vehicles.js` wale abhi purane), [ ] 7 awaaz (`eng` har gaadi ka fleet.js me likha hai, audio.js abhi nahi padhta) aur `dr` (drift), [ ] 8 ideas.
+
 ## Naye pul: 5 design, bina jhatke ki sadak (26 Dec 2026)
 - **User ki maang:** saare purane pul hatao, 5 photo jaise naye banao (photo sirf style ke liye, repo me nahi), gaadi na hile, na dhanse, na ude, na gire; ramp sadak se bina gap / step jude; ek hi lagataar sadak aur thos railing; paani me aur kuch nahi; 45+ fps; car, bike, cycle, scooter, bus se dono taraf, dheere aur poori speed par test.
 - **Kaun sa pul kaun sa design:** Motia = narangi-laal cantilever truss (raat me neeche se garam floodlight). Jyoti = 871 m lamba, halka mud-ta viaduct, 7 safed khambe, safed cable, neeche dhundh. Rangoli = 3 tirchhi safed mehraab, sadak do hisso me bant-ti hai aur beech me rangoli bani hai. Udaan = ek muda hua safed khamba, 40 peeli cable. Sunehri = laal suspension, do oonche tower. Map me 6 pul hain, isliye Nilam par bhi suspension hai (chhota, neeli-safed batti).
@@ -399,7 +410,7 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 4. Player: `tools/hero.sh` (`cloth` also drapes the hoodie, `tex` only repaints). If the skeleton changes, run `tools/mocap.py` again.
 5. After any change in `assets/`: `tools/sizes.sh`.
 6. Pictures: `tools/see.cjs` anywhere, `tools/face.cjs` face, `tools/wallsheet.cjs` every kind of wall, `tools/record.cjs` walk, run and jump film.
-7. After baking light again: `node tools/groundmask.mjs ground.f32 && python3 tools/despeck.py ground.f32` (run it once on the fresh files, not on already cleaned ones). After changing the cars: `node tools/carfar.mjs`. Then `tools/sizes.sh`.
+7. After baking light again: `node tools/groundmask.mjs ground.f32 && python3 tools/despeck.py ground.f32` (run it once on the fresh files, not on already cleaned ones). Then `tools/sizes.sh`.
 
 ## Naya helicopter (23 Dec 2026)
 - Sirf helicopter badla. Free models dekhe: milta-julta model 4.6 lakh faces ka tha aur download ke liye login chahiye tha, isliye Blender me khud banaya: `tools/heli.py` -> `assets/heli.gltf.json` (31k tris), `heli.webp` (peela/kaala), `heli_p.webp` (police), `heli_m.webp` (chamak). Dobara banane par `assets/world.json` ke `sizes` bhi badlo.
