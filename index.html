@@ -2,58 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Golden Hour Ride</title>
-<meta name="claude:search" content="An open city game for phones in Three.js. Start on foot beside a parked bike, walk with a touch joystick, ride the bike with first-person hands on the handlebar, or get into any car, bus, truck, police car or ambulance and drive it with chase or inside camera. Also motorbike, scooter, boat and helicopter. Crashes leave dents, broken glass and smoke, and a garage repairs them. Swim, climb over railings, sit on benches, punch, kick, block and dodge, with a one to five star police chase, arrest and hospital. Walk down into a metro with eleven stations, ticket gates and running trains, take a seat and get off anywhere. A New York style city with avenues, traffic lights, traffic, crowds, a glass tower with a spire, a wedge shaped corner building, a marble arch in a paved square, autumn trees, a rolling sea and a minimap. Missions with a story, delivery, taxi, ambulance, firefighting and races, money, a showroom, clothes, a phone with a map and auto-save. Day and night with stars, moon and lit windows, rain and fog. Realistic 3D bike and car simulator.">
+<title>Harbor City V</title>
+<meta name="description" content="Harbor City V: an open city game for phones. Walk, ride, drive, sail, fly and swim in Harbor City, take any vehicle from the street, earn coins with jobs and races, buy and upgrade your own.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1a1511">
+<meta name="theme-color" content="#1a0f0a">
+<link rel="preload" href="./assets/fonts/calistoga.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./src/style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","tweakpane":"./vendor/tweakpane.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="hud" hidden>
-    <div id="top"><span id="fps" hidden></span><span id="msg" role="status"></span></div>
-    <button class="key sm" id="cog" aria-label="Settings">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-    <button class="key sm" id="full" aria-label="Full screen">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <div id="red"></div>
     <div id="touch"></div>
     <div id="bars"></div>
-    <div id="vital"><div id="hp" role="meter" aria-label="Health"><i></i></div><div id="stars" aria-label="Wanted level"></div><div id="grab"></div><div id="cash"><span>$0</span></div></div>
-    <div id="goal" hidden><span></span><b></b></div>
-    <div id="title"><b></b><span></span></div><div id="big"></div>
-    <div id="stick"><i></i></div>
     <canvas id="map" width="240" height="240" aria-label="Map"></canvas>
-    <button class="key sm" id="view" aria-label="Change camera">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-    <button class="key sm" id="phone" aria-label="Phone: map, jobs, vehicles">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></button>
-    <button class="key sm" id="tune" aria-label="Radio: next station">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button>
-    <button class="key sm" id="lamp" aria-label="Headlights">
+    <div id="vital">
+      <div id="life"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 15 3 8.800C3 5.900 5.200 4 7.700 4 9.600 4 11.200 5 12 6.600 12.800 5 14.400 4 16.300 4 18.800 4 21 5.900 21 8.800 21 15 12 20.500 12 20.500z"/></svg><div id="hp" role="meter" aria-label="Health"><i></i></div></div>
+      <div id="cash"><span class="coin"></span><b>0</b></div>
+      <div id="stars" aria-label="Wanted level"></div><div id="grab"></div><span id="fps" hidden></span>
+    </div>
+    <div id="goal" hidden><span></span><b></b></div>
+    <div id="alerts" role="status"></div><div id="big"></div>
+    <div id="speed" hidden aria-label="Speed"><b>0</b><span>km/h</span><i></i></div>
+    <div id="stick"><i></i></div>
+    <button class="key sm" id="cog" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="key sm" id="full" aria-label="Full screen">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="key sm" id="view" aria-label="Change camera">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="key sm" id="phone" aria-label="Phone: map, jobs, vehicles">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg></button><button class="key sm" id="tune" aria-label="Radio: next station">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button><button class="key sm" id="lamp" aria-label="Headlights">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5c5 0 8 3 8 7s-3 7-8 7c-1.300-2-2-4.300-2-7s.7-5 2-7zM7.500 6.500 3 8M7 10.500 2.500 11.500M7 14l-4.500 1M7.500 17.500 3 19"/></svg></button>
-    <button class="key" id="act" hidden></button><button id="job" hidden>Start job</button>
+    <button class="key" id="act" hidden></button><button id="job" hidden></button>
     <button class="key" id="jump" data-f="jump"></button>
     <button class="key f" id="punch" data-f="punch"></button><button class="key f" id="kick" data-f="kick"></button><button class="key f" id="block" data-f="block"></button><button class="key f" id="duck" data-f="duck"></button>
     <button class="key lft b" id="bL" data-f="left"></button><button class="key lft b" id="bR" data-f="right"></button>
     <button class="key sm lft" id="sigL" data-f="sigL"></button><button class="key sm lft" id="sigR" data-f="sigR"></button>
     <button class="key b" id="bP" data-f="gas"></button><button class="key b" id="bB" data-f="brake"></button><button class="key b" id="bD" data-f="drift"></button><button class="key b" id="bN" data-f="nitro"></button><button class="key b" id="bW" data-f="horn"></button>
-    <div id="panel"></div>
     <div id="talk" hidden><b></b><p></p><small>Tap to go on</small><button id="skip">Skip</button></div>
     <div id="edit" hidden></div><div id="over" hidden></div><div id="shoot" hidden></div>
     <div id="fade"><b></b><span></span></div>
   </div>
-  <div id="start">
-    <div id="card">
-      <h1>Golden Hour Ride</h1>
-      <p>A big city by the sea, day and night. Walk around, ride a bike or motorbike, drive anything on the road, sail a boat, fly a helicopter, or swim. Earn money with deliveries, taxi rides, rescues and races, and find the lost lamp of Lantern Pier.</p>
-      <button id="go" disabled><span id="bar"></span><span id="golab">Loading 0%</span></button><button id="fresh" hidden>New game</button>
+  <div id="start" class="loading">
+    <h1 class="logo" aria-label="Harbor City V"><span class="w1" data-t="HARBOR">HARBOR</span><span class="w2" data-t="CITY">CITY</span><span class="v" data-t="V">V</span></h1>
+    <div id="load">
+      <p id="tip"></p>
+      <div id="bar" role="progressbar" aria-label="Loading"><i></i></div><span id="golab">Loading 0%</span>
       <p id="err" role="alert"></p>
     </div>
+    <nav id="menu" hidden></nav>
   </div>
+  <div id="ask" hidden></div>
 </div>
 <script type="module" src="./src/main.js"></script>
 </body>

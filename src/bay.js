@@ -38,15 +38,15 @@ export function build(P, H) {
   // ================= beach
   const p = PIER, prom = (y) => { let x = -1040; while (dist(x, y) > 47) x -= .5; return x; }; place('beach', 'Sunset Beach', prom(780), 780, { yaw: Math.PI / 2 }); place('pier', 'Lantern Pier', p.x + 6, p.y, { yaw: Math.PI / 2 }); P.clear.push([p.x + 4, p.y, 14]); for (const y of [664, 680, 722, 738, 800, 850, 905]) P.stalls.push([prom(y) + 1.5, y, -Math.PI / 2, (y * .37) % 1]);
   // ================= airport: the hall looks south to the street, the aeroplanes stand behind it
-  P.airport = { x: 610, y: 1387, a: -Math.PI / 2, hall: [-15, -90, 15, 90], run: [330, 1560, 800, 1440, 22.5], tower: [-27, -104] }; place('airport', 'Kesar Bay Airport', 610, 1361, { yaw: Math.PI }); place('parking', 'Airport Parking', 735, 1364, { yaw: Math.PI });
+  P.airport = { x: 610, y: 1387, a: -Math.PI / 2, hall: [-15, -90, 15, 90], run: [330, 1560, 800, 1440, 22.5], tower: [-27, -104] }; place('airport', 'Harbor City Airport', 610, 1361, { yaw: Math.PI }); place('parking', 'Airport Parking', 735, 1364, { yaw: Math.PI });
   { for (const [ax, bx] of [[712, 792], [430, 508]]) for (const y of [1370, 1386]) for (let a = ax; a < bx; a += 3.1) if (R() < .4) { R(); R(); } }
   // ================= city: a heliport on the east shore, the roof terrace in the south, floating jetties
   place('heli', 'City Heliport', HELI.x, HELI.y, {}); P.clear.push([HELI.x, HELI.y, 13]);
   { const r = [-206, -548, -170, -516]; claim(...r); const b = block(...r, 'whitehousing', 31, 'lobby', { tank: false, terrace: 1, glow: 1.3, e: [1, 1, 1, 1], tint: [1, 1, 1] }); Object.assign(TERRACE, { h: b.tiers[0].h, x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2, r }); B.terrace = TERRACE; place('square', 'Sanjh Terrace', TERRACE.x, r[1] - 2, { yaw: Math.PI }); }
   // ================= the east island: stadium and market in the north, towers, the container port in the south
-  P.stadium = { x: 1143, y: -262, a: 84, b: 94 }; place('stadium', 'Kesar Bay Stadium', 1143, -364, { yaw: Math.PI });
+  P.stadium = { x: 1143, y: -262, a: 84, b: 94 }; place('stadium', 'Harbor City Stadium', 1143, -364, { yaw: Math.PI });
   P.market = [945, -384, 1040, -322]; for (let a = 953; a < 1036; a += 11) for (let b = -378; b < -326; b += 6.4) if (Math.abs(b + 353) > 3) P.stalls.push([a, b, R() < .5 ? 0 : Math.PI, R()]); place('market', 'Lantern Market', 992, -353, { yaw: 0 });
-  place('square', 'Business Bay', 625, -838, { yaw: 0 }); place('square', 'Harbour Eye', EYE.x + 13, EYE.y, { yaw: Math.PI / 2 }); P.clear.push([EYE.x, EYE.y, 14]); place('port', 'Nilam Container Port', 720, -1130, { yaw: 0 });
+  place('square', 'Business Bay', 625, -838, { yaw: 0 }); place('square', 'Harbor Eye', EYE.x + 13, EYE.y, { yaw: Math.PI / 2 }); P.clear.push([EYE.x, EYE.y, 14]); place('port', 'Nilam Container Port', 720, -1130, { yaw: 0 });
   B.gx = 417; B.rtg = [];
   for (let c = 0; c < 4; c++) for (let r = 0; r < 6; r++) { const x = 505 + c * 66, y = -1640 + r * 84; if (c === 3 && (r === 1 || r === 4)) continue; B.heaps.push([x, y, 13, 29, R]); if ((c + r) % 3 === 0) B.rtg.push([x, y + U(-14, 14)]); }
   for (let y = -1660; y < -1150; y += 74) B.lit.push([468, y, 34], [738, y, 34]); for (let x = 538; x < 720; x += 66) for (const y of [-1598, -1430, -1262]) B.lit.push([x, y, 34]);

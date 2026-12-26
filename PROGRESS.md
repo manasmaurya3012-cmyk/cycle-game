@@ -1,8 +1,20 @@
-# Golden Hour Ride: progress
+# Harbor City V: progress
 
 Last update: 26 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Poora naya UI: "Harbor City V" (26 Dec 2026) - HO GAYA
+- **User ki maang:** ek hi style (gehra bhoora kaanch, sunset orange, cream), sab jagah Calistoga font, loading, main menu, character, HUD, coins, garage, pause menu, alerts. Sheher ka naam Harbor City.
+- **Shuruaat (`src/start.js`):** loading (`assets/cover.jpg` = game ki apni raat wali tasveer) -> menu (4 camera view `SHOTS`, 30 fps par, kyunki door ka view gali se dugna bhaari hai) -> Continue / New Game (poochh kar) / Character / Settings. `G.menu` jab tak bhara hai tab tak game ruka hai. `?dev` seedha game me jaata hai.
+- **Character (`src/who.js`):** Arjun, Riya, Veer, Maya, Sunny, Tina; har ek ke 6 kapde (3 free, baaki 150 coin). Arjun ke kapde dukaan me alag-alag bhi milte hain, baaki logon ke poore set me.
+- **Coins:** text me `¤` likho, `src/flat.js` icon bana deta hai. `$` kahin nahi.
+- **Garage:** rang / wheels, aur Speed, Brakes, Strength ke 3-3 step (`UP` in `src/showroom.js`, asar `c.up` se `src/cars.js`, `src/moto.js` me).
+- **Alerts:** `ui.alert(text, {kind})`: bad, cop, good, get, head, place. Jagah ka naam: `ui.where()`, doori `NEAR` me. Wahi naam 60 s tak dobara nahi.
+- **Mat badalna:** save ki chaabi `kesar-bay-1`, `golden-hour-controls`, `kesar-bay-photos` (purana naam hai, par badla to sabka save chala jaayega).
+- **Hataya:** purana Tweakpane panel (`src/panel.js`); kaam ki cheezein Settings > Picture aur Travel me hain.
+- **Tests:** `flow.cjs` (menu, who, play), `hud.cjs`, `pages.cjs`, `news.cjs`, `phone.cjs` (talk, save), `touch.cjs`, `life.cjs`.
+- **Pata hai, theek nahi kiya:** `parked.cjs place` me airport parking ki 1 gaadi khambe se lagti hai (is kaam se pehle bhi thi). Asli phone par fps abhi naapna baaki.
 
 ## Screen ke button: icon, ek jaise, hilane layak (26 Dec 2026) - HO GAYA
 - **User ki maang:** text ki jagah icon; steering bade, indicator chhote aur blink; music / headlight upar ki line me; kuch bhi overlap nahi, player / gaadi dhake nahi; ek size, ek style, dabane par animation; sirf zaroori button, ladai wale tabhi jab koi paas ho; Settings me "Edit controls" (hilana, chhota bada, reset). Gameplay wahi.

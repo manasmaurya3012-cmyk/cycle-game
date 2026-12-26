@@ -1,12 +1,12 @@
-# Golden Hour Ride
+# Harbor City V
 
-A phone-browser game in an invented New York style city at golden hour: walk, ride the bike, drive any car. Plain Three.js page, no build step.
+A phone-browser game in Harbor City, an invented New York style city of six islands: walk, ride, drive, fly, race and earn coins. Plain Three.js page, no build step.
 
 What is done and what is left: `PROGRESS.md`.
 
 Run locally: `python3 -m http.server 8123` in this folder, then open `http://localhost:8123/`.
 
-- `index.html`, `src/` – the game. `vendor/` – three.js and Tweakpane. `assets/` – everything the page loads.
+- `index.html`, `src/` – the game. `vendor/` – three.js. `assets/` – everything the page loads.
 - `tools/` – how the assets were made, in order: `fetch.py`, `alpha.py`, `tex.py`, `shops.py`, `atlas.py`, `street.py`, `trees.py`, `cars.py`, `props.py`, `bake.py`, `export_world.py`, `pedlod.py`, `pack.sh` (which also turns the models into `*.gltf.json`, because the page host does not serve `.glb`). They need Blender as a Python module (`pip install bpy`) and a scratch folder in `SCRATCH`.
 - `tools/collide.py` turns the real street geometry into `assets/collide.json` (walls, poles, furniture, walking lines). `src/physics.js` is the collision code, `src/level.js` sets up the whole map with it.
 - City: `src/plan.js` lays out blocks, landmarks, roads and street things; `src/city.js` builds it in 380 m tiles; `src/light.js` works out its shade; `src/pools.js` draws repeated things. Its assets come from `tools/arch.py`, `kit.py`, `sky2.py`, `ground.py`, `facades.py`, `drive.py`.
@@ -26,7 +26,8 @@ Run locally: `python3 -m http.server 8123` in this folder, then open `http://loc
 - Walking, running and jumping: `tools/mocap.py` moves CMU motion capture onto the player's skeleton (`assets/moves.json`), `src/moves.js` blends it and locks the feet to the ground. `tools/feet.cjs` measures foot slip.
 - `tools/walls.cjs` stands next to walls all over the map and checks that neither the camera nor the player gets into one. `tools/walltex.py` makes the wall materials.
 - Metro: `src/line.js` has the stations, the track and the timetable; `src/metro.js` builds stations, tunnels and trains and carries the player. Test: `tools/metro.cjs`.
-- Game: `src/tasks.js` holds the story, jobs, prices and shops as data; `src/game.js` plays them, keeps the money and saves to localStorage; `src/route.js` finds the way; `src/ui.js` is the HUD text, phone, shops and conversations. Test: `tools/phone.cjs`.
+- Game: `src/tasks.js` holds the story, jobs, prices and shops as data; `src/game.js` plays them, keeps the money and saves to localStorage; `src/route.js` finds the way; `src/ui.js` is the HUD text, the alerts, the pause menu, shops and conversations. Test: `tools/phone.cjs`.
+- Screens: `index.html` holds the loading screen, the main menu and the HUD, `src/start.js` runs them (tips, the moving view, Continue / New Game / Character / Settings), `src/who.js` lists the six characters and their outfits, `src/flat.js` makes every small part (buttons, coin icon, question box) and `src/style.css` has all colours and sizes at its top. In texts the sign `¤` becomes the coin icon. Tests: `tools/flow.cjs` (start), `tools/hud.cjs` (nothing overlaps), `tools/pages.cjs` (every page), `tools/news.cjs` (alerts, coins, upgrades).
 - `src/walk.js`, `src/bike.js`, `src/cars.js` are the three ways to move (`cars.js` also has traffic and lights), `src/people.js` the crowd.
 - `tools/soak.cjs` walks, rides or drives a careless robot and reports every overlap, `tools/traffic.cjs` watches the traffic, `tools/compare.sh` puts the landmark photos next to the game, `tools/see.cjs` takes pictures from anywhere.
 - `tools/hero.sh` rebuilds the player, `tools/sizes.sh` refreshes the loading bar's file sizes, `tools/face.cjs`, `tools/wallsheet.cjs` and `tools/record.cjs` take pictures of the face, every kind of wall, and a walk, run and jump film.
@@ -40,6 +41,7 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 
 ## Credits
 
+- Typeface: Calistoga by Yvonne Schüttler, Sorkin Type and Eben Sorkin, SIL Open Font License (`assets/fonts/OFL.txt`).
 - Textures, sky and street furniture: [Poly Haven](https://polyhaven.com), CC0.
 - Ribbed metal wall and concrete wall of the new buildings: [Box Profile Metal Sheet](https://polyhaven.com/a/box_profile_metal_sheet) (Amal Kumar) and [Concrete Wall 009](https://polyhaven.com/a/concrete_wall_009) (Charlotte Baglioni), Poly Haven, CC0.
 - People: MakeHuman base mesh, skins, eyes, some hair and clothes, CC0. Further clothes and hair from the [MakeHuman community asset packs](http://www.makehumancommunity.org), recoloured, cut and simplified for this game:
@@ -50,4 +52,4 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 - Cars, motorbikes, scooters, bicycles, hands' pose, buildings, trees, signs: made for this project. All shop and street names are invented.
 - Quay concrete: "Concrete Floor Worn 001" by Dimitrios Savva (photography) and Rico Cilliers (processing), [Poly Haven](https://polyhaven.com), CC0. Container lettering, ships, cranes and shipping lines: made and named for this project.
 - Sign fonts: Playfair Display, Abril Fatface, Josefin Sans, Cormorant Garamond, Oswald, Lobster, Bebas Neue, Alfa Slab One, Cinzel, Pacifico, Barlow Condensed (SIL Open Font License), used as drawn letters only.
-- [three.js](https://threejs.org) and [Tweakpane](https://tweakpane.github.io/docs/), MIT.
+- [three.js](https://threejs.org), MIT.

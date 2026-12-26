@@ -3,8 +3,8 @@
 const { chromium, devices } = require('playwright'), [, , part = 'slider', pic] = process.argv;
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), c = await b.newContext({ ...devices['Pixel 7 landscape'] }), p = await c.newPage(); p.setDefaultTimeout(80000); const bad = [], say = (ok, t) => { console.log(ok ? 'ok  ' : 'BAD ', t); if (!ok) bad.push(t); }; p.on('pageerror', (e) => say(false, 'error ' + e.message));
-  const open = async () => { await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?scale=.3&gfx=low`); await p.waitForFunction(() => window.game && !document.getElementById('go').disabled, null, { polling: 300 }); await p.locator('#go').tap(); await p.waitForFunction(() => document.getElementById('start').hidden); await p.waitForTimeout(300); };
-  let n; const row = p.locator('label.set', { hasText: 'Turning' });
+  const open = async () => { await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?scale=.3&gfx=low`); await p.waitForSelector('#start.home'); await p.locator('#menu .main').click({ force: true }); await p.waitForFunction(() => !window.game.G.menu && document.getElementById('start').hidden, null, { polling: 200 }); await p.waitForTimeout(300); };
+  let n; const row = p.locator('.set', { hasText: 'Turning' });
   await open(); const d = await p.evaluate(() => ({ s: window.game.S.turn })); say(d.s === 1, 'starts at ' + d.s);
   const now = () => p.evaluate(async () => { const { curve, turning } = await import(new URL('src/turn.js', location.href).href); return { S: window.game.S.turn, k: turning.k, c: +curve(14, .3, 7.6).toFixed(4), kept: JSON.parse(localStorage.getItem('kesar-bay-1'))?.set?.turn }; });
   if (part === 'slider') { await p.evaluate(() => { window.game.ui.show('set'); }); await row.waitFor(); const i = row.locator('input'); if (pic) await p.screenshot({ path: pic });

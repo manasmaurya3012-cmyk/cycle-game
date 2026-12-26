@@ -23,7 +23,7 @@ export function seated(h, c, sd = 1, look = 0, dt = .016) {
 // a hand on the rim at ten or two, going round with the wheel as far as an arm likes to
 function rim(h, D, q, turn) { const L = h.L[q], sx = L.sx, a = (sx > 0 ? Math.PI - .42 : .42) + clamp(turn, -.8, .8), c = D.steer, st = Math.sin(D.tilt), ct = Math.cos(D.tilt), e = V(-Math.cos(a), Math.sin(a) * ct, Math.sin(a) * -st * -1), k = V(Math.sin(a), Math.cos(a) * ct, Math.cos(a) * st).multiplyScalar(sx > 0 ? 1 : -1), ax = V(0, st * -1, ct), g = V(-c[0], c[1], -c[2]).addScaledVector(e, D.grip), f = ax.clone().addScaledVector(e, -.25).normalize(); f.addScaledVector(k, -f.dot(k)).normalize(); return { w: g.divideScalar(K).addScaledVector(e, .032).addScaledVector(f, -L.fl * .92), q: h.gripQ(q, f, k), pole: V(sx * .62, -.85, -.35).normalize(), curl: 1.02, thumb: .5 }; }
 export function pilot(h, c, B, dt, look) { B.decompose(O, Q, S); h.place(O, Q.multiply(HALF)); h.solve(seated(h, c, 1, look, dt)); h.apply(dt); h.mesh.visible = true; }
-export function headless(h, on) { h.cut.value = on ? .30 : 0; h.hair.visible = !on; }
+export function headless(h, on) { h.cut.value = on ? .30 : 0; h.hair.visible = !on && !h.bald; }
 // ---------------------------------------------------------- between standing beside the seat (u = 0) and sitting in it (1)
 function lower(h, A, B, sd, u, D) {
   const near = sd > 0 ? 'L' : 'R', far = sd > 0 ? 'R' : 'L', up = D.up || 0, P = (x, y, z) => V(x * sd, y + up, z).divideScalar(K), sx = -D.seat[0], sy = D.seat[1], sz = -D.seat[2], t = { hands: {}, feet: {} }, L = D.lift || 0, F = D.fwd || 0, w_ = Math.max(0, D.W / 2 - 1.02), sit = sm(.55, 1, u), bow = Math.sin(Math.PI * clamp((u - .10) / .86)) ** 1.15;

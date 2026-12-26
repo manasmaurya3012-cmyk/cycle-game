@@ -89,7 +89,7 @@ export class Craft {
     if (o && o.k === 'heli') this.crew(o, dt); if (o && o.k === 'boat') { const h = this.hero, w = this.wheel; M2.makeTranslation(SEAT[0], FL, SEAT[1]).premultiply(o.mesh.matrixWorld); M2.decompose(V, Q, S_); h.place(V, Q.multiply(HALF)); const t = o.w * .5, H = (s) => [s * .17 * Math.cos(t), .50 + s * .17 * Math.sin(t), .52]; h.solve(sitTargets(h, { seat: .32, knee: .50, lean: .02, hands: { L: H(1), R: H(-1) }, curl: 1.1, look: 0 })); h.apply(dt); M2.compose(V.set(SEAT[0], FL + .52, SEAT[1] - .62), Q.setFromEuler(E.set(-.45, 0, 0)), ONE).premultiply(o.mesh.matrixWorld); w.visible = true; M2.decompose(w.position, w.quaternion, w.scale); w.children[0].rotation.z = o.w * 1.4; w.children[1].rotation.z = o.w * .5; }
   }
   // seen from the seat: the player's own arms and legs, without the head the eye sits in
-  beheaded(on) { const h = this.hero, k = on ? .001 : 1; if (h.b.head.scale.x !== k) { h.b.head.scale.setScalar(k); h.hair.visible = !on; } h.mesh.visible = true; }
+  beheaded(on) { const h = this.hero, k = on ? .001 : 1; if (h.b.head.scale.x !== k) { h.b.head.scale.setScalar(k); h.hair.visible = !on && !h.bald; } h.mesh.visible = true; }
   // the player in the right-hand seat, a hand on the stick and one on the lever; the screens
   crew(o, dt) {
     const h = this.hero; M2.makeTranslation(PILOT[0], PILOT[1], PILOT[2]).premultiply(o.m3.up.matrixWorld); M2.decompose(V, Q, S_); h.place(V, Q.multiply(HALF)); const up = keys.pedal - keys.brake; o.lv = ease(o.lv || 0, up, 4, dt); h.solve(sitTargets(h, { seat: .32, knee: .52, lean: .0, hands: { L: [.27, .34 + .03 * o.lv, .20], R: [0 - o.rl * .10, .56, .30 - o.pt * .10] }, curl: 1.15, look: Math.max(-.5, Math.min(.5, o.w * .35)) })); h.apply(dt);

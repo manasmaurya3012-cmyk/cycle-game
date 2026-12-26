@@ -13,9 +13,9 @@ export class Moves {
   }
   // adds clip k at frame f to the pose with weight w, given the total weight so far
   add(p, k, f, w) {
-    if (w <= 1e-4) return; const c = this.c[k], n = c.n, wrapd = c.dur && c.take === undefined, i = Math.floor(f), t = f - i, a = wrapd ? ((i % n) + n) % n : clamp(i, 0, n - 1), b = wrapd ? (a + 1) % n : Math.min(n - 1, a + 1), r = this.sum = (this.sum || 0) + w, m = w / r, H = c.hip, q = c.q, nb = this.nb;
-    va.set(mix(H[a * 3], H[b * 3], t), mix(H[a * 3 + 1], H[b * 3 + 1], t), mix(H[a * 3 + 2], H[b * 3 + 2], t)); if (m > .9999) p.hip.copy(va); else p.hip.lerp(va, m);
-    for (let j = 0; j < nb; j++) { const o = (a * nb + j) * 4, e = (b * nb + j) * 4; qa.set(q[o], q[o + 1], q[o + 2], q[o + 3]); qb.set(q[e], q[e + 1], q[e + 2], q[e + 3]); const s = qa.dot(qb) < 0 ? -1 : 1; qa.set(mix(qa.x, qb.x * s, t), mix(qa.y, qb.y * s, t), mix(qa.z, qb.z * s, t), mix(qa.w, qb.w * s, t)).normalize(); const g = p.g[this.idx[j]]; if (m > .9999) g.copy(qa); else g.slerp(qa, m); }
+    if (w <= 1e-4) return; const c = this.c[k], n = c.n, wrapd = c.dur && c.take === undefined, i = Math.floor(f), t = f - i, a = wrapd ? ((i % n) + n) % n : clamp(i, 0, n - 1), b = wrapd ? (a + 1) % n : Math.min(n - 1, a + 1), r = this.sum = (this.sum || 0) + w, m = w / r, H = c.hip, q = c.q, nb = this.nb, K = this.h.C;
+    va.set(mix(H[a * 3], H[b * 3], t), mix(H[a * 3 + 1], H[b * 3 + 1], t), mix(H[a * 3 + 2], H[b * 3 + 2], t)); if (K) va.multiplyScalar(this.h.hs); if (m > .9999) p.hip.copy(va); else p.hip.lerp(va, m);
+    for (let j = 0; j < nb; j++) { const o = (a * nb + j) * 4, e = (b * nb + j) * 4; qa.set(q[o], q[o + 1], q[o + 2], q[o + 3]); qb.set(q[e], q[e + 1], q[e + 2], q[e + 3]); const s = qa.dot(qb) < 0 ? -1 : 1; qa.set(mix(qa.x, qb.x * s, t), mix(qa.y, qb.y * s, t), mix(qa.z, qb.z * s, t), mix(qa.w, qb.w * s, t)).normalize(); const g = p.g[this.idx[j]], T = K && K[this.idx[j]]; if (T) qa.multiply(T); if (m > .9999) g.copy(qa); else g.slerp(qa, m); }
   }
   leap(v) { const run = v > 1.5, c = this.c[run ? 'leap' : 'jump']; this.jump = { k: run ? 'leap' : 'jump', f: c.take - (run ? 4 : 9), w: 0, s: 'wind', v }; return run ? .11 : .20; }      // seconds until the feet leave the ground
   // v: speed along the facing, o: { air: null | seconds so far / total, turn: rad/s, acc: m/s2, look: rad }

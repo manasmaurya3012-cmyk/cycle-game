@@ -37,7 +37,23 @@ export class Hero {
     }
     this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.m = new Moves(this, T.moves);
   }
-  see(on) { this.mesh.visible = on; } ghost(on) { this.mesh.material = on ? this.shade : this.mats[0]; this.hair.material = on ? this.shade : this.mats[1]; this.hair.castShadow = !on; }
+  // ---- another body on the same solver. c: { geo, mat, J, rig } of one of the figures of folk.js, or nothing for his own. Limbs keep their own lengths, so hands still find the bars and feet the pedals
+  frames() {
+    const I = this.I, J = this.J, E = this.E; for (const s of ['L', 'R']) {
+      const sx = s === 'L' ? 1 : -1, sub = (a, b) => a.clone().sub(b), u = sub(J['farm' + s], J['uarm' + s]), f = sub(J['hand' + s], J['farm' + s]), t = sub(J['shin' + s], J['thigh' + s]), c = sub(J['foot' + s], J['shin' + s]), eh = this.own ? u.clone().cross(f).normalize() : V(-1, 0, 0), fd = sub(J['fa' + s], J['hand' + s]), kn = sub(E['pin' + s], E['idx' + s]).normalize(), inv = (d, h) => basis(d, h, Q()).invert();
+      Object.assign(this.L[s], { u: u.length(), f: f.length(), t: t.length(), c: c.length(), ru: inv(u, eh), rf: inv(f, eh), rt: inv(t, X), rc: inv(c, X), rh: inv(fd, kn), kn, fdir: fd.clone().normalize(), fl: fd.length(), ank: J['foot' + s].y, ball: J['toe' + s].z - J['foot' + s].z, tip: E['toeEnd' + s].z - J['foot' + s].z + .035, th: sub(E['tt' + s], J['ta' + s]).normalize() });
+    } void I;
+  }
+  become(c) {
+    if (this.who === c) return; this.who = c; const first = this.first ||= { J: { ...this.J }, E: { ...this.E }, geo: this.mesh.geometry, sk: this.mesh.skeleton, L: { L: { ...this.L.L }, R: { ...this.L.R } } }; this.own = !c;
+    if (!c) { Object.assign(this.J, first.J); Object.assign(this.E, first.E); for (const s of ['L', 'R']) Object.assign(this.L[s], first.L[s]); }
+    else { const j = c.J, at = (n) => V(...j[n]), H = first.J; for (const n in j) this.J[n] = at(n); for (const s of ['L', 'R']) { const sx = s === 'L' ? 1 : -1, ua = at('uarm' + s), h = at('hand' + s), d = h.clone().sub(at('farm' + s)).normalize(), n = V(0, 0, -1).addScaledVector(d, d.z).normalize(), len = (a, b) => H[a + s].distanceTo(H[b + s]); this.J['clav' + s] = V(sx * .022, ua.y + .03, ua.z); const a = this.J['fa' + s] = h.clone().addScaledVector(d, len('fa', 'hand')); this.J['fb' + s] = a.clone().addScaledVector(d, .037); this.J['fc' + s] = a.clone().addScaledVector(d, .066); this.J['ta' + s] = h.clone().addScaledVector(d, .02).addScaledVector(n, -.03); this.J['tb' + s] = this.J['ta' + s].clone().addScaledVector(d, .02).addScaledVector(n, -.02); this.E['idx' + s] = a.clone().addScaledVector(n, -.03); this.E['pin' + s] = a.clone().addScaledVector(n, .03); this.E['tt' + s] = this.J['tb' + s].clone().addScaledVector(d, .03); this.E['toeEnd' + s] = at('toe' + s).add(V(0, 0, .02)); } this.frames(); }
+    // how each limb of the recordings is turned for the other rest position
+    const C = this.C = c ? this.names.map(() => null) : null; if (C) for (const s of ['L', 'R']) { const a = first.L[s], b = this.L[s]; for (const [n, r] of [['uarm', 'ru'], ['farm', 'rf'], ['thigh', 'rt'], ['shin', 'rc'], ['hand', 'rh'], ['fa', 'rh'], ['fb', 'rh'], ['fc', 'rh']]) C[this.I[n + s]] = a[r].clone().invert().multiply(b[r]); }
+    this.hs = c ? this.J.hips.y / first.J.hips.y : 1; this.names.forEach((n, i) => { const p = this.par[i]; this.b[n].position.copy(this.J[n]); if (p >= 0) this.b[n].position.sub(this.J[this.names[p]]); });
+    const m = this.mesh; this.hair.visible = !c; this.bald = !!c; if (c) { const inv = c.rig.map((n) => new THREE.Matrix4().makeTranslation(-this.J[n].x, -this.J[n].y, -this.J[n].z)); m.skeleton = c.sk ||= new THREE.Skeleton(c.rig.map((n) => this.b[n]), inv); } else m.skeleton = first.sk; this.body = c ? c.mat : this.mats[0]; m.geometry = c ? c.geo : first.geo; if (m.material !== this.shade) m.material = this.body; this.shown = null; this.fade = 0; this.m.reset(); for (const k of ['p', 'p2', 'old']) for (const q of this[k].g) q.identity();
+  }
+  see(on) { this.mesh.visible = on; } ghost(on) { this.mesh.material = on ? this.shade : this.body || this.mats[0]; this.hair.material = on ? this.shade : this.mats[1]; this.hair.castShadow = !on; }
   // ---- body parts
   torso(p, hip, pitch, yaw, roll, neck = 0, look = 0) {   // pitch: total forward lean, yaw: shoulders against hips
     const g = p.g, I = this.I; g[I.hips].copy(hip); g[I.spine].copy(hip).multiply(euler(pitch * .4, yaw * .4, roll * .5)); g[I.chest].copy(g[I.spine]).multiply(euler(pitch * .6, yaw * .6, roll * .5)); g[I.neck].copy(g[I.chest]).multiply(euler(neck * .4, look * .4, 0)); g[I.head].copy(g[I.neck]).multiply(euler(neck * .6, look * .6, 0)); g[I.clavL].copy(g[I.chest]).multiply(euler(0, 0, -.13)); g[I.clavR].copy(g[I.chest]).multiply(euler(0, 0, .13));   // relaxed, sloping shoulders
