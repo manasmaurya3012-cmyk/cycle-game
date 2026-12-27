@@ -49,6 +49,8 @@ def knittop(k, name, hem=-.35, cuff=.96, neck=.90, loose=1.2, off=.06, sleeve=.1
     """hem: below (-) or above the hip joint; cuff: along the arm; ext: how much further the hem falls; add: further pieces on the coarse pattern; front: how wide it stands open, by height"""
     F = fig(k); M = F.m; te = (M.el - M.sh) @ M.v / M.L; kc = cuff; cuff = te * (1 + cuff) if cuff < 0 else te + (1 - te) * cuff; d = knit(F.p0, F.J0, name, hem, kc, neck, loose, off, 0 if kc > .5 else 1); d.pop('brush', None); d.pop('im', None); nd = d.pop('_nd'); d.pop('rim'); d.pop('O', None); d = used(d)
     if holes: d = pieces(cut(d, holes(M)))[0]; d = used(d)
+    armhole = lambda d: [l for l, c in loops(d) if c and np.abs(d['p'][l][:, 0].mean()) > .8 and d['p'][l][:, 1].mean() > M.sh[1] - 2] if holes and not pouch else []
+    if holes: d['p'] = evenrim(d['p'], armhole(d))
     y0_ = d['p'][:, 1].min(); d = hang(M, d, boxy, low=y0_ + .35 if hems > .06 else None) if boxy else d; yh = y0_
     if front: d = cut(d, lambda q: np.where((q[:, 2] > M.nz + .15) & (np.abs(q[:, 0]) < 1.2), np.abs(q[:, 0]) - front(q[:, 1], M), 1.)); d = used(pieces(d)[0])
     if ext:
@@ -69,6 +71,9 @@ def knittop(k, name, hem=-.35, cuff=.96, neck=.90, loose=1.2, off=.06, sleeve=.1
     hi = keep(f'{k}_{name}', lambda go: drape(dict(d, p=p1), fb, F.bf, rest=R, pin=pin, stiff=stiff, bend=bend, frames=frames, selfc=0) if go else dict(d, p=p1))
     if not front: hi = iron(hi, ss(.34, .06, np.abs(q0[:, 0])) * (q0[:, 2] > M.nz) * (1 - pin), 14)
     hi = iron(hi, np.maximum(fix * .5, .10), 4)
+    if holes and not pouch:
+        L = armhole(dict(hi, p=q0)); hi['p'] = evenrim(hi['p'], L); rk = cKDTree(np.concatenate([q0[l] for l in L])); pr0 = prints or (lambda *a: None)
+        def prints(M, y0, nd, col, al, H_, on, Q, N, px): pr0(M, y0, nd, col, al, H_, on, Q, N, px); h = rk.query(Q.reshape(-1, 3))[0].reshape(Q.shape[:2]); e = ln(h - .13, .018); H_ += .9 * ss(.14, .11, h) - 1.3 * e; col *= (1 - .20 * e)[..., None]      # a bound edge
     if puff:
         w_, h_ = puff; yy = q0[:, 1] / w_; tt = t * M.L / w_; b = np.abs(np.sin(np.pi * np.where(a > .5, tt, yy))) ** .55; b = np.where(fix > .3, .4, b); hi['p'] = hi['p'] + normals(hi['p'], hi['faces']) * ((b - .5) * h_ + .03 * noise(q0 * [3, 1, 3], 2.2, 5) * b)[:, None]
     if pouch: hi['p'] = hi['p'] + normals(iron(hi, np.ones(len(q0)), 20)['p'], hi['faces']) * pouch(M, q0)[:, None]
@@ -317,7 +322,7 @@ def _(k): knittop(k, 'vest', cuff=-.4, holes=holesat(1.25), hems=0, hem=.35, loo
 @item('wrap')          # white sleeveless top, crossed over and tied at the waist
 def _(k): knittop(k, 'wrap', cuff=-.4, holes=holesat(1.05, .42), hems=0, hem=-.75, loose=.55, bend=.4, stiff=12, band=(2, 0), nw=.12, neck=1.10, seams=0, sleeve=0, body_=.06, girth=-.04, boxy=.45, tris=3600, prints=draw(lambda M, y0: sash(M)))
 @item('dress')
-def _(k): knittop(k, 'dress', cuff=-.40, hem=.2, ext=4.2, flare=.30, off=.05, loose=.5, sleeve=.02, body_=.04, girth=-.03, hems=0, boxy=.30, neck=1.05, nw=.10, band=(2, 2), bend=.5, stiff=12, tris=5200, prints=draw(lambda M, y0: sash(M)))
+def _(k): knittop(k, 'dress', cuff=-.40, hem=.2, ext=5.0, flare=.30, off=.05, loose=.5, sleeve=.02, body_=.04, girth=-.03, hems=0, boxy=.30, neck=1.05, nw=.10, band=(2, 2), bend=.5, stiff=12, tris=5200, prints=draw(lambda M, y0: sash(M)))
 @item('skirt')
 def _(k): knittop(k, 'skirt', cuff=-.40, hem=.2, ext=5.0, flare=.34, off=.05, loose=.4, sleeve=.02, body_=.02, girth=-.02, hems=0, boxy=.25, nw=.30, band=(2, 2), bend=.7, stiff=14, tris=3600, skirt=1.45, seams=0)
 def flappockets(M, y):

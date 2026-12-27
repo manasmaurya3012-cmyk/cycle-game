@@ -52,8 +52,18 @@ def grow(d, loop, steps, closed=True, lab=0, at=None, sm=0):       # new rows of
         for j in range(n if closed else n - 1): a, b = prev[j], prev[(j + 1) % n]; c, e = new[(j + 1) % n], new[j]; F.append(np.array([b, a, e, c])); FU.append(np.zeros(4, int)); L.append(lab)
         prev = new
     return dict(d, p=np.array(P), w=np.array(Ws), faces=F, fuv=FU, lab=L, at={k: np.array(v) for k, v in A_.items()}), prev
-def skirted(d, F, y0):      # what hangs below the hips belongs to both legs
-    q = d['p']; J = F.J0; hip = J['upperleg01.L____head'][1]; low = ss(hip + .1, hip - 1.8, q[:, 1]); s = ss(-1., 1., q[:, 0]); w = d['w'].copy(); m = (q[:, 1] < hip + .1) & (np.abs(q[:, 0]) < 3); t = np.zeros_like(w); t[:, BN.index('upperleg01.L')] = s; t[:, BN.index('upperleg01.R')] = 1 - s; h = np.zeros_like(w); h[:, BN.index('root')] = 1; k = low[:, None] * .85; n = h * (1 - k) + t * k; w[m] = n[m]; return dict(d, w=w)
+def skirted(d, F, y0):      # what hangs below the hips goes with the legs: never less than the thigh under it, and past the knee with the shin
+    q = d['p']; J = F.J0; hip = J['upperleg01.L____head'][1]; kn = J['lowerleg01.L____head']; fr = ss(kn[2] - .5, kn[2] + .5, q[:, 2]); mix = lambda a, b: a * fr + b * (1 - fr); y = q[:, 1]
+    low = mix(ss(hip + .30, hip - .85, y), ss(hip + .1, hip - 1.5, y)); s = ss(-.9, .9, q[:, 0]); w = d['w'].copy(); m = (y < hip + .30) & (np.abs(q[:, 0]) < 3); shin = mix(ss(kn[1] - .05, kn[1] - 1.4, y) * .92, ss(kn[1] + .5, kn[1] - .5, y))
+    n = np.zeros_like(w); n[:, BN.index('root')] = 1 - low
+    for sd, k in (('L', s), ('R', 1 - s)): n[:, BN.index('upperleg01.' + sd)] = low * k * (1 - shin); n[:, BN.index('lowerleg01.' + sd)] = low * k * shin
+    w[m] = n[m]; return dict(d, w=w)
+def evenrim(p, L, r=.40, keep=7):       # an armhole is cut in one clean line: each ring is made round, what is near it comes along
+    p = p.copy()
+    for l in L:
+        q = p[l]; n = len(l); g = np.linalg.norm(np.roll(q, -1, 0) - q, axis=1); t = np.concatenate([[0], np.cumsum(g)]) / g.sum(); Q = np.vstack([q, q[:1]]); u = np.arange(256) / 256; f = np.fft.rfft(np.stack([np.interp(u, t, Q[:, i]) for i in range(3)], 1), axis=0); f *= np.exp(-(np.arange(len(f)) / keep) ** 4)[:, None]
+        c = np.fft.irfft(f, 256, axis=0); c = np.vstack([c, c[:1]]); D = np.stack([np.interp(t[:-1], np.append(u, 1), c[:, i]) for i in range(3)], 1) - q; h, i = cKDTree(q).query(p, k=min(6, n)); w = 1 / np.maximum(h, 1e-6) ** 2; p += (D[i] * w[..., None]).sum(1) / w.sum(1)[:, None] * (np.clip(1 - h[:, 0] / r, 0, 1) ** 1.5)[:, None]
+    return p
 def fat(F, m=0., hips=0.):       # the body with something worn on it already
     n = normals(F.p, F.bf); y = F.p0[:, 1]; hip = F.m.hip; k = m + hips * ss(hip + 1.3, hip + .7, y) * ss(-9, -8, y); k = k * (1 - _G2['hand']) * (1 - ss(F.m.NK - .5, F.m.NK - .1, y)); return F.p + n * k[:, None]
 _G2 = folk._G
@@ -120,6 +130,8 @@ def lip(d, w):        # open edges turn inwards, so the cloth has a thickness
     for t, u in zip(T, U):
         for i in range(3): a, b = int(t[i]), int(t[(i + 1) % 3]); e.setdefault((min(a, b), max(a, b)), []).append((a, b, u[i], u[(i + 1) % 3]))
     n = normals(d['P'].astype('f8'), list(T)); P = list(d['P']); Ws = list(d['W']); new = {}; X = []; Y = []
+    rim = np.array([l[0][:2] for l in e.values() if len(l) == 1]).reshape(-1, 2); L = np.concatenate([rim, rim[:, ::-1]])
+    for _ in range(6): v = n.copy(); np.add.at(v, L[:, 0], n[L[:, 1]]); n = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)          # all along an edge the fold looks the same way
     for l in e.values():
         if len(l) != 1: continue
         a, b, ua, ub = l[0]

@@ -14,7 +14,7 @@ Last update: 26 December 2026.
 - **Sheher (`src/folk.js`):** 46 log x 4 rang, 3 level (paas ~6-8,000, beech ~2,300, door ~450 triangle). 8-14 mazdoor, 15-16 police, 38 guard, 39-40 soldier.
 - **Tests (26 Dec):** people 0 broken; flow, pages, hud, controls, touch, phone, keep, weak, news, life, feet, clip, doors (sedan, van), soak walk / ride / sedan theek (ride me (-489, 1187) par 0.3 m overlap purane game me bhi hai).
 - **Naap (software):** triangle +3 %, draw call +3 se +8 %, menu tak download 71.4 > 73.5 MB. Asli phone par fps abhi naapna baaki. Player ~50,000 triangle ka hai (baal sabse bhaari).
-- **Baaki chhoti kamiyan:** bina aasteen wale top me armhole ke neeche halki daanti; lambe coat / dress me baithte waqt ghutna thoda jhaankta hai.
+- **Theek hua (27 Dec):** skirt, dress, lamba coat aur blazer ab taang ke saath mudte hain (`cloth.py` `skirted`: jaangh se kam kabhi nahi, ghutne ke neeche pindli ke saath), dress 8 cm lambi; armhole gol aur silai wala (`evenrim`); baithte waqt haath kapde ke upar (`hero.lap`); sheher ke logon ke kapdon par kaale tikone band (`src/folk.js` LOOKS `normal`).
 - **`tools/mocap.py` ab `assets/bones.json` padhta hai** (`man.gltf.json` hata diya).
 
 ## UI dobara: card menu, Bebas Neue, purple aur pink (26 Dec 2026) - HO GAYA

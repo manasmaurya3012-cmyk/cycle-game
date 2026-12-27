@@ -108,10 +108,10 @@ export class Hero {
 }
 // ---- poses without motion capture, as targets for solve()
 const flat = (h, s, x, y, z, up = 0) => ({ w: V(x / K, y / K, z / K), q: h.gripQ(s, V(0, up, 1).normalize(), V(h.L[s].sx, 0, 0)), pole: V(h.L[s].sx * .8, -.2, -.6).normalize(), curl: .25 });
-// seat: height of the seat. hands: { L: [x, y, z], R } to hold something, else they rest on the thighs
+// seat: height of the seat. hands: { L: [x, y, z], R } to hold something, else they rest on the thighs, a little higher on a skirt or a long coat
 export function sitTargets(h, { seat = .45, knee = .44, lean = .06, hands, curl = .9, wide = .12, look = 0, neck = .02 } = {}) {
   const t = { hip: V(0, (seat + .10) / K, 0), hq: [-.14, 0, 0], pitch: .14 + lean, yaw: 0, roll: 0, neck, look, feet: {}, hands: {} };
-  for (const s of ['L', 'R']) { const sx = h.L[s].sx; t.feet[s] = { a: V(sx * wide / K, h.L[s].ank, knee / K), pitch: 0, yaw: sx * .12, pole: V(sx * .14, .4, 1), toe: 0 }; t.hands[s] = hands ? { ...flat(h, s, ...hands[s], -.25), pole: V(sx * .6, -.8, -.2).normalize(), curl } : flat(h, s, sx * .13, seat + .17, .27, -.25); } return t;
+  for (const s of ['L', 'R']) { const sx = h.L[s].sx; t.feet[s] = { a: V(sx * wide / K, h.L[s].ank, knee / K), pitch: 0, yaw: sx * .12, pole: V(sx * .14, .4, 1), toe: 0 }; t.hands[s] = hands ? { ...flat(h, s, ...hands[s], -.25), pole: V(sx * .6, -.8, -.2).normalize(), curl } : flat(h, s, sx * .13, seat + .17 + (h.lap || 0), .27, -.25); } return t;
 }
 // face down on the ground
 export function proneTargets(h, y = 0) { const t = { hip: V(0, (.135 + y) / K, 0), hq: [1.50, 0, 0], pitch: .02, yaw: 0, roll: 0, neck: -.62, look: .35, feet: {}, hands: {} }; for (const s of ['L', 'R']) { const sx = h.L[s].sx; t.feet[s] = { a: V(sx * .13 / K, (.115 + y) / K, -.87 / K), pitch: -1.15, yaw: sx * .2, pole: V(sx * .3, -1, 0), toe: -1.0 }; t.hands[s] = { ...flat(h, s, sx * .34, .05 + y, s === 'L' ? .55 : .36), pole: V(sx, .25, -.2).normalize() }; } return t; }
