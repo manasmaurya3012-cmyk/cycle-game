@@ -1,8 +1,17 @@
 # Harbor City V: progress
 
-Last update: 26 December 2026.
+Last update: 27 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## UI ka style: safed frosted glass, natural tasveerein (27 Dec 2026) - HO GAYA
+- **User ki maang:** sirf style badle; layout, features aur Bebas Neue wahi. UI me purple, pink aur rangeen gradient kahin nahi. (Neeche "UI dobara" me likhe rang ab purane hain, baaki baatein sahi hain.)
+- **Style (`src/style.css` ke upar `:root`):** `--glass` (HUD), `--panel` (menu), `--soft` (panel ke andar ka tukda), text `--ink` `#15171a`. Safed text (`--ts` chhaya) sirf tasveer ya game ke upar. Chuna hua button = pakka safed + `--sel` chhaya. Saara glass do line me hai ("the glass").
+- **Blur aur fps:** chalte game ke upar ka blur (`--frost`) phone dheema ho to sabse pehle hatta hai (`Keeper` -> `frost()` in `src/main.js`, class `flat`), Low me hota hi nahi; tab glass thoda gaadha. Pause menu me blur hamesha.
+- **Map (`src/map.js`):** halke natural rang, raasta neela.
+- **Menu ke peeche ab din hai** (`HOUR` in `src/start.js`), kyunki shaam ka aasman baingani dikhta tha.
+- **Tasveerein (`tools/poster`, server 8123, repo se chalao):** `python3 shots.py DIR` -> `node photo.cjs DIR DIR/j0.json` (0 se 3) -> `python3 lay.py DIR preview.jpg` (cv2 chahiye) -> `sh tools/sizes.sh`. Game ke asli rang, koi filter nahi. Loading me chehre kinaare par (13 % aur 87 %), logo beech me.
+- **Test:** `tools/light.cjs out%.jpg noon|night [w h]` (FLAT=1 bina blur): text ka contrast, sabse kam 7.4:1.
 
 ## Saare kirdaar naye: player, almaari, sheher ke log (26 Dec 2026)
 - **User ki maang:** asli insaan jaise player aur log, asli chehre / baal / haath / kapde ki silvat; bahut saare top, jacket, pant, joote, chashme, cap, baal, daadhi, ghadi, bag kai rangon me, ghoomte model par dekh kar, save ho; sheher me alag alag log; phone par halka. Photo ke chehre, brand aur paid model istemaal NAHI kiye; chehre aur design apne hain.
@@ -22,7 +31,7 @@ Last update: 26 December 2026.
 - **Style (`src/style.css` ke upar `:root`):** gehra purple `#24104f`, pink `#ff4f8b`, violet `#8b5cf6`, safed. Chuni hui cheez par patla safed border (`--sel`). UI me orange/brown mat lana. Font `Bebas` = `assets/fonts/bebasneue.woff2` (sirf bade akshar).
 - **Calistoga ab sirf sheher ke andar** ke board, gaadi ke dial aur metro ke liye hai; file mat hatana.
 - **Menu (`Start.show` in `src/start.js`):** bada card Continue (save na ho to New Game), do character card (pehla = jo abhi khel raha hai), Free Roam / Races / Jobs (`play(fresh, to)`), kone me New Game aur Settings.
-- **Tasveerein (`assets/ui`, 0.5 MB):** game ke apne logon, gaadiyon aur sheher se bani. Banane ka tareeka `tools/poster`: `cut.cjs` (game se cutout; server 8123) -> `jobs.py`, `ink.py` (drawing jaisa) -> `mk.py`, `people.py`, `cards.py`, `collage.py`.
+- **Tasveerein:** upar wala naya tareeka dekho; purana (drawing jaisa) hata diya.
 - **Lambi list:** `more()` in `src/flat.js` neeche/upar halka fade deta hai jab aur cheezein baaki hon.
 - **Tests:** `flow.cjs` me naya hissa `cards`. 915x412 aur 667x375 dono par `pages.cjs`, `hud.cjs`, `flow.cjs`; khadi aur leti screen par `touch.cjs`, `phone.cjs`, `controls.cjs`.
 

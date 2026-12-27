@@ -1,4 +1,4 @@
-// What comes before the game: the loading picture with its tips, the main menu over the evening city, and the page where one chooses who to be.
+// What comes before the game: the loading picture with its tips, the main menu over the city by day, and the page where one chooses who to be.
 import { $, el, btn, put, num, line, ask } from './flat.js';
 import { WHO, whoIs } from './who.js';
 import { Closet } from './closet.js';
@@ -8,7 +8,7 @@ const SIGN = { go: '<path d="M8 5v14l11-7z" fill="currentColor"/>', new: '<path 
 for (const k in SIGN) SIGN[k] = line(SIGN[k].replace(/(\.\d)00/g, '$1'));
 const ART = new URL('../assets/ui/', import.meta.url).href;
 // slow flights over the city: from, to, what one looks at (x, y, height), angle of view, seconds
-const SHOTS = [[[-560, -330, 60], [-500, -345, 66], [-180, 170, 80], 46, 20], [[250, -640, 58], [180, -650, 62], [-60, 200, 60], 46, 20], [[-1290, 600, 24], [-1290, 670, 27], [-700, 640, 40], 46, 20], [[-285, -330, 150], [-215, -315, 160], [-250, 230, 90], 46, 20]], HOUR = 19.6;
+const SHOTS = [[[-560, -330, 60], [-500, -345, 66], [-180, 170, 80], 46, 20], [[250, -640, 58], [180, -650, 62], [-60, 200, 60], 46, 20], [[-1290, 600, 24], [-1290, 670, 27], [-700, 640, 40], 46, 20], [[-285, -330, 150], [-215, -315, 160], [-250, 230, 90], 46, 20]], HOUR = 16.4;
 export class Start {
   constructor(G, o) { Object.assign(this, o); this.G = G; this.root = $('start'); this.shot = 0; this.t = 0; this.page = 'load'; this.shade = el('div'); this.shade.id = 'shade'; $('stage').insertBefore(this.shade, this.root); }
   // ---------- loading
