@@ -90,6 +90,12 @@ export const meow = (g = .10) => { slide(620, 880, .18, g, 'sawtooth'); setTimeo
 export const pant = () => { if (C) for (let i = 0; i < 6; i++) burst(i * .19, 'bandpass', i & 1 ? 1300 : 1700, .9, .05, .11); };
 export const munch = () => { if (C) for (let i = 0; i < 3; i++) burst(i * .16, 'bandpass', 1500 + Math.random() * 900, 1.1, .16, .06); };
 export const sip = () => { if (C) burst(0, 'bandpass', 3400, 3, .10, .35); };
+// a voice without words: a few syllables of a buzzing tone through two mouth shapes. f: how high the voice is, n: syllables, mood 1: angry
+export function babble(f, n, g, mood = 0, pan = 0) {
+  if (!C || g < .002 || N.quiet) return; const t0 = C.currentTime + .02, o = C.createOscillator(), G = C.createGain(), a = C.createBiquadFilter(), b = C.createBiquadFilter(), m = C.createGain(), P = C.createStereoPanner?.(); o.type = 'sawtooth'; a.type = b.type = 'bandpass'; a.Q.value = 5; b.Q.value = 7; m.gain.value = .5; G.gain.setValueAtTime(.0001, t0); let t = t0; const F = [[730, 1090], [530, 1840], [390, 1990], [570, 840], [440, 1020], [490, 1350]];
+  for (let i = 0; i < n; i++) { const d = (mood ? .11 : .13) + Math.random() * .07, v = F[Math.random() * F.length | 0], k = f > 160 ? 1.16 : 1, p = f * (1 + (mood ? .28 : .10) * Math.sin(i * 1.7 + f) + (i === n - 1 ? (mood ? .15 : -.10) : 0)); o.frequency.setValueAtTime(p * 1.05, t); o.frequency.linearRampToValueAtTime(p * .94, t + d); a.frequency.setTargetAtTime(v[0] * k, t, .02); b.frequency.setTargetAtTime(v[1] * k, t, .02); G.gain.setTargetAtTime(g * (.7 + .3 * Math.random()), t, .018); G.gain.setTargetAtTime(g * .06, t + d * .72, .02); t += d + (Math.random() < .2 ? .07 : 0); }
+  G.gain.setTargetAtTime(.0001, t, .03); o.connect(a).connect(G); o.connect(b).connect(m).connect(G); if (P) { P.pan.value = pan; G.connect(P).connect(N.out); } else G.connect(N.out); o.start(t0); o.stop(t + .25); o.onended = () => { (P || G).disconnect(); };
+}
 export const clap = (sec = 2.4, g = .10) => { if (C) for (let i = 0; i < sec * 16; i++) burst(Math.random() * sec, 'bandpass', 1100 + Math.random() * 900, 1.4, g * (.4 + Math.random()), .05); };
 export const shutter = () => { if (!C) return; burst(0, 'highpass', 2500, .8, .25, .03); burst(.09, 'highpass', 1800, .8, .20, .04); };
 export const coin = () => { blip(2349, .35, .07, 'triangle'); setTimeout(() => blip(3136, .5, .06, 'triangle'), 70); };

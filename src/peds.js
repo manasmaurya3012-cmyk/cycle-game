@@ -66,7 +66,7 @@ export class Crowd {
       const mvx = p.x - X0, mvz = p.z - Z0, mv = Math.min(3.6, Math.hypot(mvx, mvz) / Math.max(dt, .001)); p.mv = (p.mv || 0) + (mv - (p.mv || 0)) * Math.min(1, dt * 8);
       const vis = p.d < 78 * Math.min(1, quality.tier.lod + .15) && p.front > -3; if (!vis) { this.folk.leave(p); continue; } p.t += dt;
       const face = p.mv > .35 && mv > .05 ? Math.atan2(mvx, mvz) : p.still ? (p.alarm > .3 ? Math.atan2(-mx, -mz) : p.yaw) : (p.dir > 0 ? Math.PI : 0); p.ry = p.ry === undefined ? face : p.ry + wrap(face - p.ry) * Math.min(1, dt * 6); if (p.mv > .03) p.ph += p.mv * dt / this.folk.stride(p, p.k);
-      const y = this.world.height(p.x, p.z); p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 10); { const q = md < 4 && !p.tool && !/talk/.test(p.act) ? wrap(Math.atan2(-mx, -mz) - p.ry) : 9; p.look += ((Math.abs(q) < 1.5 ? Math.max(-.95, Math.min(.95, q)) : 0) - p.look) * Math.min(1, dt * 4); }
+      const y = this.world.height(p.x, p.z); p.y = p.y === undefined ? y : p.y + (y - p.y) * Math.min(1, dt * 10); { const g = p.gz && p.gz[2] > this.folk.t ? p.gz : p.gz = null, q = g ? wrap(Math.atan2(g[0] - p.x, g[1] - p.z) - p.ry) : md < 4 && !p.tool && !/talk/.test(p.act) ? wrap(Math.atan2(-mx, -mz) - p.ry) : 9; p.look += ((Math.abs(q) < 1.7 ? Math.max(-1.05, Math.min(1.05, q)) : 0) - p.look) * Math.min(1, dt * 4); }
       this.folk.put(p, p.x, p.y, p.z, p.ry, p.d, dt); if (p.d < 45 && this.blob) { BM.makeRotationY(p.ry).scale(BS).setPosition(p.x, p.y + .012, p.z); this.blob.put(BM.elements, 0, .42, 0, 0, 0); }
     }
   }

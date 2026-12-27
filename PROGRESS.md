@@ -4,6 +4,15 @@ Last update: 27 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Sheher ke log: sahi chaal aur zindagi (27 Dec 2026) - HO GAYA
+- **Kaanpne ki wajah (naapi hui):** buzurgon ki purani `old` chaal ke kadam bahut chhote aur tez the (pair 429 % phisalte the), mod par log ek jagah se doosri jagah kood jaate the, aur bheed me raasta baar baar palat-ta tha. **Ab:** buzurg lagbhag 5 %, baaki 32 % se 10 %, kood aur kaanpna 0.
+- **Chaal ka data:** `tools/gaits.mjs` (`clips.py` ke BAAD ek hi baar): har walk me zameen wala pair ruka rehta hai, `old` aur `cane` (chhadi) `casual` se bante hain, baithne ke `sit*` clip. Dobara banana ho: `git checkout <clips.py wale> assets/clips.*`, phir `node tools/gaits.mjs`, phir `assets/world.json` me dono file ka size.
+- **Chalna** (`src/people.js`): `go` sirf wahi chalata hai jidhar insaan dekh raha hai (mudne aur tez hone ki had), `bend` gol mod, `lane` khambe / logon se pehle hi side chunta hai, `flee` disha ek baar chunta hai. Raftaar aur kadam: `gaitOf` (`folk.js`).
+- **Zindagi** (`src/lives.js`, `Lives`): safai wale, police, dukaandaar, driver, thele wale, mazdoor; bench par baithna aur uthna; zebra crossing par sirf tab jab gaadiyon ka signal laal ho; dost saath chalna / baat karna; jhagda (80 se 170 s me ek, 60 % me haathapai, khoon ya hathiyar nahi), log dekhte ya hat-te hain, police aa kar rokti hai; horn, gaadi, dhakka, aag par reaction. Player ke peeche police ho to jhagda nahi hota.
+- **Bol** (`src/talk.js`, `#words`): sir ke upar sirf safed text (dabba nahi), awaaz `Audio.babble` (banayi hui, asli shabd nahi).
+- **Phone ke liye:** poora vyavhaar sirf 26 / 34 / 42 m tak (Low / Medium / High), ek saath 2 se 4 bol. Deewar ki jaanch sirf chalne walon ki, har teesre frame me, warna `people.update` dugna ho jaata hai (bheed me Low par 0.5 ms tha, ab 0.7).
+- **Test:** `tools/steps.cjs [jagah] [sec]` (`OLD=1` sab buzurg), `tools/alive.cjs jobs|cross|row|react`.
+
 ## Toota vehicle: dhuan, aag, dhamaka (27 Dec 2026) - HO GAYA
 - **Kahan:** `src/blaze.js` (poori kahani ek jagah), `main.js` ka `burning()` (health, bahar phenkna, aas paas ke log). Har engine wali gaadi: car, truck, bus, bike, scooter, boat, helicopter, traffic aur police ki car. Police ka helicopter shamil nahi.
 - **Samay:** hp khatam -> 5 s sirf dhuan (`SMOKE`) -> 8 se 10 s aag (`BURN`) -> dhamaka -> jali gaadi 38 s, dikh rahi ho to zyada se zyada 60 s (`STAY`). Boat aur helicopter apni jagah par naye khade ho jaate hain jab player 130 m se door ho. Aag lagne se pehle ya jalte waqt garage me theek ho jaaye to sab ruk jaata hai.

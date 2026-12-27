@@ -78,6 +78,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;hei
 #stars{height:22px;margin-top:5px;display:flex;gap:2px;opacity:0;transition:opacity .3s}#stars.on{opacity:1}#stars.hid{animation:bl 1s steps(2) infinite}#stars svg{width:19px;height:19px;fill:rgba(21,23,26,.45);stroke:#ffffffa6;stroke-width:1.5;filter:drop-shadow(0 1px 2px #0008)}#stars .f{fill:#fff;stroke:#fff}@keyframes bl{50%{opacity:.3}}
 #grab{height:5px;margin-top:4px;border-radius:3px;background:#ff3b30;width:0}
 #fps{position:absolute;left:0;top:105px;margin-left:-114px;font-size:15px;padding:3px 0 1px;white-space:nowrap}
+.word{position:absolute;left:0;top:0;width:max-content;max-width:190px;text-align:center;font-size:17px;line-height:1.05;pointer-events:none;text-shadow:var(--tg);will-change:transform}.word.hot{color:#ffe3a3}
 .bar{position:absolute;left:0;top:0;width:54px;height:6px;margin:-3px 0 0 -27px;border-radius:3px;background:rgba(21,23,26,.55);box-shadow:0 0 0 1px #ffffffb3;overflow:hidden;pointer-events:none}.bar i{display:block;height:100%;background:#fff;transform-origin:0 0}.bar.cop i{background:#7fb0ff}
 #red{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 30px #c4161c}
 #fade{position:absolute;inset:0;background:#0d0f11;color:#fff;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .7s;z-index:5}#fade.on{opacity:1;pointer-events:auto}#fade b{font-size:52px;line-height:1}#fade span{margin-top:6px;}
