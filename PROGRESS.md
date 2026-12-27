@@ -22,12 +22,17 @@ Last update: 27 December 2026.
 - **Boat ko ab takkar se nuksaan hota hai; helicopter ka engine hawa me band ho to dheere neeche aata hai.**
 - **Test:** `tools/fire.cjs kinds|inside|rest` (GFX=low|med|high), photo `tools/burn.cjs`. `phone.cjs` aur `water.cjs life` purane UI / logon ki wajah se rukte the, theek kiye.
 
+## UI: patli chhaya, FPS map ke neeche (27 Dec 2026) - HO GAYA
+- **Chhaya ab ek hi, bahut patli aur beech me** (`--ts` text, `--edge` icon, `--sh` line / tasveer; sab `:root` me). `--tg` aur `--tb` hata diye. Khisaki hui (offset) ya kai parat wali chhaya wapas mat lagana, user ko gandi lagti hai. Health bar aur stars ke peeche ka kaala bhi hata.
+- **FPS** (`#fps`) ab `#hud` me alag hai, map ke theek neeche, map ke left kinare par. `tools/hud.cjs` ab ise bhi jaanchta hai.
+- `tools/light.cjs` ki hadd isi wajah se kam ki (text 1.5, icon 1.8): safed badal par patli chhaya ka contrast lagbhag 2 hi hota hai.
+
 ## UI: bina dabbe, sirf safed text aur icon (27 Dec 2026) - HO GAYA
 (Neeche ke dono UI section ka agla kadam: kaanch, `--glass`, blur aur `flat` ab hain hi nahi.)
-- **Kahin koi panel / dabba / button background nahi.** Text aur icon poore safed. Chhaya `src/style.css` ke `:root` me: `--ts` har text par, `--tg` (zyada gehri) chalte game ke upar (coins, speed, alert, dialogue, camera), `--edge` icon par. Button chhaya apne aap nahi lete: `text-shadow:inherit` zaroori hai.
+- **Kahin koi panel / dabba / button background nahi.** Text aur icon poore safed. Chhaya `src/style.css` ke `:root` me: `--ts` har text par, `--edge` icon par (naya hisaab upar wale section me). Button chhaya apne aap nahi lete: `text-shadow:inherit` zaroori hai.
 - **Chuna hua:** naam ke neeche patli safed line; card, kapda, race table me patla safed ghera (`--sel`). List ke beech halki line (`--rule`).
 - **Menu khula ho to** `#over` game ko 34 % gehra karta hai aur chalte game ke button / map chhup jaate hain (`:has` wala rule). Showroom, kapdon ki dukaan, map ke kinare aur menu card ke neeche halki gehri dhalaan hai, dabba nahi.
-- **Test:** `tools/light.cjs out%.jpg noon|night w h game|menu` har text ko uske aas paas se naapta hai (kam se kam 4.5:1). Ek saath 3 se zyada browser mat chalana, memory bhar jaati hai.
+- **Test:** `tools/light.cjs out%.jpg noon|night w h game|menu` har text ko uske aas paas se naapta hai (hadd file ke upar likhi hai). Ek saath 3 se zyada browser mat chalana, memory bhar jaati hai.
 
 ## UI: asli kaanch, aur game ke button sirf icon (27 Dec 2026) - HO GAYA
 (Neeche "UI ka style" ka agla kadam; wahan `--panel` aur button ke glass wali baat ab purani hai.)
