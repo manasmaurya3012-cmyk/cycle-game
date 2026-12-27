@@ -4,6 +4,13 @@ Last update: 27 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## UI: asli kaanch, aur game ke button sirf icon (27 Dec 2026) - HO GAYA
+(Neeche "UI ka style" ka agla kadam; wahan `--panel` aur button ke glass wali baat ab purani hai.)
+- **Kaanch (`src/style.css` ke upar `:root`):** `--glass` 42 % safed + `--deepfrost` / `--frost` blur, chuni hui cheez `--on` 72 %, panel ke andar `--soft` 26 %. `--lift` peeche ke kaale hisse ko thoda uthata hai, isi se raat me kaala text padha jaata hai: opacity badhane se pehle ise dekho.
+- **Game ke button (`.key`):** sirf safed icon, patla gehra kinara (`--edge`), koi gol / dabba nahi. Chhune ki jagah `.key::before` se 4 px badi. Dabane par icon sikudta aur chamakta hai. Chaalu (light, radio, indicator) = thoda bada + chamak. Nitro kitna bacha: aag ka icon neeche se bhara (`--n`). Gol ghera sirf Edit controls me.
+- **Blur na chale to** (`flat`, ya browser me hai hi nahi) glass apne aap gaadha.
+- **Test:** `tools/light.cjs` ab paidal, bike, car me icon bhi naapta hai (text kam se kam 5.1:1, icon 5.6:1).
+
 ## UI ka style: safed frosted glass, natural tasveerein (27 Dec 2026) - HO GAYA
 - **User ki maang:** sirf style badle; layout, features aur Bebas Neue wahi. UI me purple, pink aur rangeen gradient kahin nahi. (Neeche "UI dobara" me likhe rang ab purane hain, baaki baatein sahi hain.)
 - **Style (`src/style.css` ke upar `:root`):** `--glass` (HUD), `--panel` (menu), `--soft` (panel ke andar ka tukda), text `--ink` `#15171a`. Safed text (`--ts` chhaya) sirf tasveer ya game ke upar. Chuna hua button = pakka safed + `--sel` chhaya. Saara glass do line me hai ("the glass").
