@@ -4,6 +4,15 @@ Last update: 27 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Toota vehicle: dhuan, aag, dhamaka (27 Dec 2026) - HO GAYA
+- **Kahan:** `src/blaze.js` (poori kahani ek jagah), `main.js` ka `burning()` (health, bahar phenkna, aas paas ke log). Har engine wali gaadi: car, truck, bus, bike, scooter, boat, helicopter, traffic aur police ki car. Police ka helicopter shamil nahi.
+- **Samay:** hp khatam -> 5 s sirf dhuan (`SMOKE`) -> 8 se 10 s aag (`BURN`) -> dhamaka -> jali gaadi 38 s, dikh rahi ho to zyada se zyada 60 s (`STAY`). Boat aur helicopter apni jagah par naye khade ho jaate hain jab player 130 m se door ho. Aag lagne se pehle ya jalte waqt garage me theek ho jaaye to sab ruk jaata hai.
+- **Chot:** andar 72, 3 m par lagbhag 45, 7 m par 20, 14 m par 0. Jalti gaadi se utarna 1.6 guna tez.
+- **Kharidi hui gaadi:** `game.burnt(v)` sirf `ref` hatata hai, gaadi My vehicles me rehti hai (bulane ke wahi 20 coins).
+- **Phone ke liye:** ek saath jalne wali Low 1, Medium 2, High 3 (`LIMIT`; player ki apni hamesha), particle wahi purane 800 ke andar, aag ki roshni ek hi (`uFire`). Naya shader program koi nahi: jala rang instance data se (`carlook` w ka .2-.45, `motolook` x = 2+), isliye dhamake par atakta nahi. w ka hissa ginne me `+ .02` zaroori hai, warna theek gaadi par bhi kabhi kabhi jala rang aata hai.
+- **Boat ko ab takkar se nuksaan hota hai; helicopter ka engine hawa me band ho to dheere neeche aata hai.**
+- **Test:** `tools/fire.cjs kinds|inside|rest` (GFX=low|med|high), photo `tools/burn.cjs`. `phone.cjs` aur `water.cjs life` purane UI / logon ki wajah se rukte the, theek kiye.
+
 ## UI: bina dabbe, sirf safed text aur icon (27 Dec 2026) - HO GAYA
 (Neeche ke dono UI section ka agla kadam: kaanch, `--glass`, blur aur `flat` ab hain hi nahi.)
 - **Kahin koi panel / dabba / button background nahi.** Text aur icon poore safed. Chhaya `src/style.css` ke `:root` me: `--ts` har text par, `--tg` (zyada gehri) chalte game ke upar (coins, speed, alert, dialogue, camera), `--edge` icon par. Button chhaya apne aap nahi lete: `text-shadow:inherit` zaroori hai.
