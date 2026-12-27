@@ -25,13 +25,13 @@ export function guess(gl) {
   if (phone && k === 'high') k = 'med';      // High on a phone is for the one who asks for it: 45 frames come first
   return { k, name: n, phone };
 }
-// watches the frame rate and keeps it above the goal: first the glass over the game without its blur, then a smaller picture, then the next lower level. g: { S, apply(tier), resize(), say(), plain() }
+// watches the frame rate and keeps it above the goal: first a smaller picture, then the next lower level. g: { S, apply(tier), resize(), say() }
 export class Keeper {
   constructor(g) { this.g = g; this.t = this.n = this.bad = this.good = 0; this.rest = 3; this.cap = 1; }
   frame(raw) {
     if (raw > .5) { this.t = this.n = 0; return 0; } this.t += raw; this.n++; if (this.t < 1.2) return 0; const f = this.n / this.t; this.t = this.n = 0; if (this.rest > 0) { this.rest--; return f; } if (!this.g.S.auto) return f;
     const S = this.g.S, T = quality.tier, top = Math.min(T.max, Math.max(1, devicePixelRatio || 1)) * this.cap; if (f < 47) { this.bad++; this.good = 0; } else { this.bad = 0; this.good = f > 56 ? this.good + 1 : 0; }
-    if (this.bad >= 2) { this.bad = 0; if (this.g.plain?.()) { this.rest = 1; return f; } if (S.scale > T.min + .02) { this.size(Math.max(T.min, S.scale * (f < 36 ? .8 : .9))); this.cap = Math.min(this.cap, .97); } else if (T.k !== 'low' && S.gfx === 'auto') { this.g.apply(T.k === 'high' ? 'med' : 'low'); this.g.say(`Graphics: ${quality.tier.n}, for a smoother game`); this.cap = 1; } else if (S.lod > .6) S.lod = Math.max(.6, S.lod - .2); this.rest = 1; }
+    if (this.bad >= 2) { this.bad = 0; if (S.scale > T.min + .02) { this.size(Math.max(T.min, S.scale * (f < 36 ? .8 : .9))); this.cap = Math.min(this.cap, .97); } else if (T.k !== 'low' && S.gfx === 'auto') { this.g.apply(T.k === 'high' ? 'med' : 'low'); this.g.say(`Graphics: ${quality.tier.n}, for a smoother game`); this.cap = 1; } else if (S.lod > .6) S.lod = Math.max(.6, S.lod - .2); this.rest = 1; }
     else if (this.good >= 6 && S.scale < top - .03) { this.good = 0; this.size(Math.min(top, S.scale * 1.08)); this.rest = 1; }
     return f;
   }

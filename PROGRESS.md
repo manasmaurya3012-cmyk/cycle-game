@@ -4,6 +4,13 @@ Last update: 27 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## UI: bina dabbe, sirf safed text aur icon (27 Dec 2026) - HO GAYA
+(Neeche ke dono UI section ka agla kadam: kaanch, `--glass`, blur aur `flat` ab hain hi nahi.)
+- **Kahin koi panel / dabba / button background nahi.** Text aur icon poore safed. Chhaya `src/style.css` ke `:root` me: `--ts` har text par, `--tg` (zyada gehri) chalte game ke upar (coins, speed, alert, dialogue, camera), `--edge` icon par. Button chhaya apne aap nahi lete: `text-shadow:inherit` zaroori hai.
+- **Chuna hua:** naam ke neeche patli safed line; card, kapda, race table me patla safed ghera (`--sel`). List ke beech halki line (`--rule`).
+- **Menu khula ho to** `#over` game ko 34 % gehra karta hai aur chalte game ke button / map chhup jaate hain (`:has` wala rule). Showroom, kapdon ki dukaan, map ke kinare aur menu card ke neeche halki gehri dhalaan hai, dabba nahi.
+- **Test:** `tools/light.cjs out%.jpg noon|night w h game|menu` har text ko uske aas paas se naapta hai (kam se kam 4.5:1). Ek saath 3 se zyada browser mat chalana, memory bhar jaati hai.
+
 ## UI: asli kaanch, aur game ke button sirf icon (27 Dec 2026) - HO GAYA
 (Neeche "UI ka style" ka agla kadam; wahan `--panel` aur button ke glass wali baat ab purani hai.)
 - **Kaanch (`src/style.css` ke upar `:root`):** `--glass` 42 % safed + `--deepfrost` / `--frost` blur, chuni hui cheez `--on` 72 %, panel ke andar `--soft` 26 %. `--lift` peeche ke kaale hisse ko thoda uthata hai, isi se raat me kaala text padha jaata hai: opacity badhane se pehle ise dekho.
