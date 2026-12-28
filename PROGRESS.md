@@ -1,8 +1,19 @@
 # Harbor City V: progress
 
-Last update: 27 December 2026.
+Last update: 28 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Metro poori nayi (28 Dec 2026) - HO GAYI
+- **11 station, har ek alag** (`src/halls.js` = andar, `src/mouths.js` = sadak wala darwaza): Beach (shell), Midtown West (lakdi ki lehar), Lantern Square (laal, lantern), Airport (safed pankh, aasman), North End (bageecha, jharna), Wedge Corner (neon), Old Street (peetal, rangeen kaanch), Arch Park (safed pasliyan), Stadium (screen), Business Bay (sona), Port (container). Sab design apne; user ki 2 photo sirf star ke liye thi, repo me nahi.
+- **Kaun sa kaam kahan:** `src/metro.js` = class `Metro` (hall banana aur chhodna, takkar, train, darwaze, escalator `carry`, map, `skip`, `save`); `src/hallkit.js` = har hall ka saanjha dhaancha (seedhi, gate, bench, ghadi, dukaan, board); `src/mkit.js` = material (roshni baked, chamak nakli); `src/mtrain.js` train; `src/mtube.js` surang; `src/reef.js` samundar, machhli, whale; `src/moon.js` chhupa station.
+- **Gehrai:** hall ka farsh -4.2, platform -13.2, patri -14.35, samundar wali surang Arch Park aur Stadium ke beech, chhupa station -24.
+- **Phone ke liye:** hall tabhi banta hai jab paas ho (`* make`, tukdon me, sabse lamba tukda lagbhag 20 ms), ek saath 3 (Low par 2). Farsh ki chamak = 128 px ki cube tasveer, har frame me ek hi side (`capture`). Sirf glow wali cheezein, koi asli light nahi. Metro ke shader loading me hi ban jaate hain (`warm`); naya material aaye to use `warmG` me bhi daalna.
+- **Map aur skip:** zameen ke neeche minimap par tap, deewar ka map, ya phone ka Metro button -> `ui.metro()`. Station par tap = seedha wahan; train me ho to train hi wahan pahunch jaati hai.
+- **Chhupa station "Moonwell":** Old Street ke platform ke ant me staff wala darwaza (u +), box 2,500 coins ek hi baar (`game.s.moonbox`, mila to `game.s.moon`). User ko jagah mat batana jab tak na poochhe. Chhota surprise: Wedge Corner ki balcony ka farsh piano hai (`piano`).
+- **Phansna:** `save()` khiladi ko wapas platform par rakhta hai agar woh kabhi hall ke bahar pahunche; train aur platform ki daraar me pair pade to upar aata hai; chalti train se takkar = aspatal.
+- **Naap (yahan, software graphics, Medium, ek tasveer ka samay, pehle -> ab):** sadak barabar (Lantern Square 279 -> 291 ms, Arch Park 349 -> 333), hall 325 -> 127, platform + train 105 -> 220, safar 139 -> 120. Yaani platform pehle se bhaari hai par sadak se halka. Asli phone ka FPS yahan naapa nahi ja sakta.
+- **Test:** `tools/ride.cjs [station,...]` (sadak se platform, train, seat, agla station, wapas sadak; 22 safar), `tools/metro.cjs [sec] [seed] [station]` (apne aap bhatakta musafir).
 
 ## Sheher ke log: sahi chaal aur zindagi (27 Dec 2026) - HO GAYA
 - **Kaanpne ki wajah (naapi hui):** buzurgon ki purani `old` chaal ke kadam bahut chhote aur tez the (pair 429 % phisalte the), mod par log ek jagah se doosri jagah kood jaate the, aur bheed me raasta baar baar palat-ta tha. **Ab:** buzurg lagbhag 5 %, baaki 32 % se 10 %, kood aur kaanpna 0.
@@ -420,10 +431,10 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 
 ### Part 5 kahan hai (code)
 
-- `src/line.js`: 11 station, patri ka raasta, time-table (`when`). `stations(P)` sadak me seedhi ki jagah banata hai. `src/metro.js`: station, tunnel aur train ki shakal, unki roshni, gate, daravaze, sawari, announcement, zameen ke neeche ka camera.
+- Metro 28 Dec ko poori nayi bani, upar "Metro poori nayi" dekho.
+- `src/line.js`: 11 station, patri ka raasta, time-table (`when`). `stations(P)` sadak me seedhi ki jagah banata hai.
 - Player train me ho to `me.cabin` bhara hota hai; tab physics ki jagah `Metro.inside()` chalta hai. Bahar `Metro.outside()` train ko thos rakhta hai.
-- `src/main.js`: `under()` neeche jaate hi sheher ko draw karna band karta hai (layer 1), isliye metro phone par halki hai (30-70 draw calls).
-- Test: `node tools/metro.cjs 200 1 "Beach"` (apne aap ghoomta, chadhta, baithta, utarta hai).
+- `src/main.js`: `under()` neeche jaate hi sheher ko draw karna band karta hai (layer 1).
 
 ### Part 6 kahan hai (code)
 

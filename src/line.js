@@ -1,5 +1,7 @@
 // The metro as data: one line under five of the islands and the sea between them, eleven stations, and the closed track the trains go round on. Metres, x east, y north, like the plan.
-export const HALL = -4.2, FLOOR = -8.4, BED = -9.55, TR = 4.35, HU = 20, SU = 28;       // ticket hall, platform, track bed; track beside the centre line; half length of the hall; top of the street stairs
+export const HALL = -4.2, FLOOR = -13.2, BED = -14.35, TR = 7.55, HU = 20, SU = 28;       // balcony with the gates, platform, track bed; track beside the centre line; half length of the hall; top of the street stairs
+export const PW = 6, WW = 10.2, PL = 29.5, TOP = 9.6, BOT = -5.4;       // half width of the platform, half width of the hall, half length of the platform; where the escalators start on the balcony and end on the platform (times q)
+export const REEF = [4575, 5310];       // metres along the line: here the tunnel is made of glass and lies on the floor of the sea
 export const STOPS = [['Beach', -942, 620, 1, 0], ['Midtown West', -280, 541, 1, 0], ['Lantern Square', -115, 692, 0, 1], ['Airport', 560, 1350, 1, 0], ['North End', 445, 797, 0, -1], ['Wedge Corner', 280, 541, -1, 0], ['Old Street', 115, 230, 0, -1], ['Arch Park', 115, -116, 0, -1], ['Stadium', 898, -510, 1, 0], ['Business Bay', 1065, -810, 0, -1], ['Port', 1065, -1165, 0, -1]];
 const WAY = [[-985, 620], [-740, 620, 180], [-560, 541, 180], [-115, 541, 60], [-115, 1350, 60], [860, 1350, 60], [445, 1000, 70], [445, 541, 60], [115, 541, 58], [115, -510, 60], [1065, -510, 60], [1065, -1208]];
 // a point of a station: u along the line, v to its right
@@ -22,7 +24,7 @@ export function track() {
   const pos = (s) => { s = ((s % L) + L) % L; let a = 0, b = T.length; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } const u = (s - S[a]) / (S[a + 1] - S[a] || 1), p = T[a], q = T[(a + 1) % T.length]; return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
   const st = []; STOPS.forEach(([, x, y, dx, dy], i) => { for (const q of [1, -1]) { const X = x + q * TR * dy, Y = y - q * TR * dx; let b = 0, m = 1e9; for (let k = 0; k < T.length; k++) { const d = Math.hypot(T[k][0] - X, T[k][1] - Y); if (d < m) { m = d; b = k; } } const t = q > 0 ? [dx, dy] : [-dx, -dy]; st.push({ i, dir: q, s: S[b] + (X - T[b][0]) * t[0] + (Y - T[b][1]) * t[1] }); } }); st.sort((a, b) => a.s - b.s);
   // timetable: every hop speeds up, rolls and brakes; every stop waits
-  const DW = 17, A = 1.25; let t = 0; const H = st.map((a, k) => { const b = st[(k + 1) % st.length], d = (b.s - a.s + L) % L, end = a.i === b.i, vm = Math.min(end ? 11 : 23, Math.sqrt(d * A)), T1 = vm / A, Tc = (d - vm * vm / A) / vm, go = 2 * T1 + Tc, o = { a, b, d, vm, T1, Tc, go, t0: t }; t += DW + go; return o; });
+  const DW = 17, A = 1.25; let t = 0; const H = st.map((a, k) => { const b = st[(k + 1) % st.length], d = (b.s - a.s + L) % L, end = a.i === b.i, vm = Math.min(end ? 11 : a.i + b.i === 15 ? 17 : 23, Math.sqrt(d * A)), T1 = vm / A, Tc = (d - vm * vm / A) / vm, go = 2 * T1 + Tc, o = { a, b, d, vm, T1, Tc, go, t0: t }; t += DW + go; return o; });
   return { C, T, S, L, pos, st, H, T_: t, DW, A };
 }
 // where a train is at time t of its round: { s, v, k: hop, wait: seconds at the platform or -1, left: seconds to the next stop }

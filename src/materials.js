@@ -12,6 +12,7 @@ export const shared = {
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
   uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uWl: { value: null }, uWn: { value: null }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
   // set by sky.js: light from the sky against the golden hour, mirror strength, how far the lamps are on, share of lit windows, wet, below ground, how rough the sea is
+  uUnderC: { value: new THREE.Vector3(.46, .46, .44) },
   uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uDay: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHp: { value: new THREE.Vector4() }, uHd: { value: new THREE.Vector3(0, -1, 0) }, uHc: { value: new THREE.Vector2(.979, .9945) }, uFire: { value: new THREE.Vector4() }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
 };
 
@@ -23,7 +24,7 @@ export const CITYLIGHT = `
   // by day the light is white: the evening gold that was baked into the old street and into the pictures of its surroundings is taken out. Nothing at night (uDay 0)
   vec3 whiteAmb(vec3 c){ return c*mix(vec3(1.), vec3(.93, 1., 1.03), uDay); } vec3 whiteEnv(vec3 c){ return c + uDay*.8*vec3(min(c.g - c.r, 0.), 0., max(c.g - c.b, 0.)); }
   vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }
-  uniform sampler2D uLamp; uniform vec3 uAmbK; uniform float uNight, uUnder;
+  uniform sampler2D uLamp; uniform vec3 uAmbK; uniform float uNight, uUnder; uniform vec3 uUnderC;
   vec3 lampAt(vec2 p){ vec3 l = texture2D(uLamp, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)).rgb; return l*l*3.; }
   // light of the street lamps, shops and screens at a spot
   // one lamp that lights what it falls on, the searchlight of a helicopter or the headlamp of a motorbike: where it is and how bright, where it points, how wide
@@ -32,7 +33,7 @@ export const CITYLIGHT = `
   uniform vec4 uFire; vec3 fireLight(vec3 p, vec3 n){ vec3 d = uFire.xyz - p; float l = dot(d, d); return l > 900. ? vec3(0.) : vec3(1., .40, .10)*uFire.w*(.22 + .78*max(dot(d, n)/sqrt(l + .01), 0.))*(1. - l/900.)/(1. + l*.10); }
   vec3 lampLight(vec3 p, vec3 n){ return (uFire.w > .01 ? fireLight(p, n) : vec3(0.)) + (uHp.w > .01 ? heliLamp(p, n) : vec3(0.)) + lampAt(p.xz + n.xz*1.2)*uNight*(1. - .6*uDay)*(.64 + .36*max(n.y, 0.))*exp(-max(p.y - 4.5, 0.)*.17)*step(-1., p.y); }
   float castBy(float h, float y){ return smoothstep(h - .5, h + 1.1, y); }
-  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + mix(uGndA, vec3(.172, .172, .168), uDay) * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); if (uUnder > .5 && p.y < -.6) { float q = smoothstep(-.6, -3.2, p.y); amb = mix(amb, vec3(.46, .46, .44)*(.58 + .42*n.y)/max(uAmbK, vec3(.02)), q); sm *= 1. - q; } }`;
+  void cityLight(vec3 p, vec3 n, out vec3 amb, out float sm){ vec4 c = cityAt(p.xz + n.xz * 1.6); float up = n.y*.5 + .5, k = clamp(p.y / (c.g * 1.1 + 3.), 0., 1.), op = mix(c.b, .86, k); op = .50 + .50*op; amb = uSkyA * op * (.30 + .70*up) + mix(uGndA, vec3(.172, .172, .168), uDay) * (1. - up*.8) * op; sm = castBy(c.r, p.y + .35); if (uUnder > .5 && p.y < -.6) { float q = smoothstep(-.6, -3.2, p.y); amb = mix(amb, uUnderC*(.58 + .42*n.y)/max(uAmbK, vec3(.02)), q); sm *= 1. - q; } }`;
 export const FOG = `{ float fd = length(vWp - cameraPosition); vec3 fdir = (vWp - cameraPosition)/max(fd,.001); float fk = 1. - exp(-fd*uFogK); vec3 fc = mix(uFogCol, uFogSun, pow(clamp(dot(fdir, uSunDir)*.5+.5,0.,1.), 6.)*.7); gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, fk); if (!(gl_FragColor.r + gl_FragColor.g + gl_FragColor.b >= 0.)) gl_FragColor.rgb = vec3(.06, .05, .04); }`;
 const VERT = {
   lm: 'attribute vec2 uv1; attribute vec4 _tint; varying vec2 vLm;',
