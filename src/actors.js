@@ -80,7 +80,7 @@ export class Actors {
       else { a.pose = a.want || null; this.walk(a, 0, 1, 0, dt, a.face !== undefined ? a.face : a.role === 'npc' && d < 6 ? Math.atan2(dx, dz) : a.yaw); }
       if (a.hit > 0) { a.hit -= dt; if (a.st === 'fight') { a.vx *= .5; a.vz *= .5; } }
       a.guard = ease(a.guard || 0, guard, 10, dt); if (guard) a.pose = 'block';
-      if (a.st !== 'down') { const q = Math.exp(-dt * 6); a.kx *= q; a.kz *= q; } if (a.st !== 'sit' && a.st !== 'ride') this.step(a, dt); const mv = Math.min(5.5, Math.hypot(a.x - x0, a.z - z0) / dt); a.stuck = mv < .3 && Math.hypot(a.vx, a.vz) > .8 ? (a.stuck || 0) + dt : 0; a.v = a.st === 'down' ? 0 : ease(a.v, mv, 10, dt); a.far = far; const e = cam.matrixWorld.elements; a.vis = far < 120 && (a.x - cx) * -e[8] + (a.z - cz) * -e[10] > -3; a.mesh.visible = a.vis; if (a.vis) this.show(a, dt);
+      if (a.st !== 'down') { const q = Math.exp(-dt * 6); a.kx *= q; a.kz *= q; } if (a.st !== 'sit' && a.st !== 'ride') this.step(a, dt); const mv = a.tread ?? Math.min(5.5, Math.hypot(a.x - x0, a.z - z0) / dt); a.stuck = mv < .3 && Math.hypot(a.vx, a.vz) > .8 ? (a.stuck || 0) + dt : 0; a.v = a.st === 'down' ? 0 : ease(a.v, mv, 10, dt); a.far = far; const e = cam.matrixWorld.elements; a.vis = far < 120 && (a.x - cx) * -e[8] + (a.z - cz) * -e[10] > -3; a.mesh.visible = a.vis; if (a.vis) this.show(a, dt);
       if (a.role !== 'npc' && !a.keep && (far > 75 && !a.vis || far > 130)) this.drop(a);
     }
   }
