@@ -43,6 +43,6 @@ function step(M, G, g, dt, me, w) {
 }
 const TMP = {};
 function end(M, G, g, W, s) {
-  g.walk = null; g.tread = .3; g.cv = 0; if (g.in) { g.in = 0; g.on = null; g.ci = [0, 1, 2].find((i) => G.T.cars[i] === W.c); g.base = g.nq ? 'sit' : 'ride'; g.sl = g.l[0]; g.q = g.nq; g.ghost = true; if (g.q) { g.l = null; g.st = 'sit'; } else { g.fc = g.yaw - W.c.yaw; g.st = 'ride'; g.want = R() < .5 ? 'phone' : null; } const i = G.W.indexOf(g); if (i >= 0) { G.W.splice(i, 1); G.L.push(g); } return; }
+  g.walk = null; g.tread = .3; g.cv = 0; if (g.in) { g.in = 0; g.on = null; g.ci = Math.max(0, G.T.cars.indexOf(W.c)); g.base = g.nq ? 'sit' : 'ride'; g.sl = g.l[0]; g.q = g.nq; g.ghost = true; if (g.q) { g.l = null; g.st = 'sit'; } else { g.fc = g.yaw - W.c.yaw; g.st = 'ride'; g.want = R() < .5 ? 'phone' : null; } const i = G.W.indexOf(g); if (i >= 0) { G.W.splice(i, 1); G.L.push(g); } return; }
   const v = s.V(g.x, g.z), t = sg(v); g.st = 'stand'; g.x0 = g.x; g.vx = g.vz = g.kx = g.kz = 0; if (g.on) { g.st = 'ride'; g.fy = Math.atan2(t * s.dy, t * s.dx); return; } g.face = Math.atan2(t * s.dy, t * s.dx) + (g.y > HALL - 1 ? Math.PI : 0); g.want = R() < .6 ? 'phone' : null; g.upst = g.y > HALL - 1;
 }

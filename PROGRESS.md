@@ -4,6 +4,17 @@ Last update: 28 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Stadium poora naya: bheed, football, cricket, concert (28 Dec 2026) - HO GAYA
+- **Imarat:** `src/arena.js` (`Bowl` = oval bowl banane wala; 3 tier, jaali wali chhat, floodlight, LED patti, 4 screen, gate, hall, kamre, lift, commentary box). Bahar ka maidan `Stadium.yard` (jhande, stall, timetable board, badi ball). Sab naam, team aur ad apne banaye hue.
+- **Bheed:** `src/stands.js`. Door ke log ek hi draw call wali chhoti tasveerein (28 hazaar jagah), camera ke paas 3-5 m me asli `Folk` sharir. Mexican wave, torch, jhande, goal/chakka par khade hona. Awaaz `stands()` in `audio.js`.
+- **Match:** `src/fixtures.js` (8 team, timetable: jod wale din football, baaki din cricket, 11:00 aur 18:30; har teesre din 19:00 concert), `src/soccer.js` aur `src/cricket.js` = sirf niyam aur chaal (bina THREE, `node` me chal sakte hain), `src/match.js` = commentary, scoreboard, replay, `src/squad.js` = khiladi ke sharir aur jersey, `src/sportmoves.js` = chaalein.
+- **Dikhawa:** `src/show.js` (goal, stump, rassi, stage, LED likhai, screen, beam, `burst` = atishbaazi poori GPU par, ek draw call). `src/stadium.js` sabko chalata hai: opening, line-up, match, jeet, concert, kamre, lift, dukaan.
+- **Mini games:** `src/sportplay.js`: penalty (5-5) aur batting (2 over), ungli se swipe, coins.
+- **Tez kaise:** andar hote hi camera sirf layer 1 dekhta hai, sheher draw nahi hota (`bowl_` in `main.js`). Match tabhi chalta hai jab khiladi 330 m ke andar ho; bahar se khiladi draw nahi hote. Wapas aane par `skip` beech ka khel jaldi nikaal deta hai.
+- **Dekhna:** seat par baitho, phir camera wala button = TV jaisa camera (`tv`). Seat ka camera `view`.
+- **Test:** `node tools/stadium.cjs football|cricket|play|walk`.
+- **Metro:** log har station par train se utarte hain, seedhi ki taraf jaate hain, aur platform wale chadhte hain (`src/riders.js` / `metro.js`).
+
 ## Metro poori nayi (28 Dec 2026) - HO GAYI
 - **11 station, har ek alag** (`src/halls.js` = andar, `src/mouths.js` = sadak wala darwaza): Beach (shell), Midtown West (lakdi ki lehar), Lantern Square (laal, lantern), Airport (safed pankh, aasman), North End (bageecha, jharna), Wedge Corner (neon), Old Street (peetal, rangeen kaanch), Arch Park (safed pasliyan), Stadium (screen), Business Bay (sona), Port (container). Sab design apne; user ki 2 photo sirf star ke liye thi, repo me nahi.
 - **Kaun sa kaam kahan:** `src/metro.js` = class `Metro` (hall banana aur chhodna, takkar, train, darwaze, escalator `carry`, map, `skip`, `save`); `src/hallkit.js` = har hall ka saanjha dhaancha (seedhi, gate, bench, ghadi, dukaan, board); `src/mkit.js` = material (roshni baked, chamak nakli); `src/mtrain.js` train; `src/mtube.js` surang; `src/reef.js` samundar, machhli, whale; `src/moon.js` chhupa station.
@@ -458,14 +469,14 @@ Nishaan: `[ ]` baaki, `[~]` kuch hua, `[x]` ho gaya aur test hua.
 - **Save sirf isi phone aur isi browser me rehta hai.** Browser ka data mitane par save bhi mit jayega. Kahani ka adhyay beech me chhoda to woh adhyay shuru se hoga.
 - **Taxi ka sawaari ya mareez gaadi ke andar baitha nahi dikhta,** paas aakar gaadi me chala jata hai. Police aur race me ek saath 3 se zyada race gaadiyan nahi hain.
 
-- **Metro ke log train me chadhte-utarte nahi.** Kuch log platform par khade rehte hain aur kuch train me baithe hote hain. Awaaz wali announcement phone ki apni awaaz se hoti hai; jis phone me woh nahi hai wahan sirf likha dikhega.
+- **Metro:** log ab har station par sach me chadhte aur utarte hain (28 Dec). Awaaz wali announcement phone ki apni awaaz se hoti hai; jis phone me woh nahi hai wahan sirf likha dikhega.
 
 - **Bandook nahi hai.** Ladai sirf haath-pair se hai; police 4 star par taser chalati hai.
 - **Ek waqt me zyada se zyada 7 police wale aur 5 police gaadiyan.** Isse zyada phone par bhaari padega. Paani par police ki naav nahi hai, wahan sirf helicopter peecha karta hai.
 
 - **Ek waqt me 10 gaadiyon par hi dent rehte hain.** Usse zyada hone par sabse purani wali phir seedhi ho jaati hai.
 - **Sheher ka naksha 3.1 km x 1.8 km hai:** beech ka island, East bank, airport. Uttar, aur sabse door ke kinare sirf dikhte hain; wahan ja nahi sakte. Poora asli New York phone par nahi chalega.
-- **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school, stadium ke bahar tak; stadium ka maidan khula hai).
+- **Imaraton ke andar abhi nahi ja sakte** (hospital, bank, school; stadium me ab poora ja sakte hain).
 - **Jaanwar ek waqt me thode hi hote hain** (khiladi ke aas-paas), aur baal sirf 9 metre ke andar dikhte hain. Isse zyada phone par bhaari hai.
 - **Haath ki chaaron ungliyan ek saath mudti hain**, isliye V (peace) nishaan nahi ban sakta; uski jagah thumbs up hai.
 - **Suraj ki disha poore din ek hi rehti hai.** Roshni ka rang, tezi aur aasman badalta hai, par parchhai ghoomti nahi. Purani gali ki roshni Blender me pehle se bani hai aur hilti dhoop phone ke liye bahut bhaari hai.
