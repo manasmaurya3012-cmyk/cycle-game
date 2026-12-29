@@ -4,6 +4,12 @@ Last update: 29 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Button edit screen (29 Dec 2026) - HO GAYA
+- `src/controls.js`: tabs hat gaye. Edit screen sirf usi cheez ke button dikhata hai jo player abhi kar raha hai. Alag-alag layout: `walk, cycle, ride` (bike, scooter), `drive` (car), `big` (6 ton se bhaari: bus, truck), `boat, heli`. Cycle jab tak badli nahi, bike ka layout leti hai; bus, car ka (`FROM`). Purani saanjhi list `all` (upar ki line) har layout me copy ho jaati hai.
+- FPS (`#fps`) aur speed (`#speed`) ab class `meter` hain: hilana, 70-200 % size, reset, save sab button jaisa.
+- Likhai, slider, Reset, Done: `settle()` unhe khaali jagah par rakhta hai, drag ke waqt wo gayab ho jaate hain. Do cheezein paas hon to `nearest()` sahi wali chunta hai.
+- Test: `node tools/controls.cjs out%.jpg land|port [foot,cycle,moto,car,bus,boat,heli]`.
+
 ## Airport, jahaz aur flights poore naye (29 Dec 2026) - HO GAYA
 - **Naksha (`src/airfield.js`):** runway, taxiway, terminal, gate, tower, hangar, baad aur barrier ke saare number yahin. `FLIGHTS` = roz ki 6 flight (raat wali bhi), `journey(gate, way)` = gate se gate tak ka poora raasta aur samay (pushback, taxi, runway par rukna, udna, utarna, parking). Raat ka raasta (`sea`) samundar ke upar lamba hai.
 - **Bahar (`src/airport.js`):** ghoomti chhat wala kaanch ka terminal, jet bridge, apron, peeli line, trucks, tower, baad, 2 barrier, light. Sirf rang alag-alag mesh me jude hue hain (kam draw call).
