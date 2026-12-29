@@ -46,8 +46,8 @@ export class Hero {
   }
   see(on) { this.mesh.visible = on; }
   // seen by nobody, but the shadow stays on the ground
-  // while he strikes, his own arms and legs can be seen from inside as well, only the head is left out. own false: not on the cycle, where the eye is behind his neck
-  ghost(on, own = true) { const peek = !!on && own && !!this.act; if (peek !== !!this.peek) { this.peek = peek; this.cut.value = peek ? .30 : 0; this.hair.visible = !peek && !this.bald; } if (peek) on = false; if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
+  // while he strikes, his own arms and legs can be seen from inside as well, only the head is left out.
+  ghost(on) { const peek = !!on && !!this.act; if (peek !== !!this.peek) { this.peek = peek; this.cut.value = peek ? .30 : 0; this.hair.visible = !peek && !this.bald; } if (peek) on = false; if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
   // things carried in the hand are only there on foot
   carry(on) { for (const o of this.parts) if (o.userData.held) o.visible = on; }
   // ---- body parts

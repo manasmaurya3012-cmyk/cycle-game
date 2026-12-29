@@ -28,13 +28,13 @@ export class Fight {
       if (!A.done && A.t >= A.hit) { A.done = true; this.land(A); } if (A.t > A.T) { this.atk = null; if (this.next) this.strike(this.next); }
     }
   }
-  // somebody is hit from a saddle or a seat
+  // somebody is hit from a seat
   strikeAt(b, d, dx, dz, k) { const fresh = !!b.own, a = this.wake(b); if (fresh) { a.brave = (a.hue * 531 + a.id) % 1; a.st = a.brave > .42 ? 'fight' : 'flee'; a.t = 0; } const r = this.actors.hurt(a, d, dx, dz, k); if (r === 'down') return; this.sounds.push(r === 'block' ? 'blocked' : k); this.onHit?.(a, r, fresh); }
-  // all four buttons. mode: how one gets about, body: what moves. On one's feet it is the fight as always, everywhere else only arms and legs
-  press(k, on, mode, body) {
-    const m = this.me, S = this.seat, sat = m.seq?.k === 'sit' && m.sat > .9 && !m.seq.up, foot = mode === 'walk', feet = foot && this.free && !m.down; if (k === 'block' && !on) { this.block = S.hold = false; return; } if (!on) return;
+  // all four buttons. On one's feet it is the fight as always; on a seat, in the water and in a jump only arms and legs
+  press(k, on) {
+    const m = this.me, S = this.seat, sat = m.seq?.k === 'sit' && m.sat > .9 && !m.seq.up, feet = this.free && !m.down; if (k === 'block' && !on) { this.block = S.hold = false; return; } if (!on) return;
     if (feet) { S.hold = false; if (k === 'block') { this.block = true; this.hot = Math.max(this.hot, 3); } else if (k === 'duck') this.duck(); else this.strike(k); return; }
-    if (mode === 'mount' || foot && (m.down || m.seq && !sat)) return; const s = mode === 'ride' ? 'bike' : !foot ? 'cab' : m.swim ? 'swim' : sat && (m.cabin?.air || m.seq.s.row) ? 'near' : 'seat'; if (k === 'block') { S.kind = s; S.hold = true; } else S.go(k, s, foot ? m : body);
+    if (m.down || m.seq && !sat) return; const s = m.swim ? 'swim' : sat && (m.cabin?.air || m.seq.s.row) ? 'near' : 'seat'; if (k === 'block') { S.kind = s; S.hold = true; } else S.go(k, s);
   }
   land(A) {
     const m = this.me, s = Math.sin(m.yaw), c = Math.cos(m.yaw), b = A.aim && !A.aim.p.gone ? A.aim : this.aim(1.6); if (!b) return; const d = Math.hypot(b.p.x - m.x, b.p.z - m.z); if (d > (A.k === 'kick' ? 1.5 : 1.25)) return; const fresh = !!b.own, a = this.wake(b); A.woke = a; if (fresh) { a.brave = (a.hue * 531 + a.id) % 1; a.st = a.brave > .42 ? 'fight' : 'flee'; a.t = 0; }
@@ -47,8 +47,8 @@ export class Fight {
   }
   knock(dx, dz, up = 1.6) { const m = this.me; if (m.seq?.k === 'fall') return; this.atk = this.dodge = null; m.seq = null; m.fall(m.x, m.z, m.yaw, dx * 2.4, dz * 2.4, up, m.y, .35); }
   harm(d) { if (this.seat.hold || this.seat.a?.k === 'duck') d *= .7; this.hp = Math.max(0, this.hp - d); this.rest = 0; this.red = Math.min(1, d / 15); }
-  update(dt, body = this.me) {
-    this.seat.update(dt, body); this.me.hero.act = !!(this.atk || this.dodge || this.bw > .05 || this.seat.on); this.last += dt; this.rest += dt; this.hot = Math.max(0, this.hot - dt); this.red = Math.max(0, (this.red || 0) - dt * 1.6); this.hit = Math.max(0, this.hit - dt); if (this.rest > 7 && this.hp > 0 && this.hp < this.max) this.hp = Math.min(this.max, this.hp + dt * (this.hp < 50 ? 4 : 1.5)); const near = this.actors.list.some((a) => a.st === 'fight' && a.d < 4 || a.st === 'chase' && a.d < 3); if (near) this.hot = Math.max(this.hot, 1.5);
+  update(dt) {
+    this.seat.update(dt); this.me.hero.act = !!(this.atk || this.dodge || this.bw > .05 || this.seat.on); this.last += dt; this.rest += dt; this.hot = Math.max(0, this.hot - dt); this.red = Math.max(0, (this.red || 0) - dt * 1.6); this.hit = Math.max(0, this.hit - dt); if (this.rest > 7 && this.hp > 0 && this.hp < this.max) this.hp = Math.min(this.max, this.hp + dt * (this.hp < 50 ? 4 : 1.5)); const near = this.actors.list.some((a) => a.st === 'fight' && a.d < 4 || a.st === 'chase' && a.d < 3); if (near) this.hot = Math.max(this.hot, 1.5);
     this.w = ease(this.w, this.hot > 0 && this.free && this.me.v < 2.6 ? 1 : 0, 8, dt); this.bw = ease(this.bw, this.block && this.free && !this.busy ? 1 : 0, 16, dt); this.actors.crumb(this.me.x, this.me.z, this.me.y);
   }
   // laid over the walking pose: hands up, blows, ducking

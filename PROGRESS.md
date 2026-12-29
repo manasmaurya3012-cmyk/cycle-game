@@ -4,11 +4,11 @@ Last update: 29 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
-## Punch button hamesha (29 Dec 2026) - HO GAYA
-- `#punch` ab har jagah dikhta hai (paidal, seat, paani, train, jahaz, har gaadi). Tap par kick, block, duck bhi aate hain (`brawl` class), 4 second istemaal na ho to chale jaate hain (`moreT`, main.js). Aas-paas aadmi hone wali purani shart (`foe`) hat gayi.
-- `Fight.press()` tay karta hai: pairon par khade ho to purani ladai, baaki har jagah `src/seatmoves.js` (sirf haath, pair, kamar; steering, raftaar, seat ko nahi chhuta). Bike/cycle: bagal me maarta hai aur paas khade aadmi ko lagta hai. Gaadi, boat, heli: dashboard aur farsh par. Jahaz/stadium ki seat: chhota vaar.
-- Eye view me vaar ke waqt apne haath dikhte hain (`hero.act`, `hero.peek`), cycle ko chhodkar.
-- Edit screen me chaaron button har layout me hain.
+## Punch button: paidal aur sawari par, gaadi chalate waqt nahi (29 Dec 2026) - HO GAYA
+- `#punch` hamesha dikhta hai jab player kuch chala nahi raha: paidal, building, bench, paani, train aur jahaz (khade ya baithe). Tap par kick, block, duck bhi aate hain (`brawl` class), 4 second istemaal na ho to chale jaate hain (`moreT`, main.js).
+- Car, bus, bike, cycle, boat, heli chalate waqt charon chhupe hain aur J/K/L/I bhi kuch nahi karte (`mode !== 'walk'`).
+- `Fight.press()`: pairon par khade ho to purani ladai; seat, paani aur jump me `src/seatmoves.js` (sirf haath, pair, kamar; seat aur sawari ko nahi chhuta). Jahaz/stadium ki seat: chhota vaar.
+- Edit screen me charon button "On foot" layout me hain (sawari bhi yahi layout hai).
 - Test: `node tools/punch.cjs out%.jpg land|port [foot,cycle,moto,car,bus,boat,heli,bench,swim,train,plane]`.
 - Pehle se: tairte waqt player bahar ke camera me nahi dikhta (camera uski aankh par aa jaata hai). Theek karna baaki.
 

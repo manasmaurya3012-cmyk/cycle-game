@@ -113,7 +113,7 @@ export class Bike {
     if ((this.dt = (this.dt || 0) + dt) > .12) { this.dt = 0; this.draw(this.v); }
   }
   camera(cam, cfg, look) {
-    const E = this.C.eye || NIL; this.hero?.ghost(true, false); this.hands.visible = true; this.cy = this.yaw; cam.fov = cfg.fov;
+    const E = this.C.eye || NIL; this.hero?.ghost(true); this.hands.visible = true; this.cy = this.yaw; cam.fov = cfg.fov;
     const s2 = Math.sin(this.cad * 2) * this.pedalK, s1 = Math.sin(this.cad) * this.pedalK, bob = cfg.bob; const p = TMP.set(s1 * .016 * bob, cfg.height + E[0] + (s2 * .011 + this.vib * 1.6 - this.bump * .03 - this.dive * .012) * bob, cfg.back + E[1] - this.hit * .10 - this.dive * .035 + this.pull * .03);
     p.z -= this.axle; const w = this.w * .72 + this.slope * .8; p.applyAxisAngle(AX, w); p.z += this.axle; p.applyAxisAngle(AZ, this.ln * .8); p.applyAxisAngle(AY, this.yaw); cam.position.copy(p).add(this.root.position);
     this.look = ease(this.look || 0, Math.max(-.20, Math.min(.20, (this.v < 0 ? 0 : this.k * 1.6) + this.st * .05)), 5, this.camdt || .016);   // eyes go into the bend a little before the bike does
