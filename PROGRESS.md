@@ -613,3 +613,11 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Palm: `src/palms.js`. 4 kism, 3 roop (paas ~3.5k tris, beech, door), sirf jo dikhe wahi draw. Hawa vertex shader me. Jagah aur takkar (`W.circle` in bayview.js) wahi. Orange pedon ko nahi chhua.
 - Din me baarish ke waqt geeli sadak par lamp ka naarangi pratibimb bhi din me 85% kam (raat me wahi).
 - Triangle (Medium) naya/purana: beach 417k/392k, doosri taraf 622k/599k, shehar ke kinare 822k/814k; draw call zyadatar jagah kam. Asli phone par fps nahi naapa.
+
+## Airport ka khel: ticket, samay, rok, ladai, cockpit (29 Dec 2026)
+- **Ticket** (`src/ticket.js`, `Desk`): check-in par "Buy ticket" -> list (kitne coin hain, har flight ka samay, gate, daam 60-90). Kam coin = mana. `game.s.ticket = { n, seat }`, save me jaata hai. Gate aur jahaz ka darwaza sirf usi flight ke ticket par khulta hai (`ok`, `gate`). Screen par "HA 205 · 10:36 · Gate A3 / leaves in m:ss".
+- **Samay**: jahaz kisi ka intezaar nahi karta (`held` hataya). Chhoot gayi, ya ghadi samay ke aage kudi (hospital, police) = "Flight missed", ticket khatam. Bridge me khada khiladi piche le jaya jaata hai (`Flights.bridge`). Landing ke 62 s baad crew bahar kar deti hai (`leave`).
+- **Rok** (`src/airguard.js`, `Guard`): `where()` = field / sky (85 m tak) / hall / air. Pehle chetavni, 4-6 s baad wanted. Barrier ke danda alag mesh hain aur sirf police ki car ke liye uthte hain (`gates`). `site()` police car ko raasta deta hai: sadak se gate tak, phir `src/nav.js` ke khane (5 m) par field me.
+- **Ladai** (`src/airfight.js`, `AirFight`): terminal ke log, jahaz ke yatri aur crew sab maar khaate, girte, bhaagte, chheekhte ya jhuk jaate hain; security pakadti hai. Jahaz me `actor.deck` = jahaz ki apni jagah me chalna, jahaz ke saath udna. Hawa me police ki car nahi aati; landing par darwaze par khadi hoti hai.
+- **Cockpit**: `flightDeck` in `aircabin.js`: band darwaza, laal batti, "CREW ONLY". Andar ka cockpit aur pilot hataye (dikhte hi nahi).
+- Test: `node tools/airport.cjs out%.jpg [case]` - 13 case, khiladi ki tarah khelta hai. Hall me step ka samay shaant 1.5-2 ms, bhagdad me 2-3 ms (computer par); phone ka fps nahi naapa.

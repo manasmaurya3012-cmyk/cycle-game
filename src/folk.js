@@ -123,7 +123,7 @@ export class Folk {
   }
   // ------- for those who are drawn on their own (actors, drivers)
   node(k) { const q = this.kinds[k]; return q.node ||= { isMesh: true, geometry: q.mid, userData: { joints: q.J, rig: this.rig, k } }; }
-  dress(mesh, k, hue) { const q = this.kinds[k], v = Math.min(3, hue * 4 | 0), hi = !!this.want(k), key = k * 8 + v * 2 + hi; if (mesh.userData.folk === key) return; mesh.userData.folk = key; mesh.geometry = hi ? q.near : q.mid; mesh.material = (this.ones ||= {})[key] ||= this.material(hi ? q.map : this.map, 'one', k * 4 + v); }
+  dress(mesh, k, hue, pal) { const q = this.kinds[k], v = Math.min(3, hue * 4 | 0), hi = !!this.want(k), row = pal ?? k * 4 + v, key = row * 100 + k * 2 + hi; if (mesh.userData.folk === key) return; mesh.userData.folk = key; mesh.geometry = hi ? q.near : q.mid; mesh.material = (this.ones ||= {})[key] ||= this.material(hi ? q.map : this.map, 'one', row); }
   // the same movements on ordinary bones. ph: 0..2 pi for two steps, amp: how much of a walk it is, run: 0..1
   bones(b, k, ph, w, run, act, t, gait) {
     let first = true; if (w < .995) { this.sample(act, t / this.clips[act].T, 1 - w, true); first = false; } if (w > .005 && run < .995) { this.sample(gait, ph / 6.28318, w * (1 - run), first); first = false; } if (run > .005) this.sample('run', ph / 6.28318, w * run, first); this.norm(); this.rig.forEach(([n], i) => b[n].quaternion.set(Q4[i * 4], Q4[i * 4 + 1], Q4[i * 4 + 2], Q4[i * 4 + 3]));

@@ -14,16 +14,16 @@ export class SeatMoves {
     if (this.a && this.a.t < this.a.T * .7) { this.next = k; return; } this.next = null; this.kind = where; this.a = { k, t: 0, ...T[k], s: this.n++ % 2 ? 'R' : 'L' }; this.fight.sounds.push('swing');
   }
   // the nearest person in front
-  find(max) {
-    const F = this.fight, b = F.me; let best = null, m = 1e9; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), see = (p, own) => { if (p.gone || p.st === 'down' || p.st === 'rise' || p.role === 'npc' && !p.foe || Math.abs((p.y || 0) - (b.y || 0)) > 1.3) return; const dx = p.x - b.x, dz = p.z - b.z, l = -(dx * c - dz * s), f = -(dx * s + dz * c), d = Math.hypot(l, f); if (d > max || f < .1 || Math.abs(l) > .7 || d > m) return; m = d; best = { p, own, dx: dx / (d || 1), dz: dz / (d || 1) }; };
+  find(max, near) {
+    const F = this.fight, b = F.me; let best = null, m = 1e9; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), see = (p, own) => { if (p.gone || p.st === 'down' || p.st === 'rise' || p.role === 'npc' && !p.foe || Math.abs((p.y || 0) - (b.y || 0)) > 1.3) return; const dx = p.x - b.x, dz = p.z - b.z, l = -(dx * c - dz * s), f = -(dx * s + dz * c), d = Math.hypot(l, f); if (near ? d > 1.2 || f < -.45 || f > .5 && Math.abs(l) < .5 || d > m : d > max || f < .1 || Math.abs(l) > .7 || d > m) return; m = d; best = { p, own, dx: dx / (d || 1), dz: dz / (d || 1) }; };
     for (const a of F.actors.list) see(a, null); for (const q of F.crowds()) for (const p of q.list) if (p.on || p.mesh) see(p, q); return best;
   }
   stop() { this.a = this.next = null; this.b = 0; this.hold = false; }
   update(dt) {
     this.b = ease(this.b, this.hold ? 1 : 0, 16, dt); if (this.b < .01 && !this.hold) this.b = 0; const A = this.a; if (!A) return; A.t += dt;
     if (!A.done && A.t >= A.hit) {
-      if (this.kind === 'near' || this.kind === 'swim' || A.k === 'duck') { A.done = 1; if (this.kind === 'swim') this.splash = true; }
-      else { const q = this.find(A.k === 'kick' ? 1.75 : 1.55); if (q) { A.done = 1; this.fight.strikeAt(q, A.d, q.dx, q.dz, A.k); } else if (A.t > A.hit + .14) A.done = 1; }
+      if (this.kind === 'near' && (A.k === 'kick' || !this.fight.me.cabin?.air) || this.kind === 'swim' || A.k === 'duck') { A.done = 1; if (this.kind === 'swim') this.splash = true; }
+      else { const q = this.find(A.k === 'kick' ? 1.75 : 1.55, this.kind === 'near'); if (q) { A.done = 1; this.fight.strikeAt(q, A.d, q.dx, q.dz, A.k); } else if (A.t > A.hit + .14) A.done = 1; }
     }
     if (A.t > A.T) { this.a = null; if (this.next) this.go(this.next, this.kind); }
   }
