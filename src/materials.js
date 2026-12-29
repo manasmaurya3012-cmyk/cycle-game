@@ -12,7 +12,7 @@ export const shared = {
   uFill: { value: 1 }, uTime: { value: 0 }, uWet: { value: .55 }, uNoise: { value: null }, uFogSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3() }, uFogK: { value: .0016 }, uFogCol: { value: new THREE.Color() },
   uCity: { value: null }, uCityBox: { value: new THREE.Vector4() }, uWl: { value: null }, uWn: { value: null }, uSunT: { value: new THREE.Color(.88, .90, .90) }, uSkyA: { value: new THREE.Color(.27, .285, .32) }, uGndA: { value: new THREE.Color(.20, .170, .135) },
   // set by sky.js: light from the sky against the golden hour, mirror strength, how far the lamps are on, share of lit windows, wet, below ground, how rough the sea is
-  uUnderC: { value: new THREE.Vector3(.46, .46, .44) },
+  uUnderC: { value: new THREE.Vector3(.46, .46, .44) }, uCab: { value: new THREE.Vector2(0, 0) }, uCabC: { value: new THREE.Vector3(.6, .6, .6) },      // on board of an aeroplane: is the player there, height of the floor; its light
   uAmbK: { value: new THREE.Color(1, 1, 1) }, uEnvK: { value: 1 }, uDay: { value: 1 }, uNight: { value: 0 }, uLit: { value: .5 }, uRain: { value: 0 }, uUnder: { value: 0 }, uSea: { value: .55 }, uLamp: { value: null }, uHp: { value: new THREE.Vector4() }, uHd: { value: new THREE.Vector3(0, -1, 0) }, uHc: { value: new THREE.Vector2(.979, .9945) }, uFire: { value: new THREE.Vector4() }, uHole: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e6, 0, 0)) },
 };
 
@@ -24,7 +24,7 @@ export const CITYLIGHT = `
   // by day the light is white: the evening gold that was baked into the old street and into the pictures of its surroundings is taken out. Nothing at night (uDay 0)
   vec3 whiteAmb(vec3 c){ return c*mix(vec3(1.), vec3(.93, 1., 1.03), uDay); } vec3 whiteEnv(vec3 c){ return c + uDay*.8*vec3(min(c.g - c.r, 0.), 0., max(c.g - c.b, 0.)); }
   vec4 cityAt(vec2 p){ return texture2D(uCity, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)); }
-  uniform sampler2D uLamp; uniform vec3 uAmbK; uniform float uNight, uUnder; uniform vec3 uUnderC;
+  uniform sampler2D uLamp; uniform vec3 uAmbK; uniform float uNight, uUnder; uniform vec3 uUnderC, uCabC; uniform vec2 uCab;
   vec3 lampAt(vec2 p){ vec3 l = texture2D(uLamp, (vec2(p.x, -p.y) - uCityBox.xy) / (uCityBox.zw - uCityBox.xy)).rgb; return l*l*3.; }
   // light of the street lamps, shops and screens at a spot
   // one lamp that lights what it falls on, the searchlight of a helicopter or the headlamp of a motorbike: where it is and how bright, where it points, how wide
@@ -47,7 +47,8 @@ const LIGHT = {
   city: `sunTint = uSunT; cityLight(vWp, inverseTransformDirection(normal, viewMatrix), bakedAmb, sunMask);`,
   dyn: `vec3 wn = inverseTransformDirection(normal, viewMatrix); vec2 ge = min(vec2(vWp.x-uGridBox.x, -vWp.z-uGridBox.y), vec2(uGridBox.z-vWp.x, uGridBox.w+vWp.z)); float gk = clamp(min(ge.x, ge.y)*.5, 0., 1.);
         sunTint = mix(uSunT, vec3(1.), gk); cityLight(vWp, wn, bakedAmb, sunMask); if (gk > 0.) { vec4 g0 = texture2D(uGrid, vec2((vWp.x-uGridBox.x)/(uGridBox.z-uGridBox.x), (-vWp.z-uGridBox.y)/(uGridBox.w-uGridBox.y)));
-        bakedAmb = mix(bakedAmb, whiteAmb(g0.rgb*g0.rgb*uGridR)*(.52+.48*wn.y), gk); sunMask = mix(sunMask, g0.a * castBy(cityAt(vWp.xz).a, vWp.y + .35), gk); }`,
+        bakedAmb = mix(bakedAmb, whiteAmb(g0.rgb*g0.rgb*uGridR)*(.52+.48*wn.y), gk); sunMask = mix(sunMask, g0.a * castBy(cityAt(vWp.xz).a, vWp.y + .35), gk); }
+        if (uCab.x > .5 && vWp.y > uCab.y && distance(vWp, cameraPosition) < 40.) { bakedAmb = uCabC*(.66 + .34*wn.y)/max(uAmbK, vec3(.02)); sunMask = 0.; }`,
 };
 
 // rain darkens and polishes whatever faces up

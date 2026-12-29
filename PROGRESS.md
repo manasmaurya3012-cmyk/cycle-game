@@ -1,8 +1,18 @@
 # Harbor City V: progress
 
-Last update: 28 December 2026.
+Last update: 29 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Airport, jahaz aur flights poore naye (29 Dec 2026) - HO GAYA
+- **Naksha (`src/airfield.js`):** runway, taxiway, terminal, gate, tower, hangar, baad aur barrier ke saare number yahin. `FLIGHTS` = roz ki 6 flight (raat wali bhi), `journey(gate, way)` = gate se gate tak ka poora raasta aur samay (pushback, taxi, runway par rukna, udna, utarna, parking). Raat ka raasta (`sea`) samundar ke upar lamba hai.
+- **Bahar (`src/airport.js`):** ghoomti chhat wala kaanch ka terminal, jet bridge, apron, peeli line, trucks, tower, baad, 2 barrier, light. Sirf rang alag-alag mesh me jude hue hain (kam draw call).
+- **Jahaz (`src/airliner.js` bahar, `src/aircabin.js` andar):** apna "Harbor Air" naam aur nishaan. Flap, spoiler, fold hone wale pahiye, ghoomte fan, blinking light, raat ko khidkiyan jalti hain. Cabin me seat, overhead bin, crew, cockpit; seat ki screen par flight ki jaankari.
+- **Terminal ke andar (`src/airhall.js`):** check-in, security, lounge, dukaan, food court, gate, baggage belt, departure board. Paas aane par banta hai, door jaane par hat jaata hai.
+- **Flights (`src/flights.js`):** sab kuch chalata hai: boarding ki line, darwaza, udaan, khidki wala camera, awaaz, board, guards (`watch`: chetavni, phir police star; runway par `escort` bahar le jaata hai), "Skip to landing" button. Agli flight tak samay aage badhane ke liye gate par "Wait".
+- **Drift show** (`dr`) ab jheel wale park ke gol concrete pad par hai (`PAD` in `airfield.js`), kyunki purani jagah baad ke andar aa gayi.
+- **Raasta badle to:** `tools/isles.py` (naksha), `tools/boats.mjs` (naav ke raaste), `tools/lots.cjs` (car park; ye poore sheher ke park dobara chunta hai, isliye sirf airport wale naye rakhe gaye).
+- **Dhyan:** guards ke liye player ka paidal ya gaadi me hona dono dekha jaata hai; `onField(x, y)` batata hai ki jagah baad ke andar hai ya nahi. Udta hua saamaan `userData.sea = 'air'` hai, warna `water.cjs` shikayat karega.
 
 ## Metro station aur train ka andar naya roop (28 Dec 2026) - HO GAYA
 - **Do hi haath:** user ko sirf lakdi ka ribbon (Midtown West) aur safed ribs (Arch Park) pasand hain. Ye dono `src/halls.js` me **jaise the waise hi** hain, inhe mat badalna. Baaki 8 ke purane theme (patang/plane, bageecha, lantern, rangeen kaanch, bulbule, sona, container, stadium block) hata diye.

@@ -17,6 +17,7 @@ for name, p in zip(['marina', 'park', 'port', 'city', 'beach', 'airport'], json.
     if name == 'marina': q = unary_union([q, box(-268, -2090, -140, -2050), af.scale(Point(-190, -2060).buffer(1), 85, 62), LineString([(66, -2050), (62, -2125)]).buffer(28)])      # the sketch is cut off here
     if name == 'city': q = q.union(Polygon([(100, 80), (150, 60), (158, -60), (158, -190), (120, -262), (60, -300), (60, 60)]).buffer(8))        # room for the shore road beside the old street
     if name == 'port': q = q.union(box(400, -1700, 520, -1240)).difference(box(200, -1760, 400, -1180))                         # a straight quay for the ships
+    if name == 'airport': q = unary_union([q, Polygon([(52, 1505), (84, 1462), (150, 1424), (222, 1384), (285, 1318), (900, 1300), (985, 1312), (1062, 1356), (1172, 1418), (1252, 1470), (1296, 1540), (1302, 1640), (1276, 1724), (1204, 1774), (900, 1782), (430, 1784), (130, 1772), (62, 1726), (34, 1640), (36, 1560)]).buffer(-30).buffer(30)])      # room for a runway of more than a kilometre
     L[name] = big(q.buffer(6).buffer(-12).buffer(6)).simplify(2.5)
 ISLE = ['beach', 'airport', 'city', 'port', 'park', 'marina']
 NEED = dict(beach=140, airport=130, city=150, port=150, park=110, marina=110); INSET = dict(beach=60, airport=42, city=42, port=42, park=36, marina=36)
@@ -37,7 +38,9 @@ LINES = {
 LINES['port'] = [l for l in LINES['port'] if not (l[0] == 0 and l[1] == -1330)]
 # places that keep streets and houses away: name -> polygon
 rc = lambda x, y, w, h: box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
-PLOT = dict(market=rc(992, -353, 108, 70), stadium=rc(1143, -262, 186, 206), yard=box(400, -1700, 763, -1116), wheel=Point(-598, -1292).buffer(44), lake=af.scale(Point(-850, -1120).buffer(1), 58, 44), field=box(250, 1356, 900, 1700))
+# the airfield (src/airport.js draws it): the paved floor of the terminal, what is concrete or tar, and grass for the rest
+FORE = box(431, 1356, 929, 1431.5); PAVED = unary_union([box(118, 1629, 1212, 1691), box(131, 1544, 1199, 1576), *[box(x - 17, 1560, x + 17, 1660) for x in (146, 500, 960, 1184)], box(300, 1431, 1010, 1560), box(300, 1300, 431, 1431), box(929, 1300, 1010, 1431)])
+PLOT = dict(market=rc(992, -353, 108, 70), stadium=rc(1143, -262, 186, 206), yard=box(400, -1700, 763, -1116), wheel=Point(-598, -1292).buffer(44), lake=af.scale(Point(-850, -1120).buffer(1), 58, 44), field=box(60, 1356, 1290, 1770))
 W_RING = 6.5
 BR = [  # name, island a, point on its ring, island b, point on its ring, half width, style
  ['sunehri', 'beach', (-700, 745), 'city', (-400, 745), 7.6, 'way'], ['udaan', 'city', (445, 990), 'airport', (445, 1300), 7.6, 'blue'], ['jyoti', 'city', (20, -394), 'port', (870, -394), 8.6, 'jyoti'],
@@ -189,7 +192,7 @@ for k in ISLE:
     hole = [kept] if k == 'city' else []; g = RINGP[k].difference(unary_union([road[k], corr_u, *hole])).buffer(-.05)
     for B in polys(soft(g)):
         if B.area < 60: continue
-        if k == 'airport' and B.area > 2e4: B = soft(B.intersection(box(200, 1100, 950, 1405)).difference(box(0, 1405, 2000, 3000)))            # the airfield itself stays flat
+        if k == 'airport' and B.area > 2e4: B = soft(B.intersection(FORE.union(box(0, 0, 2000, 1350))))            # the airfield itself stays flat
         for B in polys(B):
             put_slab(k, B); z = zone(k, B); lp = polys(B.buffer(-2.75).simplify(.5)); lp = rnd(max(lp, key=lambda q: q.area).exterior.coords[:-1]) if lp else None; bi = len(BLOCKS); BLOCKS.append([ISLE.index(k), z, rnd(B.simplify(.3).exterior.coords[:-1]), lp if B.area > 700 else None])
             if z in ('beach', 'marina', 'airport') and B.area > 300: PARKS.append([ISLE.index(k), [q for G in polys(soft(B.buffer(-5).difference(unary_union([taken, *[box(x - 24, y - 24, x + 24, y + 24) for x, y in [(-975, 639), (-746, 978), (640, 1330), (-138, -1699)]], corr_u.buffer(4), *([box(0, 1346, 2000, 1500)] if k == 'airport' else [])])), 2).simplify(.4)) if G.area > 40 for q in convex(G)]])
@@ -213,7 +216,14 @@ for k in ISLE:
                         if lv < 1 and z != 'shed' and inn.intersects(q): mx, my = (a + c) / 2, (b + d) / 2; todo += [(a, b, mx, my, lv + 1), (mx, b, c, my, lv + 1), (a, my, mx, d, lv + 1), (mx, my, c, d, lv + 1)]; continue
                         p = Point((a + c) / 2, (b + d) / 2)
                         if inn.contains(p.buffer(2.2)): TREES.append([p.x, p.y, U(.8, 1.2), 0])
-AIR = [ISLE.index('airport'), [q for G in polys(RINGP['airport'].buffer(-W_RING - 3).difference(unary_union([LineString([(300, 1567.7), (830, 1432.3)]).buffer(40, cap_style='square'), box(0, 0, 2000, 1450)])).buffer(-1).buffer(1).simplify(.6)) for q in convex(G)], 1]; PARKS.append(AIR)
+AIR = [ISLE.index('airport'), [q for G in polys(RINGP['airport'].buffer(-W_RING - 6).difference(unary_union([PAVED, FORE.buffer(3), box(431, 0, 929, 1450)])).buffer(-1.5).buffer(1.5).simplify(.4)) for q in convex(G)], 1]; PARKS.append(AIR)
+# the fence round the airfield: lines of points, with two openings for the barrier gates
+g = RINGP['airport'].buffer(-W_RING - 4.5, join_style='mitre').intersection(box(0, 1370, 2000, 3000)).difference(unary_union([box(446, 1300, 924, 1405), box(930, 1300, 936, 1300.1)])); g = big(g).simplify(.5)
+FENCE = []
+for a, b in zip(list(g.exterior.coords), list(g.exterior.coords)[1:]):
+    s = LineString([a, b])
+    if abs(a[1] - 1405) < .01 and abs(b[1] - 1405) < .01: continue        # the terminal closes this side
+    for q in getattr(s.difference(unary_union([box(398.5, 1369, 411.5, 1371), box(938, 1369, 951, 1371)])), 'geoms', [s.difference(unary_union([box(398.5, 1369, 411.5, 1371), box(938, 1369, 951, 1371)]))]): FENCE.append(rnd(q.coords))
 # the shore: pavement between the shore road and the sea
 SANDW = 42
 OPEN = [(586, 494), (487, -950), (156, -1528), (140, -1554), (-188, -550), (-598, -1292)]      # heliport, viewing tower, lighthouse, terrace, wheel: paved around
@@ -254,7 +264,7 @@ N2 = [[round(n[0], 2), round(n[1], 2), n[2], n[3], n[4] or 0, n[5], n[6]] for n 
 def firm(l):      # behind the sand; where the beach bends sharply the shore road keeps its ground
     r = unary_union([LineString([N2[e[0]][:2], N2[e[1]][:2]]).buffer(e[2] + 2.6) for e in E2 if e[4] == 1 and l.contains(Point(N2[e[0]][:2]))])
     g = big(l.buffer(-SANDW - .6)).union(r); return Polygon(big(g).exterior).simplify(.3)
-open(HERE + '/../src/isles.js', 'w').write('// The six islands as data, written by tools/isles.py from the outlines in design/islands. Do not edit by hand. Metres, x east, y north.\n// NODES: x, y, half width of the north-south street, of the east-west street, [i, j] of the old plan or 0, 1 on the shore road (2: only a bend), traffic light\n// DRY: the part of each island that is flat ground (all of it, but not the sand of the beach)\n// EDGES: from, to, half width, 1 north-south 0 east-west 2 slanting, 1 shore road (2 + n: bridge n)\n' + ''.join(f'export const {n} = {J(v)};\n' for n, v in [('NAMES', ISLE), ('COAST', COAST), ('DRY', [rnd((L[k] if k != 'beach' else firm(L[k])).exterior.coords[:-1]) for k in ISLE]), ('NODES', N2), ('EDGES', E2), ('DECKS', DECK), ('CUT', [[round(v, 2) for v in r] for r in CUT]), ('SLABS', SLABS), ('BLOCKS', BLOCKS), ('LOTS', LOTS), ('LAWNS', PARKS), ('TREES', [[round(v, 2) for v in t] for t in TREES]), ('SHORE', SHORE)]))
+open(HERE + '/../src/isles.js', 'w').write('// The six islands as data, written by tools/isles.py from the outlines in design/islands. Do not edit by hand. Metres, x east, y north.\n// NODES: x, y, half width of the north-south street, of the east-west street, [i, j] of the old plan or 0, 1 on the shore road (2: only a bend), traffic light\n// FENCE: the fence of the airfield, straight pieces\n// DRY: the part of each island that is flat ground (all of it, but not the sand of the beach)\n// EDGES: from, to, half width, 1 north-south 0 east-west 2 slanting, 1 shore road (2 + n: bridge n)\n' + ''.join(f'export const {n} = {J(v)};\n' for n, v in [('NAMES', ISLE), ('COAST', COAST), ('DRY', [rnd((L[k] if k != 'beach' else firm(L[k])).exterior.coords[:-1]) for k in ISLE]), ('NODES', N2), ('EDGES', E2), ('DECKS', DECK), ('CUT', [[round(v, 2) for v in r] for r in CUT]), ('SLABS', SLABS), ('BLOCKS', BLOCKS), ('LOTS', LOTS), ('LAWNS', PARKS), ('TREES', [[round(v, 2) for v in t] for t in TREES]), ('SHORE', SHORE), ('FENCE', FENCE)]))
 print({k: round(L[k].area / 1e6, 2) for k in ISLE}, 'nodes', len(NODES), 'reached', len(seen), 'edges', len(EDGES), 'slabs', len(SLABS), 'blocks', len(BLOCKS), 'lots', len(LOTS), 'trees', len(TREES), 'cut', len(CUT), 'kept', len(KEEP), 'bytes', os.path.getsize(HERE + '/../src/isles.js'))
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw

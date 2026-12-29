@@ -1,6 +1,7 @@
 // What stands on the six islands outside the first city, as data: beach houses, the airport, the south of the city, the port with its business towers, the park with the wheel, the marina with the lighthouse.
 // The streets, blocks and lots come from isles.js; bayview.js and places.js turn all this into shapes. Metres, x east, y north, like the plan.
 import { SLABS, BLOCKS, LOTS, LAWNS, TREES, SHORE } from './isles.js';
+import { AIRTREES, AIRLAWNS, PAD } from './airfield.js';
 import { isle, dist, DOCKS, PIER, LIGHT } from './coast.js';
 export const WHEEL = { x: -598, y: -1292, r: 50, h: 58 }, TERRACE = { x: 0, y: 0 }, EYE = { x: 487, y: -950, h: 118, r: 9 }, LAKE = { x: -850, y: -1120, a: 58, b: 44 }, HELI = { x: 586, y: 494 };
 export function build(P, H) {
@@ -38,8 +39,9 @@ export function build(P, H) {
   // ================= beach
   const p = PIER, prom = (y) => { let x = -1040; while (dist(x, y) > 47) x -= .5; return x; }; place('beach', 'Sunset Beach', prom(780), 780, { yaw: Math.PI / 2 }); place('pier', 'Lantern Pier', p.x + 6, p.y, { yaw: Math.PI / 2 }); P.clear.push([p.x + 4, p.y, 14]); for (const y of [664, 680, 722, 738, 800, 850, 905]) P.stalls.push([prom(y) + 1.5, y, -Math.PI / 2, (y * .37) % 1]);
   // ================= airport: the hall looks south to the street, the aeroplanes stand behind it
-  P.airport = { x: 610, y: 1387, a: -Math.PI / 2, hall: [-15, -90, 15, 90], run: [330, 1560, 800, 1440, 22.5], tower: [-27, -104] }; place('airport', 'Harbor City Airport', 610, 1361, { yaw: Math.PI }); place('parking', 'Airport Parking', 735, 1364, { yaw: Math.PI });
+  P.airport = { x: 510, y: 1370 }; place('airport', 'Harbor City Airport', 510, 1366, { yaw: Math.PI }); place('parking', 'Airport Parking', 735, 1364, { yaw: Math.PI });
   { for (const [ax, bx] of [[712, 792], [430, 508]]) for (const y of [1370, 1386]) for (let a = ax; a < bx; a += 3.1) if (R() < .4) { R(); R(); } }
+  AIRTREES.forEach(([x, y, s, p], i) => p ? B.palms.push([x, y, s, i * 2.4]) : P.trees.push([x, y, i % 3, s, (i * .37) % 1])); for (const r of AIRLAWNS) P.lawns.push({ pts: round(...r, 4) });
   // ================= city: a heliport on the east shore, the roof terrace in the south, floating jetties
   place('heli', 'City Heliport', HELI.x, HELI.y, {}); P.clear.push([HELI.x, HELI.y, 13]);
   { const r = [-206, -548, -170, -516]; claim(...r); const b = block(...r, 'whitehousing', 31, 'lobby', { tank: false, terrace: 1, glow: 1.3, e: [1, 1, 1, 1], tint: [1, 1, 1] }); Object.assign(TERRACE, { h: b.tiers[0].h, x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2, r }); B.terrace = TERRACE; place('square', 'Sanjh Terrace', TERRACE.x, r[1] - 2, { yaw: Math.PI }); }
@@ -52,7 +54,7 @@ export function build(P, H) {
   for (let y = -1660; y < -1150; y += 74) B.lit.push([468, y, 34], [738, y, 34]); for (let x = 538; x < 720; x += 66) for (const y of [-1598, -1430, -1262]) B.lit.push([x, y, 34]);
   { const road = (x, y) => P.edges.some((e) => { const a = P.nodes[e.a], b = P.nodes[e.b], u = Math.max(0, Math.min(e.l, (x - a.x) * e.ux + (y - a.y) * e.uy)); return Math.hypot(x - a.x - e.ux * u, y - a.y - e.uy * u) < e.w + 2.5; }); B.lit = B.lit.filter(([x, y]) => !road(x, y)); B.heaps = B.heaps.filter(([x, y, w, l]) => ![[-w, -l], [w, -l], [-w, l], [w, l], [0, -l], [0, l]].some(([a, b]) => road(x + a, y + b))); B.rtg = B.rtg.filter(([x, y]) => B.heaps.some((h) => h[0] === x && Math.abs(h[1] - y) < 16)); }
   // ================= the park: wheel, lake, boats
-  place('square', 'Rangoli Wheel', WHEEL.x, WHEEL.y + 40, { yaw: Math.PI }); P.clear.push([WHEEL.x, WHEEL.y, 40]); P.lake = LAKE; place('square', 'Lotus Lake', LAKE.x + LAKE.a + 5, LAKE.y, { yaw: Math.PI / 2 }); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; palm(WHEEL.x + Math.cos(a) * 37, WHEEL.y + Math.sin(a) * 37); } for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; P.lamps.push([LAKE.x + Math.cos(a) * (LAKE.a + 4), LAKE.y + Math.sin(a) * (LAKE.b + 4)]); P.props.push(['bench', LAKE.x + Math.cos(a + .2) * (LAKE.a + 4), LAKE.y + Math.sin(a + .2) * (LAKE.b + 4), a + .2 - Math.PI / 2]); } for (let k = 0; k < 5; k++) P.stalls.push([WHEEL.x - 26 + k * 13, WHEEL.y + 47, Math.PI, (k * .31 + .1) % 1]); P.clear.push([LAKE.x - 14, LAKE.y, LAKE.b + 2], [LAKE.x + 14, LAKE.y, LAKE.b + 2]);
+  place('square', 'Rangoli Wheel', WHEEL.x, WHEEL.y + 40, { yaw: Math.PI }); P.clear.push([WHEEL.x, WHEEL.y, 40], [PAD.x, PAD.y, PAD.r + 14]); P.lake = LAKE; place('square', 'Lotus Lake', LAKE.x + LAKE.a + 5, LAKE.y, { yaw: Math.PI / 2 }); for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283; palm(WHEEL.x + Math.cos(a) * 37, WHEEL.y + Math.sin(a) * 37); } for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; P.lamps.push([LAKE.x + Math.cos(a) * (LAKE.a + 4), LAKE.y + Math.sin(a) * (LAKE.b + 4)]); P.props.push(['bench', LAKE.x + Math.cos(a + .2) * (LAKE.a + 4), LAKE.y + Math.sin(a + .2) * (LAKE.b + 4), a + .2 - Math.PI / 2]); } for (let k = 0; k < 5; k++) P.stalls.push([WHEEL.x - 26 + k * 13, WHEEL.y + 47, Math.PI, (k * .31 + .1) % 1]); P.clear.push([LAKE.x - 14, LAKE.y, LAKE.b + 2], [LAKE.x + 14, LAKE.y, LAKE.b + 2]);
   // ================= the marina and its lighthouse on the long arm
   place('marina', 'Motia Marina', DOCKS[1].x + 12, DOCKS[1].y, { yaw: Math.PI / 2 }); place('square', 'Diya Lighthouse', LIGHT.x - 16, LIGHT.y - 26, { yaw: -Math.PI / 4 }); P.clear.push([LIGHT.x, LIGHT.y, 11], ...DOCKS.map((d) => [d.x - d.ux * 4, d.y - d.uy * 4, 5]));
   // big screens round the junction of the third avenue and the seventh street
