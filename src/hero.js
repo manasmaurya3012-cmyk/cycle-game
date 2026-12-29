@@ -46,7 +46,8 @@ export class Hero {
   }
   see(on) { this.mesh.visible = on; }
   // seen by nobody, but the shadow stays on the ground
-  ghost(on) { if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
+  // while he strikes, his own arms and legs can be seen from inside as well, only the head is left out. own false: not on the cycle, where the eye is behind his neck
+  ghost(on, own = true) { const peek = !!on && own && !!this.act; if (peek !== !!this.peek) { this.peek = peek; this.cut.value = peek ? .30 : 0; this.hair.visible = !peek && !this.bald; } if (peek) on = false; if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
   // things carried in the hand are only there on foot
   carry(on) { for (const o of this.parts) if (o.userData.held) o.visible = on; }
   // ---- body parts
@@ -78,6 +79,7 @@ export class Hero {
   // ---- fades from whatever was shown before
   blendFrom(sec = .25) { this.old.copy(this.shown || this.p); this.fade = this.fadeT = sec; }
   apply(dt = 0) {
+    this.extra?.(this);
     let p = this.p; if (this.fade > 0) { this.fade -= dt; const k = sm(0, 1, 1 - Math.max(0, this.fade) / this.fadeT); p = this.p2.copy(this.old).mix(this.p, k); } this.shown = p; const g = p.g; this.names.forEach((n, i) => { const b = this.b[n], q = this.par[i]; if (q < 0) b.quaternion.copy(g[i]); else b.quaternion.copy(g[q]).invert().multiply(g[i]); }); this.b.hips.position.copy(p.hip);
     if (this.sk) for (const s of ['L', 'R']) { const a = this.L[s].ax, h = this.b['hand' + s].quaternion, d = h.x * a.x + h.y * a.y + h.z * a.z, k = h.w < 0 ? -1 : 1; this.b['ftw' + s].quaternion.set(a.x * d * k, a.y * d * k, a.z * d * k, Math.abs(h.w) + 1e-6).normalize().slerp(QA.identity(), .5); }
   }

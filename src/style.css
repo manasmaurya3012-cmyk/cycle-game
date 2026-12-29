@@ -162,7 +162,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;hei
 /* under the thumbs */
 .ride #stick,.drive #stick,.fly #stick,.mount #stick,.boat #stick{display:none}.walk #jump,.ride .b,.drive .b,.boat .b{display:grid}#bL,#bR{--k:clamp(58px,18cqh,84px)}#bR,#bB,#punch{--c:1}#bB{--c:1}#bN{--w:1}#bW{--c:1;--w:1}#bD{--c:2}#kick{--c:1;--w:1}#block{--c:2}#duck{--c:2;--w:1}.ride #bD,.ride #bN,.drive #bD,.drive #bN,.boat #bD,.boat #bN{display:none}.boost.ride #bN,.boost.drive #bN,.slide.drive #bD{display:grid}
 .heli #bP,.heli #bB{display:grid}.heli #bP{--w:1}.heli #bB{--c:0}
-.walk.brawl .f{display:grid}.walk.wet #jump,.walk.wet .f,.walk.sat #jump,.walk.sat .f{display:none}
+/* the punch is always there; the other three come with it. In a vehicle they stand beside the pedals */
+#punch,.brawl .f{display:grid}.fly #punch,.fly .f{display:none}.brawl .f:not(#punch) svg{animation:more .22s var(--pop) backwards}@keyframes more{from{transform:scale(.3);opacity:0}}.ride #punch,.boat #punch{--c:2;--w:0}.ride #kick,.boat #kick{--c:2;--w:1}.ride #block,.boat #block{--c:3;--w:0}.ride #duck,.boat #duck{--c:3;--w:1}.drive #punch{--c:2;--w:1}.drive #kick{--c:3;--w:1}.drive #block{--c:3;--w:0}.drive #duck{--c:2;--w:2}
+.walk.wet #jump,.walk.sat #jump{display:none}
 #act{display:grid;--w:1}#act.out{--k:41px;--g:9px;--w:0;--oy:calc(62px + (var(--k) - var(--s))/2);bottom:auto;top:var(--oy);translate:clamp(calc(var(--ox) + var(--s) - 100cqw),calc(var(--dx)*1cqh),var(--ox)) clamp(calc(0px - var(--oy)),calc(var(--dy)*1cqh),calc(100cqh - var(--oy) - var(--s)))}
 #act.out svg{width:70%;height:70%}
 /* how much nitro is left: the flame is full up to there, and faint above */

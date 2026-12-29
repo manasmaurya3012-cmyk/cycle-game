@@ -4,6 +4,14 @@ Last update: 29 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Punch button hamesha (29 Dec 2026) - HO GAYA
+- `#punch` ab har jagah dikhta hai (paidal, seat, paani, train, jahaz, har gaadi). Tap par kick, block, duck bhi aate hain (`brawl` class), 4 second istemaal na ho to chale jaate hain (`moreT`, main.js). Aas-paas aadmi hone wali purani shart (`foe`) hat gayi.
+- `Fight.press()` tay karta hai: pairon par khade ho to purani ladai, baaki har jagah `src/seatmoves.js` (sirf haath, pair, kamar; steering, raftaar, seat ko nahi chhuta). Bike/cycle: bagal me maarta hai aur paas khade aadmi ko lagta hai. Gaadi, boat, heli: dashboard aur farsh par. Jahaz/stadium ki seat: chhota vaar.
+- Eye view me vaar ke waqt apne haath dikhte hain (`hero.act`, `hero.peek`), cycle ko chhodkar.
+- Edit screen me chaaron button har layout me hain.
+- Test: `node tools/punch.cjs out%.jpg land|port [foot,cycle,moto,car,bus,boat,heli,bench,swim,train,plane]`.
+- Pehle se: tairte waqt player bahar ke camera me nahi dikhta (camera uski aankh par aa jaata hai). Theek karna baaki.
+
 ## Button edit screen (29 Dec 2026) - HO GAYA
 - `src/controls.js`: tabs hat gaye. Edit screen sirf usi cheez ke button dikhata hai jo player abhi kar raha hai. Alag-alag layout: `walk, cycle, ride` (bike, scooter), `drive` (car), `big` (6 ton se bhaari: bus, truck), `boat, heli`. Cycle jab tak badli nahi, bike ka layout leti hai; bus, car ka (`FROM`). Purani saanjhi list `all` (upar ki line) har layout me copy ho jaati hai.
 - FPS (`#fps`) aur speed (`#speed`) ab class `meter` hain: hilana, 70-200 % size, reset, save sab button jaisa.
