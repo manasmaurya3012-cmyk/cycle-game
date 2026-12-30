@@ -2,7 +2,7 @@
 
 Last update: 30 December 2026.
 
-**Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+**Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi live link khud update hota hai (Cloudflare): https://harbor-city-v.manas-play.workers.dev/ . Cloudflare sirf `index.html`, `assets`, `src` aur `vendor` copy karta hai, isliye game ki koi file inke bahar mat rakhna. User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
 ## Ladai har jagah: ek hi hit system (30 Dec 2026) - HO GAYA
 - **Asli wajah**: mukka sirf un logon ko dekhta tha jin par `on` ya `mesh` nishan tha. Shuru wali sadak ke log (`src/peds.js`) par dono nahi the, isliye 8 me se 0 ko lagta tha. Stadium, metro aur train ke log is list me the hi nahi (`role: 'npc'`).
