@@ -20,7 +20,7 @@ export class Crowd {
     this.world = world; this.ways = this.fine(ways); const L = this.len = 300, Y0 = this.y0 = -8;
     for (const side of [-1, 1]) { let y = 4 + rnd() * 6; while (y < 292) { const m = rnd() < .35 ? 2 : 1, v = 1.12 + rnd() * .2; for (let j = 0; j < m; j++) put({ side, s: y, off: m > 1 ? (j ? .29 : -.29) : (rnd() - .5) * .3, pair: m > 1 ? j : -1, v, dir: side, still: false }); if (m > 1) { const [a, b] = this.list.slice(-2); a.mate = b; b.mate = a; } y += 9 + rnd() * 11; } }
     for (const [side, y] of stands) { const a = this.spot(side * 5.42, -y), b = this.spot(side * 5.6, -(y + .85)); if (a) put({ side, x: a[0], z: a[1], still: true, yaw: Math.PI + side * .5 }); if (b && rnd() < .75 && b && (!a || Math.hypot(a[0] - b[0], a[1] - b[1]) > .62)) { put({ side, x: b[0], z: b[1], still: true, yaw: side * -.35 }); if (a) { const [p, q] = this.list.slice(-2); p.act = 'talk_a'; q.act = 'talk_b'; q.seed = p.seed; p.yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); q.yaw = Math.atan2(a[0] - b[0], a[1] - b[1]); } } else if (a && rnd() < .5) Object.assign(this.list.at(-1), { act: rnd() < .5 ? 'text' : 'phone2', tool: 'phone' }); }
-    for (const p of this.list) { p.kind = 'person'; p.r = .25; p.dx = p.dz = p.sx = p.sz = 0; p.sp = p.still ? 0 : p.v; p.shove = (m, v, c) => { p.sx -= c.nx * Math.min(2.2, .6 + v * .5); p.sz -= c.nz * Math.min(2.2, .6 + v * .5); p.wait = .9; }; if (!p.still) { this.place(p); } p.hx0 = p.x; p.hz0 = p.z; world.add(p); }
+    for (const p of this.list) { p.kind = 'person'; p.r = .25; p.dx = p.dz = p.sx = p.sz = 0; p.sp = p.still ? 0 : p.v; p.shove = (m, v, c) => { p.sx -= c.nx * Math.min(2.2, .6 + v * .5); p.sz -= c.nz * Math.min(2.2, .6 + v * .5); p.wait = .9; }; if (!p.still) { this.place(p); } p.hx0 = p.x; p.hz0 = p.z; world.add(p); p.own = this; }
     // two walkers who start too close are spread out
     for (const p of this.list) if (!p.still) for (let i = 0; i < 40 && this.list.some((q) => q !== p && Math.hypot(q.x - p.x, q.z - p.z) < q !== p.mate && 1.3); i++) for (const o of [p, p.mate]) if (o) { o.s += .3; this.place(o); }
   }
@@ -51,7 +51,7 @@ export class Crowd {
       if (md < (me.wide ? 9 + Math.abs(me.v) : 7)) {
         const s = Math.sin(me.yaw), c = Math.cos(me.yaw), along = -(mx * s + mz * c), side = mx * c - mz * s, sg = side === 0 ? p.side : Math.sign(side), want = (me.wide || .82) - Math.abs(side);
         const coming = me.v > .4 && along > -.6 && along < 1.4 + (me.wide ? me.hz : 0) + me.v * 1.0, back = me.v < -.1 && along < .6 && along > -2.2, block = !p.still && along > -1 && along < 1.4 && (p.z - me.z) * p.dir > -.3 && (p.z - me.z) * p.dir < 2.4;
-        if (want > 0 && (coming || back || block)) { const k = Math.min(1, want * 3) * (coming ? (me.wide ? 2.6 : 1.9) : 1.1); ax = c * sg * k; az = -s * sg * k; p.alarm = coming && md < 3 ? 1 : p.alarm || 0; if (md < 1.5 && (coming || back)) { go = 0; p.stop = true; } }
+        if (want > 0 && !me.fight?.atk && (coming || back || block)) { const k = Math.min(1, want * 3) * (coming ? (me.wide ? 2.6 : 1.9) : 1.1); ax = c * sg * k; az = -s * sg * k; p.alarm = coming && md < 3 ? 1 : p.alarm || 0; if (md < 1.5 && (coming || back)) { go = 0; p.stop = true; } }
       }
       p.alarm = Math.max(0, (p.alarm || 0) - dt * 1.5); p.sx = p.sx * Math.exp(-dt * 5); p.sz *= Math.exp(-dt * 5);
       const X0 = p.x, Z0 = p.z; p.sp += (go - p.sp) * Math.min(1, dt * 6);

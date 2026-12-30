@@ -6,6 +6,7 @@ import { bake } from './materials.js';
 import { Pool } from './pools.js';
 import { quality } from './quality.js';
 import { Build } from './build.js';
+import { LOOSE } from './reach.js';
 import { TOWN, WORK, COPS, GUARD, PILOT, CABIN, SHOP, MEDIC, FOOT, CRIC, WOMEN, OLD, HEAVY, FACE, ID, NV } from './kinds.js';
 export { TOWN, WORK, COPS, GUARD, PILOT, CABIN, SHOP, MEDIC, FOOT, CRIC, WOMEN, OLD, HEAVY, FACE, ID };
 export const POLICE = new Set([...COPS, ...GUARD]), SPORT = new Set([ID.runner, ID.gym, ID.m10]);
@@ -24,6 +25,7 @@ const mulTo = (o, k, a, i, b, j) => { const ax = a[i], ay = a[i + 1], az = a[i +
 const HALF = new THREE.Quaternion(0, 1, 0, 0), RQ = new Float32Array(4), TQ = new Float32Array(4), TR = new Float32Array(4), at3 = [0, 0, 0], spin = (q, i, x, y, z) => { const X = q[i], Y = q[i + 1], Z = q[i + 2], W = q[i + 3], a = Y * z - Z * y + W * x, b = Z * x - X * z + W * y, c = X * y - Y * x + W * z; at3[0] = x + 2 * (Y * c - Z * b); at3[1] = y + 2 * (Z * a - X * c); at3[2] = z + 2 * (X * b - Y * a); return at3; };
 export class Folk {
   // D: { json, bin, map, clips: json, moves: bin }, get(k): fetches { bin, map } of the nearest level
+  met = []; metN = 0;
   constructor(scene, D, kit, get) {
     Object.assign(this, { scene, get, map: D.map }); const J = D.json, rig = this.rig = J.rig; this.pa = rig.map((r) => rig.findIndex((q) => q[0] === r[1])); this.ix = Object.fromEntries(rig.map((r, i) => [r[0], i])); this.busy = 0; this.t = 0; ARMS = ['uarmL', 'farmL', 'handL', 'uarmR', 'farmR', 'handR', 'neck', 'head'].map((n) => this.ix[n]); TRUNK = ARMS.concat(this.ix.spine, this.ix.chest);
     const c = new Int16Array(D.moves), w = D.clips.w; this.clips = {}; for (const n in D.clips.clips) { const o = D.clips.clips[n]; this.clips[n] = { ...o, name: n, d: c.subarray(o.at * w, (o.at + o.n) * w), w }; }
@@ -102,11 +104,16 @@ export class Folk {
   }
   // where a hand is, in the space of the figure whose bones were worked out last
   hand(s, v) { return this.palm(s, v); }
-  begin(dt) { this.t += dt; this.n = (this.n || 0) + 1; this.dirty = false; for (const k of this.kinds) { k.dl = k.dm; k.dm = 1e9; } for (const k of this.loaded) if (k.state === 2) { k.pool.begin(); k.hi.begin(); } this.far.begin(); for (const k in this.tools) this.tools[k].begin(); }
+  // everybody drawn within 45 m is known to the player's fists (reach.js). own: the place he belongs to; live: he moves with something, his own x, y, z count
+  meet(p, own, x, y, z, yaw, d, live = false) { if (d > 45) return; const m = this.met[this.metN] ||= {}; this.metN++; m.p = p; m.own = own || LOOSE; m.x = x; m.y = y; m.z = z; m.yaw = yaw; m.live = live; }
+  // taken away by the player's fists: false until the full person has gone and nobody looks closely
+  back(p, d) { const w = p.hid.who; if (w && !w.gone || d < 24) return false; p.hid = null; return true; }
+  begin(dt) { this.metN = 0; this.t += dt; this.n = (this.n || 0) + 1; this.dirty = false; for (const k of this.kinds) { k.dl = k.dm; k.dm = 1e9; } for (const k of this.loaded) if (k.state === 2) { k.pool.begin(); k.hi.begin(); } this.far.begin(); for (const k in this.tools) this.tools[k].begin(); }
   look(k, h) { return k * NV + Math.min(NV - 1, h * NV | 0); }
   // draws p at (x, y, z), d metres from the camera
   put(p, x, y, z, yaw, d, dt) {
-    if (p.row === undefined) { if (!this.free.length) return; p.row = this.free.pop(); p.pt = 9; } p.seen = this.n; const k = p.k, K = this.kinds[k], lod = quality.tier.lod, n = 4 + 6 * lod, m = 11 + 19 * lod; p.pt += dt; if (p.t === undefined) { p.t = 0; }
+    if (p.hid && !this.back(p, d)) { this.leave(p); return; }
+    if (p.row === undefined) { if (!this.free.length) return; p.row = this.free.pop(); p.pt = 9; } p.seen = this.n; if (p.own !== false) this.meet(p.whole || p, p.own, x, y, z, yaw, d); const k = p.k, K = this.kinds[k], lod = quality.tier.lod, n = 4 + 6 * lod, m = 11 + 19 * lod; p.pt += dt; if (p.t === undefined) { p.t = 0; }
     if (d < 20 || p.pt > (d < 40 ? .030 : .060)) { const e = Math.min(.1, p.pt); p.pt = 0; if (p.fd > 0) p.fd = Math.max(0, p.fd - e / (/^sit/.test(p.act + p.old) ? .85 : .40)); p.uw = clamp((p.uw || 0) + (p.up || p.tool === 'cane' && p.act[0] !== 's' ? e : -e) * 3.4); this.stance(p); this.solve(k, p.row * NB * 8); this.dirty = true; if (p.tool && d < 45) this.hold_(p); }
     M4.compose(V.set(x, y, z), QT.setFromAxisAngle(UP, yaw), S1.setScalar(p.sc || 1)); if (this.tilt) M4.premultiply(this.tilt); const e = M4.elements, v = p.pal ?? this.look(k, p.hue); if (d < m + 10) this.want(k, d); if (d < n && K.hi && K.hi.n < K.hi.cap) K.hi.put(e, 0, p.row, v, k, 0); else if (d < m && K.pool && K.pool.n < K.pool.cap) K.pool.put(e, 0, p.row, v, k, 0); else this.far.put(e, 0, p.row, v, k, 0);
     if (p.tool && p.grip && d < 45 && !p.lay) { M5.multiplyMatrices(M4, p.grip); this.tools[p.tool].put(M5.elements, 0, 0, 0, 0, 0); }

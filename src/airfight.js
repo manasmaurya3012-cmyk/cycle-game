@@ -21,7 +21,8 @@ export class AirFight {
     this.hall = { list: F.hall.folk, take: (f) => this.takeHall(f) }; this.line = { list: [], take: (q) => { q.gone = 1; q.on = false; this.G.folk.leave(q.p); return { k: q.p.k, hue: q.p.hue, sc: q.p.sc, x: q.x, z: q.z, y: q.y, yaw: q.yaw }; } }; const own = this; this.cab = { get list() { const p = own.F.mine; return p ? [...(p.list || []), ...own.crew] : []; }, take: (e) => this.takeCabin(e) };
     this.feet = new Nav(F.port.W, { x0: 440, y0: 1345.4, nx: 490, ny: 86, s: 1, r: .28, y: .15, skip: (q) => q.door }); this.lean = new THREE.Matrix4(); this.qt = new THREE.Quaternion();
   }
-  crowds() { const F = this.F, p = F.mine; /* the aeroplane has moved on since they were drawn */ if (p) { const o = p.L.o, y = o.h + SILL; for (const e of p.list || []) if (e.on) { F.world(o, [e.q.x, e.q.z], e); e.y = y; } for (const e of this.crew) if (e.on && e.l) { F.world(o, e.l, e); e.y = y; } } return p ? [this.cab] : F.guard.zone === 'hall' ? [this.hall, this.line] : [F.guard.crowd]; }
+  // the aeroplane has moved on since they were drawn
+  fresh() { const F = this.F, p = F.mine; if (p) { const o = p.L.o, y = o.h + SILL; for (const e of p.list || []) if (e.on) { F.world(o, [e.q.x, e.q.z], e); e.y = y; } for (const e of this.crew) if (e.on && e.l) { F.world(o, e.l, e); e.y = y; } } }
   after(t, fn) { this.jobs.push({ t, fn }); }
   // ---------------------------------------------------------------- figures of the crowd that become full persons
   takeHall(f) { this.keep(f); f.gone = 1; f.on = false; this.G.folk.leave(f.p); let x = f.x, z = f.z; if (f.seat) { x += Math.sin(f.yaw) * .55; z += Math.cos(f.yaw) * .55; } const o = { k: f.p.k, hue: f.p.hue, sc: f.p.sc, x, z, y: FL, yaw: f.yaw, pal: f.p.pal, from: f }; return f.job === 'sec' ? { ...o, role: 'cop', own: 1, hp: 70, dmg: 8 } : o; }
@@ -33,7 +34,7 @@ export class AirFight {
   }
   // ---------------------------------------------------------------- a blow has landed. true: dealt with here, not in the street
   hit(a, r, fresh, n) {
-    const G = this.G, L = G.law, p = a.deck, hall = !p && a.y < 7 && (terminal(a.x, -a.z) || this.F.guard.zone === 'hall'); if (!p && !hall) return false; const first = !(this.hot > 0), K = G.fight.atk?.k || G.fight.seat.a?.k; this.hot = 26;
+    const G = this.G, L = G.law, p = a.deck?.train ? null : a.deck, hall = !p && a.y < 7 && (terminal(a.x, -a.z) || this.F.guard.zone === 'hall'); if (!p && !hall) return false; const first = !(this.hot > 0), K = G.fight.atk?.k || G.fight.seat.a?.k; this.hot = 26;
     // a kick, a hook or a blow when somebody is already weak takes him off his feet
     if (r === 'hit' && a.role !== 'cop' && a.st !== 'down' && (K === 'kick' ? R() < .6 : K === 'hook' ? R() < .45 : a.hp < a.max * .4 && R() < .5)) { const m = G.me; G.actors.knock(a, a.x - m.x, a.z - m.z, 2.2, K); }
     if (!L.off) L.add(L.stars ? n * .7 : Math.max(n, 11), a.x, a.z);
@@ -69,11 +70,11 @@ export class AirFight {
   }
   // ---------------------------------------------------------------- every step
   update(dt) {
-    const G = this.G, F = this.F, me = G.me, A = G.actors, L = G.law; if (F.mine && G.fight.busy) this.crowds(); this.feet.ready || F.hall.state === 2 && F.hall.d < 60 && this.feet.tick(this.hot > 0 ? 6 : 1.5); for (const j of this.jobs) j.t -= dt; const go = this.jobs.filter((j) => j.t <= 0); if (go.length) { this.jobs = this.jobs.filter((j) => j.t > 0); if (!G.ending) for (const j of go) j.fn(); }
+    const G = this.G, F = this.F, me = G.me, A = G.actors, L = G.law; if (F.mine && G.fight.busy) this.fresh(); this.feet.ready || F.hall.state === 2 && F.hall.d < 60 && this.feet.tick(this.hot > 0 ? 6 : 1.5); for (const j of this.jobs) j.t -= dt; const go = this.jobs.filter((j) => j.t <= 0); if (go.length) { this.jobs = this.jobs.filter((j) => j.t > 0); if (!G.ending) for (const j of go) j.fn(); }
     if (!(this.hot > 0)) return; this.hot -= dt; if (L.stars) this.hot = Math.max(this.hot, 8); if (F.guard.zone !== 'hall' && !F.mine) this.hot -= dt * 2; if ((this.cry -= dt) < 0) { this.cry = .5 + R() * 1.5 + (26 - this.hot) * .05; if (F.guard.zone === 'hall' || F.mine) G.S_.scream?.(.25 + R() * .45); }
     // police that waits at the door of an aeroplane which has come back
     const p = F.mine; if (p && L.stars && p.t > p.J.end + 10 && !p.met) { p.met = 1; const g = GATES[p.g]; for (const d of [2.2, 3.4]) A.add({ role: 'cop', k: 0, x: g + PORT - 1.6 - d, z: -BR1 + (d > 3 ? .4 : -.4), y: SILL - .3, st: 'chase', hp: 70, dmg: 8 }); }
-    for (const a of A.list) { if (a.deck && a.role !== 'cop' && a.st === 'flee' && a.t > 1.5 && a.v < .35) { a.st = 'stand'; a.want = 'cower'; a.t = 0; } if (!a.deck && p && a.role === 'cop' && a.y > 3.3 && p.open > .8 && p.dock > .98) { const l = F.local(p.L.o, a.x, a.z); if (l[0] > -3.3 && l[0] < -2 && Math.abs(l[1] + DOORZ) < .9) { a.deck = p; a.goal = null; } } }
+    for (const a of A.list) { if (a.deck?.train) continue; if (a.deck && a.role !== 'cop' && a.st === 'flee' && a.t > 1.5 && a.v < .35) { a.st = 'stand'; a.want = 'cower'; a.t = 0; } if (!a.deck && p && a.role === 'cop' && a.y > 3.3 && p.open > .8 && p.dock > .98) { const l = F.local(p.L.o, a.x, a.z); if (l[0] > -3.3 && l[0] < -2 && Math.abs(l[1] + DOORZ) < .9) { a.deck = p; a.goal = null; } } }
   }
   // the day goes on somewhere else (arrested, in hospital)
   calm() { this.hot = 0; this.jobs = []; for (const p of this.F.planes) this.sweep(p); }
@@ -89,7 +90,7 @@ export class AirFight {
   block(p, l) { for (const a of this.G.actors.list) { if (a.deck !== p || a.st === 'down' || a.st === 'rise' || a.role !== 'cop' && a.st !== 'fight') continue; const q = this.F.local(p.L.o, a.x, a.z), dx = l[0] - q[0], dz = l[1] - q[1], e = hyp(dx, dz); if (e < .46 && e > 1e-3) l[1] = q[1] + (Math.sign(dz) || 1) * Math.sqrt(Math.max(0, .2116 - dx * dx)); } return l; }
   // ways: along the aisles, in the terminal round desks and seats, through gate and bridge. null: straight ahead as in the street
   nav(a, tx, tz) {
-    const F = this.F, G = this.G, me = G.me, p = F.mine;
+    if (a.deck?.train) return null; const F = this.F, G = this.G, me = G.me, p = F.mine;
     if (a.deck) { const o = a.deck.L.o, l = F.local(o, a.x, a.z); let t; if (p === a.deck) t = F.local(o, a.role === 'cop' ? me.x : tx, a.role === 'cop' ? me.z : tz); else if (a.deck.open > .8 && a.deck.dock > .98) t = [-3.3, -DOORZ]; else return [a.x, a.z, false]; const s = l[0] < 0 ? -1 : 1, u = t[0] < 0 ? -1 : 1, out = (q) => { const w = F.world(o, q, {}); return [w.x, w.z, false]; }; if (Math.abs(t[1] - l[1]) < 1.1 && CROSS.some((c) => Math.abs(l[1] - c) < .8) || s === u && Math.abs(t[1] - l[1]) < .9) return out(t); if (s === u) return out([s * AISLE, t[1]]); const c = CROSS.reduce((b, q) => Math.abs(q - l[1]) + Math.abs(q - t[1]) < Math.abs(b - l[1]) + Math.abs(b - t[1]) ? q : b); return out(Math.abs(l[1] - c) < .4 ? [u * AISLE, c] : [s * AISLE, c]); }
     if (a.role !== 'cop' || F.guard.zone !== 'hall') return null; const y = -a.z, my = -me.z, i = p ? p.g : my > BR0 + .1 ? GATES.findIndex((g) => me.x > g && me.x < g + PORT + 3) : -1, X = i < 0 ? 0 : GATES[i] + PORT;
     if (y > BR0 + .1 && a.x > 560) { if (i < 0) { const k = GATES.reduce((b, g) => Math.abs(g + 12 - a.x) < Math.abs(b + 12 - a.x) ? g : b) + PORT; return y > BR1 - 1.7 && a.x < k - 1.2 ? [k - .2, -BR1, false] : [k, -(BR0 - 1.6), false]; } if (!p && (y > BR1 - 1.7 ? my > BR1 - 1.8 : my < BR1 - 1.7)) return null; return y > BR1 - 1.7 ? p ? [X - PORT + 2.7, -BR1, false] : [X, -(BR1 - 3), false] : [X - .2, -(BR1 - .3), false]; }
@@ -98,7 +99,7 @@ export class AirFight {
   // nothing to walk round between two people? Desks and rows of seats do not hide anybody, but they stand in the way
   clear(a, b) { const d = hyp(b.x - a.x, b.z - a.z), W = this.F.port.W, at = { y: FL }, f = (s) => s.yaw === undefined && s.kind !== 'person' && s.kind !== 'player' && !s.door; for (let u = .5; u < d - .3; u += .45) if (W.hit(a.x + (b.x - a.x) * u / d, a.z + (b.z - a.z) * u / d, .24, at, f)) return false; return true; }
   // where a frightened full person runs: [dx, dz], null: just away
-  away(a, me) { if (a.deck) { const o = a.deck.L.o, l = this.F.local(o, a.x, a.z), q = this.F.local(o, me.x, me.z), s = l[0] < 0 ? -1 : 1, w = this.F.world(o, [s * AISLE, (l[1] - q[1] || 1) > 0 ? 14.8 : -23.4], {}); return [w.x - a.x, w.z - a.z]; } if (!terminal(a.x, -a.z) || a.y > 2) return null; const D = this.exits(a.x > me.x), q = D && this.feet.step(D, a.x, -a.z, 2); return q && q[2] > 2 ? [q[0] - a.x, -q[1] - a.z] : null; }
+  away(a, me) { if (a.deck?.train) return null; if (a.deck) { const o = a.deck.L.o, l = this.F.local(o, a.x, a.z), q = this.F.local(o, me.x, me.z), s = l[0] < 0 ? -1 : 1, w = this.F.world(o, [s * AISLE, (l[1] - q[1] || 1) > 0 ? 14.8 : -23.4], {}); return [w.x - a.x, w.z - a.z]; } if (!terminal(a.x, -a.z) || a.y > 2) return null; const D = this.exits(a.x > me.x), q = D && this.feet.step(D, a.x, -a.z, 2); return q && q[2] > 2 ? [q[0] - a.x, -q[1] - a.z] : null; }
   // after everybody has his pose: those on board lean with the aeroplane
-  tilt() { let last = null; for (const a of this.G.actors.list) if (a.deck) { if (last !== a.deck) { last = a.deck; last.L.lean(this.lean); this.qt.setFromRotationMatrix(this.lean); } if (a.sx || a.sz) { const y = a.deck.L.o.yaw, s = Math.sin(y), c = Math.cos(y); a.mesh.position.x += a.sx * c + a.sz * s; a.mesh.position.z += -a.sx * s + a.sz * c; a.mesh.position.y += a.sy; } a.mesh.position.applyMatrix4(this.lean); a.mesh.quaternion.premultiply(this.qt); } }
+  tilt() { let last = null; for (const a of this.G.actors.list) if (a.deck?.L.lean) { if (last !== a.deck) { last = a.deck; last.L.lean(this.lean); this.qt.setFromRotationMatrix(this.lean); } if (a.sx || a.sz) { const y = a.deck.L.o.yaw, s = Math.sin(y), c = Math.cos(y); a.mesh.position.x += a.sx * c + a.sz * s; a.mesh.position.z += -a.sx * s + a.sz * c; a.mesh.position.y += a.sy; } a.mesh.position.applyMatrix4(this.lean); a.mesh.quaternion.premultiply(this.qt); } }
 }

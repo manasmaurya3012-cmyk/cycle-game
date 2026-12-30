@@ -4,42 +4,47 @@ import { K } from './hero.js';
 import { ease, wrap } from './physics.js';
 import { stick } from './input.js';
 import { SeatMoves } from './seatmoves.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, hump = (x) => Math.sin(Math.PI * clamp(x)), mix = (a, b, t) => a + (b - a) * t;
+import { OLD } from './kinds.js';
+const GONE = { gone: 1 }, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, hump = (x) => Math.sin(Math.PI * clamp(x)), mix = (a, b, t) => a + (b - a) * t;
 const HIT = { jab: { hit: .15, T: .36, d: 9 }, cross: { hit: .18, T: .44, d: 12 }, hook: { hit: .20, T: .50, d: 16 }, kick: { hit: .26, T: .62, d: 20 } }, CHAIN = ['jab', 'cross', 'hook'];
 export class Fight {
-  constructor(me, actors, crowds) { this.me = me; this.actors = actors; this.crowds = crowds; this.hp = this.max = 100; this.atk = null; this.next = null; this.n = 0; this.w = this.bw = 0; this.hot = 0; this.dodge = null; this.block = false; this.hit = 0; this.rest = 0; this.last = 9; this.sounds = []; this.seat = new SeatMoves(this); me.hero.extra = (h) => this.seat.over(h); }
+  constructor(me, actors, reach) { this.me = me; this.actors = actors; this.reach = reach; this.hp = this.max = 100; this.atk = null; this.next = null; this.n = 0; this.w = this.bw = 0; this.hot = 0; this.dodge = null; this.block = false; this.hit = 0; this.rest = 0; this.last = 9; this.sounds = []; this.seat = new SeatMoves(this); me.hero.extra = (h) => this.seat.over(h); }
   get busy() { return !!(this.atk || this.dodge); }
   get free() { const m = this.me; return !m.seq && m.air === null && !m.swim && !(m.wind > 0); }
-  // whoever is nearest in front, or where the stick points
-  aim(max = 2.1) {
-    const m = this.me, a0 = stick.x || stick.y ? Math.atan2(-stick.x, -stick.y) + m.cy : m.yaw; let best = null, bs = 1e9; const see = (p, own) => { if (p.gone || p.st === 'down' || p.st === 'rise' || p.role === 'npc' && !p.foe) return; const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz); if (d > max || Math.abs((p.y || m.y) - m.y) > 1.2) return; const a = Math.abs(wrap(Math.atan2(-dx, -dz) - a0)); if (a > 1.5) return; const s = d + a * .7 - (p.st === 'fight' ? .8 : 0); if (s < bs) { bs = s; best = { p, own }; } };
-    for (const a of this.actors.list) see(a, null); for (const c of this.crowds()) for (const p of c.list) if (p.on || p.mesh) see(p, c); return best;
-  }
+  // whoever is nearest in front, or where the stick points (reach.js knows everybody)
+  aim(max = 2.1) { const m = this.me; return this.reach.aim(stick.x || stick.y ? Math.atan2(-stick.x, -stick.y) + m.cy : m.yaw, max); }
   strike(kind) { if (!this.free || this.me.down) return; if (this.atk && this.atk.t < this.atk.T * .72 || this.dodge) { this.next = kind; return; } const k = kind === 'kick' ? 'kick' : CHAIN[this.last < .9 ? this.n++ % 3 : (this.n = 1, 0)]; const A = HIT[k]; this.atk = { k, t: 0, ...A, s: k === 'cross' ? 'R' : k === 'kick' ? 'R' : 'L', aim: this.aim(k === 'kick' ? 2.4 : 2.1) }; this.next = null; this.last = 0; this.hot = 5; this.me.v0 = 0; this.sounds.push('swing'); }
   duck() { if (!this.free || this.dodge || this.me.down) return; const m = this.me, q = Math.hypot(stick.x, stick.y) > .2, a = q ? Math.atan2(-stick.x, -stick.y) + m.cy : m.yaw + Math.PI; this.dodge = { t: 0, x: -Math.sin(a), z: -Math.cos(a), side: Math.sin(wrap(a - m.yaw)) }; this.atk = null; this.hot = Math.max(this.hot, 3); this.sounds.push('swing'); }
   // the crowd's figure becomes a full person
-  wake(b) { if (!b.own) return b.p; const o = b.own.take(b.p); return this.actors.add({ role: 'civ', hp: 40 + (o.hue * 977 % 1) * 35, ...o }); }
+  wake(b) { if (!b.own) return b.p; const o = b.own.take(b.p, b), old = OLD.has(o.k); if (b.r) b.r.p = GONE; return this.actors.add({ role: 'civ', hp: (40 + (o.hue * 977 % 1) * 35) * (old ? .6 : 1), ...o }); }
+  // what a blow does to somebody's mind. Officers and the bold hit back, the others run; old people never fight, they shield themselves and get away. Those of a story stay where the story needs them
+  rouse(a) {
+    if (a.role === 'npc') { if (a.quit) { a.quit(a); a.quit = null; } else return; } if (a.brave === undefined || !a.struck) a.brave = a.foe ? 1 : OLD.has(a.k) ? .05 : (a.hue * 531 + a.id) % 1; a.struck = 1; if (a.st === 'down') return;
+    if (a.st !== 'flee' || a.role === 'cop') a.st = a.role === 'cop' || a.brave > .42 ? 'fight' : 'flee'; a.t = 0;
+  }
+  // one blow has landed on one person: everything that follows from it, for every place and every kind of blow
+  connect(b, d, dx, dz, k) {
+    const a = this.wake(b), first = !a.struck && !a.foe; if (first) this.rouse(a); const r = this.actors.hurt(a, d, dx, dz, k); if (r === 'down') return a; this.sounds.push(r === 'block' ? 'blocked' : k === 'kick' ? 'kick' : 'punch'); if (r !== 'block') this.rouse(a); a.struck = 1; this.onHit?.(a, r, first); return a;
+  }
   // called by the walker instead of normal walking while busy
   move(dt) {
     const m = this.me, A = this.atk, D = this.dodge; m.wind = 0; m.v0 = 0;
     if (D) { D.t += dt; const k = 5.4 * (1 - sm(.16, .40, D.t)); m.vx = D.x * k; m.vz = D.z * k; if (D.t > .42) { this.dodge = null; if (this.next) this.strike(this.next); } }
     else {
-      A.t += dt; let v = 0, face = null; if (A.aim) { const p = A.aim.p; if (!p.gone || A.woke) { const q = A.woke || p, dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz); face = Math.atan2(-dx, -dz); if (A.t < A.hit + .04) v = Math.max(0, Math.min(4.6, (d - (A.k === 'kick' ? .95 : .78)) * 14)); m.vx = dx / (d || 1) * v; m.vz = dz / (d || 1) * v; } } else { const f = A.t < A.hit ? 1.2 : 0; m.vx = -Math.sin(m.yaw) * f; m.vz = -Math.cos(m.yaw) * f; } if (face !== null) m.yaw += wrap(face - m.yaw) * Math.min(1, dt * 20);
-      if (!A.done && A.t >= A.hit) { A.done = true; this.land(A); } if (A.t > A.T) { this.atk = null; if (this.next) this.strike(this.next); }
+      A.t += dt; let v = 0, face = null; if (A.aim) { const q = this.reach.track(A.aim); if (q) { const dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz); face = Math.atan2(-dx, -dz); if (A.t < A.hit + .04) { /* somebody who runs away is run after while the arm goes out */ const run = A.d0 !== undefined && d < 2 && dt > 0 ? Math.max(0, Math.min(4.4, (d - A.d0) / dt + A.v0)) : 0; v = Math.max(0, Math.min(4.6, (d - (A.k === 'kick' ? .95 : .78)) * 14)) + run; A.d0 = d; A.v0 = v; } m.vx = dx / (d || 1) * v; m.vz = dz / (d || 1) * v; } } else { const f = A.t < A.hit ? 1.2 : 0; m.vx = -Math.sin(m.yaw) * f; m.vz = -Math.cos(m.yaw) * f; } if (face !== null) m.yaw += wrap(face - m.yaw) * Math.min(1, dt * 20);
+      if (!A.done && A.t >= A.hit && (this.land(A) || A.t > A.hit + .07)) A.done = true; if (A.t > A.T) { this.atk = null; if (this.next) this.strike(this.next); }
     }
   }
   // somebody is hit from a seat
-  strikeAt(b, d, dx, dz, k) { const fresh = !!b.own, a = this.wake(b); if (fresh) { a.brave = (a.hue * 531 + a.id) % 1; a.st = a.role === 'cop' || a.brave > .42 ? 'fight' : 'flee'; a.t = 0; } const r = this.actors.hurt(a, d, dx, dz, k); if (r === 'down') return; this.sounds.push(r === 'block' ? 'blocked' : k); this.onHit?.(a, r, fresh); }
+  strikeAt(b, d, dx, dz, k) { this.connect(b, d, dx, dz, k); }
   // all four buttons. On one's feet it is the fight as always; on a seat, in the water and in a jump only arms and legs
   press(k, on) {
     const m = this.me, S = this.seat, sat = m.seq?.k === 'sit' && m.sat > .9 && !m.seq.up, feet = this.free && !m.down; if (k === 'block' && !on) { this.block = S.hold = false; return; } if (!on) return;
     if (feet) { S.hold = false; if (k === 'block') { this.block = true; this.hot = Math.max(this.hot, 3); } else if (k === 'duck') this.duck(); else this.strike(k); return; }
     if (m.down || m.seq && !sat) return; const s = m.swim ? 'swim' : sat && (m.cabin?.air || m.seq.s.row) ? 'near' : 'seat'; if (k === 'block') { S.kind = s; S.hold = true; } else S.go(k, s);
   }
-  land(A) {
-    const m = this.me, s = Math.sin(m.yaw), c = Math.cos(m.yaw), b = A.aim && !A.aim.p.gone ? A.aim : this.aim(1.6); if (!b) return; const d = Math.hypot(b.p.x - m.x, b.p.z - m.z); if (d > (A.k === 'kick' ? 1.5 : 1.25)) return; const fresh = !!b.own, a = this.wake(b); A.woke = a; if (fresh) { a.brave = (a.hue * 531 + a.id) % 1; a.st = a.role === 'cop' || a.brave > .42 ? 'fight' : 'flee'; a.t = 0; }
-    const r = this.actors.hurt(a, A.d, -s, -c, A.k); if (r === 'down') return; this.sounds.push(r === 'block' ? 'blocked' : A.k === 'kick' ? 'kick' : 'punch'); if (r !== 'block' && a.st !== 'down' && a.st !== 'npc') { if (a.st !== 'flee' || a.role === 'cop') a.st = a.role === 'cop' || a.brave > .42 ? 'fight' : 'flee'; a.t = 0; } this.onHit?.(a, r, fresh); this.shake = .5;
-  }
+  // the fist or foot is out: true if it met somebody
+  land(A) { const m = this.me, b = this.reach.blow(A.k, A.aim); if (!b) return false; const a = this.connect(b, A.d, -Math.sin(m.yaw), -Math.cos(m.yaw), A.k); A.aim = { p: a, own: null, woke: a }; this.shake = .5; return true; }
   // somebody hits the player
   take(d, from, k) {
     const m = this.me; if (m.down || m.seq && m.seq.k !== 'sit') return; if (this.dodge && this.dodge.t < .34) { this.dodged = true; return; } const dx = m.x - from.x, dz = m.z - from.z, l = Math.hypot(dx, dz) || 1, front = Math.abs(wrap(Math.atan2(dx, dz) - m.yaw)) < 1.9; this.hot = 5; this.rest = 0;

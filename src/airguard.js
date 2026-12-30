@@ -73,5 +73,5 @@ export class Guard {
       let tx = g.hx, ty = g.hy, v = 0; if (chase) { tx = x - dx / (d || 1) * 1.7; ty = y - dy / (d || 1) * 1.7; } const ex = tx - g.x, ey = ty - g.y, e = hyp(ex, ey); if (e > .25) { v = Math.min(chase ? 5.4 : 1.4, e * 3); g.x += ex / e * v * dt; g.y += ey / e * v * dt; } g.p.mv = ease(g.p.mv, v, 8, dt); g.p.ph += g.p.mv * dt / 1.5; const alert = d < 16 && (near || on); g.p.act = alert && g.p.mv < .3 ? (this.w.n || on ? 'signal' : 'teach') : 'stand'; const yaw = v > .4 ? Math.atan2(ex, -ey) : alert ? Math.atan2(dx, -dy) : 0; g.yaw += wrap(yaw - g.yaw) * Math.min(1, dt * 6); g.o.x = g.x; g.o.z = -g.y;
     }
   }
-  draw(dt, cam) { const F = this.G.folk, { x, y, z } = cam.position; for (const g of this.men) { const d = g.gone ? 99 : hyp(g.x - x, g.y + z, y); g.o.on = d < 70; if (d > 70) { F.leave(g.p); continue; } g.p.t += dt; F.put(g.p, g.x, .15, -g.y, g.yaw, d, dt); } for (const o of this.booms) o.m.visible = hyp(o.x - x, o.y + z) < 420; }
+  draw(dt, cam) { const F = this.G.folk, { x, y, z } = cam.position; for (const g of this.men) { const d = g.gone ? 99 : hyp(g.x - x, g.y + z, y); g.o.on = d < 70; if (d > 70) { F.leave(g.p); continue; } g.p.t += dt; g.p.whole = g.o; g.p.own = this.crowd; F.put(g.p, g.x, .15, -g.y, g.yaw, d, dt); } for (const o of this.booms) o.m.visible = hyp(o.x - x, o.y + z) < 420; }
 }

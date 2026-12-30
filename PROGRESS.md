@@ -1,8 +1,20 @@
 # Harbor City V: progress
 
-Last update: 29 December 2026.
+Last update: 30 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi GitHub Pages khud update hota hai: https://manasmaurya3012-cmyk.github.io/cycle-game/ (`.nojekyll` mat hatana). User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
+
+## Ladai har jagah: ek hi hit system (30 Dec 2026) - HO GAYA
+- **Asli wajah**: mukka sirf un logon ko dekhta tha jin par `on` ya `mesh` nishan tha. Shuru wali sadak ke log (`src/peds.js`) par dono nahi the, isliye 8 me se 0 ko lagta tha. Stadium, metro aur train ke log is list me the hi nahi (`role: 'npc'`).
+- **`src/reach.js`** (naya, sab jagah ke liye ek): jo bhi draw hota hai woh khud register hota hai (`folk.meet`, `squad.put`, `stands.arm`), isliye koi chhoot nahi sakta, door se paas aane wala bhi. `aim` = kis par, `blow` = mutthi/pair sach me kahan tak pahuncha (`BLOW`), `open` = beech me diwar, band darwaza ya gaadi to nahi, `beside` = paas ki seat, `witness` = kisne dekha.
+- **`fight.js` `connect()`**: har chot ka ek hi raasta: jaagna (`own.take`), nuksaan, awaaz, mann (`rouse`: himmati ladte hain, baaki bhaagte hain, budhe kabhi nahi ladte), police.
+- Nayi jagah jodni ho: log `folk.put` se draw karo, bas. Apna `take(p, b)` ho to `p.own = jagah`, warna `LOOSE` kaam karta hai.
+- **Metro/train** (`metro.js`): `lose` (yatri aam aadmi ban jaata hai), `between` (dabbe ki diwar aur band darwaza), `aboard`/`nav`/`away` (dabbe ke andar chalna), `fright`, `spots` (police kahan se aati hai). Koi platform ke kinare se patri par nahi koodta (`actors.step`).
+- **Stadium**: maar khane wale darshak ki seat khaali ho jaati hai (`stands.take`, `refill`). **Airport**: check-in, info desk aur food court ke counter patle kiye, pehle poora counter ek band diwar tha.
+- **Police**: gawah na ho to jise maara woh khud 9 s baad bulata hai. Metro aur stadium ke andar bhi police aati hai (`law.inside`).
+- **Nahi hota**: chalti ya khadi gaadi ke andar baithe log (gaadi ki body mukka rokti hai); stadium me maidan par khel rahe khiladi tak player nahi jaata.
+- **Bhaagta aadmi**: vaar ke waqt player uske peechhe kadam leta hai (`A.d0`, `A.v0` in `fight.js`), warna darr kar bhaagte log har baar bach jaate the. **Metro police** seedhi se neeche aati hai (`metro.nav`).
+- Test (`WHO=riya` se doosra player): `node tools/hits.cjs [spawn,walk,talk,bench,shop,stadium,dress,stands,metro,train,beach,police,guard,hall,desk,plane,band,far,block,mood]`.
 
 ## Punch button: paidal aur sawari par, gaadi chalate waqt nahi (29 Dec 2026) - HO GAYA
 - `#punch` hamesha dikhta hai jab player kuch chala nahi raha: paidal, building, bench, paani, train aur jahaz (khade ya baithe). Tap par kick, block, duck bhi aate hain (`brawl` class), 4 second istemaal na ho to chale jaate hain (`moreT`, main.js).
