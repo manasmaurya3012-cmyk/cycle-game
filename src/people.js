@@ -4,7 +4,7 @@ import { gate } from './land.js';
 import * as THREE from 'three';
 import { rng } from './plan.js';
 import { SEC, LOTS } from './yard.js';
-import { WORK, COPS, TOWN, OLD, gaitOf, idleOf } from './folk.js';
+import { WORK, COPS, TOWN, OLD, FACE, gaitOf, idleOf } from './folk.js';
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), ONE = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const JOBS = [['sweep', 'broom'], ['hammer', 'hammer'], ['dig', 'shovel'], ['signal', null], ['text', 'board'], ['rake', 'rake'], ['teach', null], ['sweep', 'broom'], ['wrench', null]], WALKERS = 84, GROUPS = 24;
@@ -24,9 +24,11 @@ export class People {
     for (const p of this.list) { this.drop_(p); Object.assign(p, { kind: 'person', r: .25, sx: 0, sz: 0, shove: (m, v, c) => { if (p.lock) return; p.sx -= c.nx * Math.min(4, 1 + v * .5); p.sz -= c.nz * Math.min(4, 1 + v * .5); p.wait = 1.1; this.lives?.bump(p, m, v); } }); }
   }
   works(x, y) { return this.zones.some((b) => x > b[0] && x < b[2] && y > b[1] && y < b[3]); }
+  // the faces that are about within forty-five metres
+  faces(x, z) { const s = new Set(); for (const L of [this.list, this.others || [], this.actors || []]) for (const p of L) if (!p.gone && p.k !== undefined && Math.abs(p.x - x) < 45 && Math.abs(p.z - z) < 45) s.add(FACE[p.k]); return s; }
   // somebody who fits the place, and rather a face that is not about already
   who(x, y, work = this.works(x, y)) {
-    const R = this.R, r = R(), from = work ? (r < .90 ? WORK : r < .92 ? COPS : TOWN) : r < .035 ? WORK : r < .055 ? COPS : TOWN; let k = 0, best = 1e9; for (let i = 0; i < 5; i++) { const q = from[R() * from.length | 0], c = this.count[q] + R() * .5; if (c < best) { best = c; k = q; } } const s = R(), [gait, v, bent] = gaitOf(k, s); return { k, hue: R(), ph: R(), t: R() * 20, seed: R(), gait, v, bent, act: idleOf(k, R()), tool: gait === 'cane' ? 'cane' : null, up: null, load: false, look: 0, do: null, job: null, mate: null, lead: null, fear: 0, wait: 0, old_: OLD.has(k), sc: .965 + R() * .07 };
+    const R = this.R, r = R(), from = work ? (r < .90 ? WORK : r < .92 ? COPS : TOWN) : r < .035 ? WORK : r < .055 ? COPS : TOWN; let k = 0, best = 1e9; const F = this.folk, full = F.full(), seen = this.faces(x, -y); for (let i = 0; i < 12; i++) { const q = from[R() * from.length | 0], c = this.count[q] + R() * .5 + (seen.has(FACE[q]) ? 9 : 0) + (F.kinds[q].state ? 0 : full ? 2.2 : .4); if (c < best) { best = c; k = q; } } const s = R(), [gait, v, bent] = gaitOf(k, s); return { k, hue: R(), ph: R(), t: R() * 20, seed: R(), gait, v, bent, act: idleOf(k, R()), tool: gait === 'cane' ? 'cane' : null, up: null, load: false, look: 0, do: null, job: null, mate: null, lead: null, fear: 0, wait: 0, old_: OLD.has(k), sc: .965 + R() * .07 };
   }
   change(p, x, y) { this.count[p.k]--; const o = this.who(x, y); this.count[o.k]++; Object.assign(p, o); }
   at(l, s) { s = ((s % l.len) + l.len) % l.len; for (const g of l.seg) { if (s <= g[4]) return [g[0] + g[2] * s, g[1] + g[3] * s, g[2], g[3]]; s -= g[4]; } const g = l.seg[0]; return [g[0], g[1], g[2], g[3]]; }

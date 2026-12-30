@@ -1,12 +1,12 @@
 import { quality } from './quality.js';
 // The crowd of the hand-built street, where every pavement has a measured walking line. How people are drawn and move: folk.js
 import * as THREE from 'three';
-import { TOWN, COPS, WORK, OLD, HEAVY, gaitOf, idleOf } from './folk.js';
+import { TOWN, COPS, WORK, OLD, HEAVY, FACE, gaitOf, idleOf } from './folk.js';
 import { wrap } from './physics.js';
 export function makeSkinned(node, material) {
   const src = node.isMesh ? node : node.children.find((c) => c.isMesh) || node; const { joints, rig } = node.userData; const bones = {}, list = [];
   for (const [n, p] of rig) { const b = new THREE.Bone(); b.name = n; const j = joints[n], q = p ? joints[p] : [0, 0, 0]; b.position.set(j[0] - q[0], j[1] - q[1], j[2] - q[2]); b.userData.rest = b.position.clone(); bones[n] = b; list.push(b); if (p) bones[p].add(b); }
-  const m = new THREE.SkinnedMesh(src.geometry, material); m.add(bones.hips); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(list)); m.frustumCulled = false; return { mesh: m, bones };
+  const m = new THREE.SkinnedMesh(src.geometry, material); m.add(bones.hips); m.updateMatrixWorld(true); m.bind(new THREE.Skeleton(list)); if (node.userData.bind) { const { B, R } = node.userData.bind; m.skeleton.boneInverses.forEach((q, i) => { const n = rig[i][0]; q.makeRotationFromQuaternion(new THREE.Quaternion(...(R[n] || [0, 0, 0, 1]))).multiply(new THREE.Matrix4().makeTranslation(-B[n][0], -B[n][1], -B[n][2])); }); } m.frustumCulled = false; return { mesh: m, bones };
 }
 // the movements of the crowd on one figure's own bones. ph: 0..2 pi for two steps, amp: 0 stands, 1.1 walks, 1.45 runs
 export function gait(b, ph, amp, idle, o) { const w = Math.max(0, Math.min(1, (amp - .06) / .5)), r = Math.max(0, Math.min(1, (amp - 1.12) / .28)); o.folk.bones(b, o.k, ph, w * w * (3 - 2 * w), r, o.act, idle, o.gait); }
@@ -14,8 +14,8 @@ export class Crowd {
   take(p) { this.world.remove(p); p.gone = true; this.folk.leave(p); return { k: p.k, hue: p.hue, sc: p.sc, x: p.x, z: p.z, yaw: p.ry ?? 0, y: p.y ?? this.world.height(p.x, p.z) }; }
   scare(x, z, r, sec = 6) { for (const p of this.list) { const d = Math.hypot(p.x - x, p.z - z); if (d > r || p.gone) continue; p.fear = sec * (.7 + .6 * p.hue); p.fx = x; p.fz = z; } }
   constructor(folk, stands, world, ways, blob) {
-    this.folk = folk; this.blob = blob; this.list = []; let r = 7, n = 0; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, cast = TOWN.slice(); for (let i = cast.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [cast[i], cast[j]] = [cast[j], cast[i]]; }
-    const put = (o) => { let k = n === 9 || n === 31 ? COPS[n > 9 ? 1 : 0] : n % 17 === 5 ? WORK[n % 7] : cast[n % cast.length]; if (!o.still) while (OLD.has(k) || HEAVY.has(k)) k = cast[++n % cast.length]; n++; const [gait, , bent] = gaitOf(k, rnd()); this.list.push({ k, hue: rnd(), sc: .965 + rnd() * .07, ph: rnd(), t: rnd() * 20, seed: rnd(), gait, bent, act: idleOf(k, rnd()), look: 0, ...o }); };
+    this.folk = folk; this.blob = blob; this.list = []; let r = 7, n = 0; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, cast = TOWN.slice(), last = []; for (let i = cast.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [cast[i], cast[j]] = [cast[j], cast[i]]; }
+    const put = (o) => { let k = n === 9 || n === 31 ? COPS[n > 9 ? 1 : 0] : n % 17 === 5 ? WORK[n % 7] : cast[n % cast.length]; for (let g = 0; g < 40 && last.includes(FACE[k]); g++) k = cast[++n % cast.length];  if (!o.still) while (OLD.has(k) || HEAVY.has(k)) k = cast[++n % cast.length]; n++; last.push(FACE[k]); if (last.length > 14) last.shift(); const [gait, , bent] = gaitOf(k, rnd()); this.list.push({ k, hue: rnd(), sc: .965 + rnd() * .07, ph: rnd(), t: rnd() * 20, seed: rnd(), gait, bent, act: idleOf(k, rnd()), look: 0, ...o }); };
     // each pavement has one measured walking line; people keep a place on it and never share a spot
     this.world = world; this.ways = this.fine(ways); const L = this.len = 300, Y0 = this.y0 = -8;
     for (const side of [-1, 1]) { let y = 4 + rnd() * 6; while (y < 292) { const m = rnd() < .35 ? 2 : 1, v = 1.12 + rnd() * .2; for (let j = 0; j < m; j++) put({ side, s: y, off: m > 1 ? (j ? .29 : -.29) : (rnd() - .5) * .3, pair: m > 1 ? j : -1, v, dir: side, still: false }); if (m > 1) { const [a, b] = this.list.slice(-2); a.mate = b; b.mate = a; } y += 9 + rnd() * 11; } }

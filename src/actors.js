@@ -3,7 +3,7 @@
 import { ashore } from './land.js';
 import * as THREE from 'three';
 import { makeSkinned, gait } from './peds.js';
-import { COPS, gaitOf, idleOf } from './folk.js';
+import { COPS, OLD, gaitOf, idleOf } from './folk.js';
 import { ease, wrap } from './physics.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, R = Math.random, hump = (x) => Math.sin(Math.PI * clamp(x)), ONE = [[0, 0, .25]];
 const NAMES = ['L', 'R'];
@@ -86,7 +86,7 @@ export class Actors {
       if (a.role !== 'npc' && !a.keep && (far > 75 && !a.vis || far > 130)) this.drop(a);
     }
   }
-  step(a, dt) { if (a.deck) { this.aboard(a, dt); return; } const vx = a.vx + a.kx, vz = a.vz + a.kz, n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .1)), x0 = a.x, z0 = a.z; for (let i = 0; i < n; i++) { a.x += vx * dt / n; a.z += vz * dt / n; if (!this.world.solve(a, ONE, null, a)) { a.x = x0; a.z = z0; break; } } const h = this.world.height(a.x, a.z, a.y); if (h < -2.6 && !this.metro?.dry(a.x, a.z)) { a.x = x0; a.z = z0; a.vx = a.vz = a.kx = a.kz = 0; return; } a.y = Math.abs(h - a.y) > 1.2 ? ease(a.y, h, 6, dt) : ease(a.y, h, 14, dt); }
+  step(a, dt) { if (a.old_ ??= OLD.has(a.k)) { const v = Math.hypot(a.vx, a.vz); if (v > 1.15) { a.vx *= 1.15 / v; a.vz *= 1.15 / v; } } if (a.deck) { this.aboard(a, dt); return; } const vx = a.vx + a.kx, vz = a.vz + a.kz, n = Math.max(1, Math.ceil(Math.hypot(vx, vz) * dt / .1)), x0 = a.x, z0 = a.z; for (let i = 0; i < n; i++) { a.x += vx * dt / n; a.z += vz * dt / n; if (!this.world.solve(a, ONE, null, a)) { a.x = x0; a.z = z0; break; } } const h = this.world.height(a.x, a.z, a.y); if (h < -2.6 && !this.metro?.dry(a.x, a.z)) { a.x = x0; a.z = z0; a.vx = a.vz = a.kx = a.kz = 0; return; } a.y = Math.abs(h - a.y) > 1.2 ? ease(a.y, h, 6, dt) : ease(a.y, h, 14, dt); }
   lie(a, dt) { a.vx = a.vz = 0; if (a.lift > 0) { a.vy -= 9.8 * dt; a.lift = Math.max(0, a.lift + a.vy * dt); } const q = Math.exp(-dt * (a.lift > 0 ? .5 : 4)); a.kx *= q; a.kz *= q; if (a.t > a.long) { a.st = 'rise'; a.t = 0; a.hp = Math.max(a.hp, a.max * .45); a.brave = .2; } }
   blendIn(a) { a.tilt = 0; a.snap = 1; }
   limb(r, b, s, up, lo, dirs, w, parent) {      // turns two bones so that they point along the given directions

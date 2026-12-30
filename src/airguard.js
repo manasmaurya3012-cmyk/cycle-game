@@ -4,7 +4,7 @@ import { Build } from './build.js';
 import { FENCE } from './isles.js';
 import { BARS, HALL, CONC, EAST, BR0, BR1, GATES, PORT, SHUT, RUN, FL } from './airfield.js';
 import { DOORS, OUTS } from './airport.js';
-import { COPS } from './folk.js';
+import { GUARD } from './folk.js';
 import { Nav } from './nav.js';
 const R = Math.random, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), hyp = Math.hypot, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const FIELD = (() => { const P = []; for (const [a, b] of FENCE) for (const p of [a, b]) if (!P.length || hyp(p[0] - P.at(-1)[0], p[1] - P.at(-1)[1]) > .5) P.push(p); return P; })();
@@ -16,7 +16,7 @@ const GOALS = [[383, 1350], [937, 1350]], SKY = 85, LANE = 3.85, SPAN = 4.5;    
 export class Guard {
   constructor(F) {
     Object.assign(this, { F, G: F.G }); this.zone = ''; this.alarm = 0; this.w = { t: 0, n: 0, bar: 0, cool: 0, f: 0 }; const W = this.W = F.port.W;
-    this.men = BARS.flatMap(([x, y]) => [[x - 5.5, y - 1.5], [x + 5.5, y - 1.5]].map(([a, b]) => { const g = { hx: a, hy: b, x: a, y: b, yaw: 0, p: { k: COPS[a > x ? 1 : 0], hue: R(), act: 'stand', gait: 'casual', mv: 0, ph: 0, t: R() * 5, seed: 0, sc: 1 } }; g.o = { g, x: a, z: -b, y: .15, on: false, hue: g.p.hue }; return g; }));
+    this.men = BARS.flatMap(([x, y]) => [[x - 5.5, y - 1.5], [x + 5.5, y - 1.5]].map(([a, b]) => { const g = { hx: a, hy: b, x: a, y: b, yaw: 0, p: { k: GUARD[a > x ? 1 : 0], hue: R(), act: 'stand', gait: 'casual', mv: 0, ph: 0, t: R() * 5, seed: 0, sc: 1 } }; g.o = { g, x: a, z: -b, y: .15, on: false, hue: g.p.hue }; return g; }));
     this.crowd = { list: this.men.map((g) => g.o), take: (o) => this.take(o) };
     // the booms: each with its own solid bar that is only out of the way while it stands up
     this.booms = BARS.flatMap(([x, y]) => [-1, 1].map((s) => { const b = new Build(); for (let k = 0; k < 9; k++) b.col(k % 2 ? [.62, .05, .04] : [.60, .605, .60], .5).box(s * k * .5, -.06, -.05, s * (k + 1) * .5, .06, .05); b.col([.60, .605, .60], .5).box(s * 2.2 - .02, -.80, -.02, s * 2.2 + .02, -.04, .02).box(s * -.55, -.12, -.09, s * -.1, .12, .09); const m = b.mesh(F.port.kit); m.matrixAutoUpdate = false; F.scene.add(m); const cx = x + s * LANE, o = { x: x + s * 1.75, cx, y, s, k: 0, m, wall: { x0: cx - 2.65, x1: cx + 2.65, z0: -y - .12, z1: -y + .12, kind: 'barrier', lo: -1, hi: 3 } }; W.put(o.wall, o.wall.x0, o.wall.z0, o.wall.x1, o.wall.z1); this.lift(o); return o; }));

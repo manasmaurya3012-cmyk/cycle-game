@@ -15,10 +15,12 @@ def save(n,i,w,h,q=82):
 def fill(i,w,h):
     s=max(w/i.shape[1],h/i.shape[0]); i=cv2.resize(i,(round(i.shape[1]*s),round(i.shape[0]*s)),interpolation=cv2.INTER_AREA); x,y=(i.shape[1]-w)//2,(i.shape[0]-h)//2; return i[y:y+h,x:x+w]
 O={}
-for n,x in dict(arjun=.25,riya=.255,veer=.255,maya=.245,sunny=.255,tina=.255).items(): O[n]=save(n,put(soft(grade(rd('b_'+n)),5),n,x,.015,1.02),400,783)
+import re,os
+WHO=re.findall(r"\['(\w+)', '\w+', ",open('src/who.js').read()); B='arjun riya veer maya sunny tina'.split()
+for i,n in enumerate(WHO): O[n]=save('../people/card_'+n,put(soft(grade(rd('b_'+B[i%6])),5),n,.255,.015,1.02),400,783,78)
 L=fill(grade(rd('b_load')),3280,1534); H=1534; L=put(soft(L,2.2),'arjun',.27,.02,1.02); L=put(L,'riya',1640*2/H-.27,.02,1.02); O['load']=save('load',L,1640,767,82)
 C=soft(grade(rd('continue')),2.5); O['continue']=save('continue',put(C,'arjun',.80,.06,1.10),920,702)
 O['new']=save('new',grade(rd('new')),920,702)
 for n in ('roam','races','jobs'): O[n]=save(n,grade(rd(n)),900,396)
 if len(sys.argv)>2:
-    r=lambda n,h: cv2.resize(O[n],(round(O[n].shape[1]*h/O[n].shape[0]),h),interpolation=cv2.INTER_AREA); rows=[np.hstack([r(n,480) for n in 'arjun riya veer maya sunny tina'.split()]),np.hstack([r(n,440) for n in ('load','continue')]),np.hstack([r(n,300) for n in ('new','roam','races')]),r('jobs',300)]; w=max(i.shape[1] for i in rows); cv2.imwrite(sys.argv[2],np.vstack([cv2.copyMakeBorder(i,2,2,0,w-i.shape[1],cv2.BORDER_CONSTANT) for i in rows]),[1,92])
+    r=lambda n,h: cv2.resize(O[n],(round(O[n].shape[1]*h/O[n].shape[0]),h),interpolation=cv2.INTER_AREA); rows=[np.hstack([r(n,240) for n in WHO]),np.hstack([r(n,440) for n in ('load','continue')]),np.hstack([r(n,300) for n in ('new','roam','races')]),r('jobs',300)]; w=max(i.shape[1] for i in rows); cv2.imwrite(sys.argv[2],np.vstack([cv2.copyMakeBorder(i,2,2,0,w-i.shape[1],cv2.BORDER_CONSTANT) for i in rows]),[1,92])

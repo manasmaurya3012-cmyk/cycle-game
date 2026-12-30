@@ -4,16 +4,16 @@ import { PL, GW, GH, G as GR } from './soccer.js';
 import { Cricket, WK, SHOTS } from './cricket.js';
 import { Match } from './match.js';
 import { TEAMS } from './fixtures.js';
-import { WOMEN } from './folk.js';
-import { PEOPLE } from './wardrobe.js';
+import { WOMEN, ID, FOOT, CRIC } from './folk.js';
+import { whoIs } from './who.js';
 const Y0 = FLOOR0 + .03, hyp = Math.hypot, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sg = (x) => x < 0 ? -1 : 1, $ = (i) => document.getElementById(i);
 export class SportPlay {
   constructor(st) { this.st = st; this.on = false; }
   start(kind) {
     const st = this.st, G = st.G; this.kind = kind; this.on = true; this.ph = ''; this.old = { dress: st.show.kind, full: st.stands.full, goal: st.stands.goal, torch: st.stands.want?.torch || 0 }; st.m?.replay && st.m.stopReplay(); st.m && st.m.end(); st.cast?.forEach((p) => st.folk.leave(p)); st.cast = null; st.beatOn && st.beat(-1); st.show.dress(kind === 'pen' ? 'football' : 'cricket'); st.stands.goal = Math.max(.7, st.stands.full); st.stands.quick = true; G.game.hold = true; G.release(); G.me.mesh.visible = false; $('hud').classList.add('sport'); this.noise = .15; this.coins = 0; this.t = 0; this.msg = ''; this.msgT = 0; this.swipe = null;
     const o = this.el = document.createElement('div'); o.id = 'sport'; o.innerHTML = '<p class="top"></p><h2></h2><p class="tip"></p><button class="end" aria-label="Leave">Leave</button>'; $('hud').append(o); let a = null; const at = (e) => G.point(e); o.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'BUTTON') return; a = [...at(e), performance.now()]; o.setPointerCapture?.(e.pointerId); this.touch = true; }); o.addEventListener('pointermove', (e) => { if (!a) return; const p = at(e), dx = p[0] - a[0], dy = p[1] - a[1]; if (hyp(dx, dy) > 46) { this.swipe = { x: dx, y: dy, ms: performance.now() - a[2] }; a = null; } }); o.addEventListener('pointerup', (e) => { if (!a) return; const p = at(e); this.swipe = { x: p[0] - a[0], y: p[1] - a[1], ms: performance.now() - a[2], tap: hyp(p[0] - a[0], p[1] - a[1]) < 14, px: p[0] }; a = null; }); o.querySelector('button').addEventListener('click', () => this.quit());
-    const w = PEOPLE[G.game.s.who]?.k === 'f' || false, T = TEAMS[0]; this.meK = w ? 24 : 2; this.kit = st.folk.kitRow(12, { ...T, long: kind === 'bat' }); this.opp = st.folk.kitRow(13, { ...TEAMS[1] }); this.gk = [st.folk.kitRow(14, { top: [.10, .75, .55], low: [.12, .12, .14], pat: 0, long: true }), st.folk.kitRow(15, { top: [.95, .35, .65], low: [.12, .12, .14], pat: 0, long: true })]; void WOMEN;
-    if (kind === 'pen') { this.my = 0; this.their = 0; this.n = 0; this.turn = 0; this.log = [[], []]; this.p = this.man(this.meK, this.kit); this.q = this.man(33, this.opp); this.g1 = this.man(17, this.gk[0], true); this.g2 = this.man(this.meK, this.gk[1], true); this.ready(); } else this.bat();
+    const w = whoIs(G.game.s.who).k === 'f', T = TEAMS[0]; const men = kind === 'bat' ? CRIC : FOOT; this.meK = w ? ID.f08 : men[1]; this.kit = st.folk.kitRow(12, { ...T, long: w || kind === 'bat' }); this.opp = st.folk.kitRow(13, { ...TEAMS[1] }); this.gk = [st.folk.kitRow(14, { top: [.10, .75, .55], low: [.12, .12, .14], pat: 0, long: true }), st.folk.kitRow(15, { top: [.95, .35, .65], low: [.12, .12, .14], pat: 0, long: true })]; void WOMEN;
+    if (kind === 'pen') { this.my = 0; this.their = 0; this.n = 0; this.turn = 0; this.log = [[], []]; this.p = this.man(this.meK, this.kit); this.q = this.man((kind === 'bat' ? CRIC : FOOT)[2], this.opp); this.g1 = this.man((kind === 'bat' ? CRIC : FOOT)[3], this.gk[0], true); this.g2 = this.man(this.meK, this.gk[1], true); this.ready(); } else this.bat();
   }
   man(k, kit, glove) { return { k, kit, glove, gait: 'run', act: 'stand', mv: 0, ph: 0, t: 0, seed: 0, sc: 1.02, quick: .14, x: 0, z: 0, y: Y0, yaw: 0 }; }
   say(t, ms = 1.6) { this.msg = t; this.msgT = ms; this.el.querySelector('h2').textContent = t; } text(top, tip) { const [a, , b] = this.el.children; if (a.textContent !== top) a.textContent = top; if (b.textContent !== tip) b.textContent = tip; }

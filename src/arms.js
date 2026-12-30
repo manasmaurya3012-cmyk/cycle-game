@@ -5,7 +5,7 @@ import { K, Pose } from './hero.js';
 import { ease } from './physics.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, hump = (x) => Math.sin(Math.PI * clamp(x)), ONE = new THREE.Quaternion();
 export const LAYER = 3;          // only the player's own camera looks at it: no mirror, no screen in the stadium
-const ARM = /^(uarm|farm|ftw|hand|f[abc]|t[ab])[LR]$/, LEG = (s) => new RegExp(`^(thigh|shin|foot|toe)${s}$`), WEAR = { arm: ['limbs', 'top', 'jacket', 'dress', 'wrist'], leg: ['limbs', 'low', 'shoes', 'dress'] };
+const ARM = /^(uarm|farm|ftw|hand|f[abc]|t[ab])[LR]$/, LEG = (s) => new RegExp(`^(thigh|shin|foot|toe)${s}$`), WEAR = { arm: ['limbs'], leg: ['limbs'] };
 // metres from the eye: out to the side, up, ahead; then where the fingers' roots point and where the little finger's side lies
 const READY = { L: [.150, -.215, .40, [-.22, .62, .75], [-.25, -.5, .8]], R: [.165, -.235, .355, [-.22, .62, .75], [-.25, -.5, .8]] }, GUARD = { L: [.100, -.165, .330, [-.18, .93, .32], [-.30, -.12, .95]], R: [.100, -.178, .305, [-.18, .93, .32], [-.30, -.12, .95]] };
 const JAB = [.02, -.135, .56, [-.06, .26, 1], [1, -.12, 0]], HOOK = [-.02, -.12, .43, [-.93, .05, .36], [.3, -.12, .95]], NEAR = [.025, -.14, .46, [-.06, .26, 1], [1, -.12, 0]];

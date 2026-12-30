@@ -1,6 +1,7 @@
 // Everything there is to do in Harbor City, as data. A task is a list of steps; game.js knows how to play each kind of step.
 // go: reach a point · talk: a conversation with somebody of the cast · have: be in a kind of vehicle · fight · lose: shake off the police · crates: pick things up · metro: ride to a station · race · fare / patient / fire: the city jobs
-export const CAST = { mira: { n: 'Mira', k: 3, hue: .1, x: 5.9, y: 16, yaw: -1.4 }, bell: { n: 'Mr. Bell', k: 2, hue: .1, x: 8, y: -112, yaw: 2 }, dev: { n: 'Dev', k: 1, hue: .1, x: -117, y: 727, yaw: .5 }, asha: { n: 'Asha', k: 4, hue: .1, x: -270, y: -1841, yaw: 1.9 }, rook: { n: 'Rook', k: 7, hue: .9, x: 126, y: 436, yaw: 1.5 } };
+import { ID } from './kinds.js';
+export const CAST = { mira: { n: 'Mira', k: ID.sf1, hue: .1, x: 5.9, y: 16, yaw: -1.4 }, bell: { n: 'Mr. Bell', k: ID.om5, hue: .1, x: 8, y: -112, yaw: 2 }, dev: { n: 'Dev', k: ID.sm1, hue: .1, x: -117, y: 727, yaw: .5 }, asha: { n: 'Asha', k: ID.sf6, hue: .1, x: -270, y: -1841, yaw: 1.9 }, rook: { n: 'Rook', k: ID.m18, hue: .9, x: 126, y: 436, yaw: 1.5 } };
 export const STORY = [
   { id: 's1', n: 'The letter', who: 'mira', pay: 120, about: 'Mira runs the smallest courier shop in the city. She needs a rider.', steps: [
     { t: 'talk', who: 'mira', say: [['Mira', 'Is that your cycle? Good. I am Mira, and I run the smallest courier shop in Harbor City.'], ['Mira', 'My rider left this morning. Take this letter to Mr. Bell on the Arch square. He hates waiting.'], ['You', 'What is in it?'], ['Mira', 'An old photo of a lamp. Go!']] },

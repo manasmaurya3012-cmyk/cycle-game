@@ -42,7 +42,7 @@ export class Hero {
   }
   // the parts one sees, from cast.js: [{ part, geo, mat }]. What belongs to the head goes into a group that is hidden when one looks out of its eyes
   wears(L) {
-    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = !q.soft; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !q.soft && !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null; const f = L.find((q) => q.geo.fist)?.geo; if (f !== this.palm) { this.palm = f; this.shut.L = this.shut.R = -1; } this.dressed?.();
+    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|gear|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = !q.soft; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !q.soft && !/eyes|lash|glasses|tool/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null; const f = L.find((q) => q.geo.fist)?.geo; if (f !== this.palm) { this.palm = f; this.shut.L = this.shut.R = -1; } this.dressed?.();
   }
   see(on) { this.mesh.visible = on; }
   // seen by nobody, but the shadow stays on the ground
@@ -58,7 +58,7 @@ export class Hero {
     const c = []; for (let i = this.I[bone]; i >= 0; i = this.par[i]) c.push(i); out.copy(p.hip); for (let k = c.length - 1; k > 0; k--) out.add(T4.copy(this.J[this.names[c[k - 1]]]).sub(this.J[this.names[c[k]]]).applyQuaternion(p.g[c[k]])); return out;
   }
   hand(p, s, curl, q, th = curl) { const L = this.L[s], g = p.g, I = this.I, h = g[I['hand' + s]], w = this.fist[s]; if (q) h.copy(q); if (w) { curl = mix(curl, 1, w); th = mix(th, 1, w); } const ax = L.kn, k = L.sx; g[I['fa' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * 1.05)); g[I['fb' + s]].copy(g[I['fa' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * 1.35)); g[I['fc' + s]].copy(g[I['fb' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .9)); g[I['ta' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * th * .35)); g[I['tb' + s]].copy(g[I['ta' + s]]).multiply(QA.setFromAxisAngle(ax, k * th * .55)); }
-  // the skin of a closed hand: all four fingers hang on one joint each time, so the points of the hand move to where a real fist needs them (tools/cast/fist.py). 0 open, 1 a fist
+  // the skin of a closed hand: all four fingers hang on one joint each time, so the points of the hand move to where a real fist needs them (fist in tools/cast/rockplayer.py). 0 open, 1 a fist
   close(l, r) {
     const f = this.palm?.fist, S = this.shut; if (!f || Math.abs(l - S.L) < .004 && Math.abs(r - S.R) < .004) return; const P = this.palm.g.attributes.position, N = this.palm.g.attributes.normal, a = P.array, n = N.array; S.L = l; S.R = r;
     for (let i = 0; i < f.ix.length; i++) { const v = f.ix[i], u = f.p[i * 3] > 0 ? l : r; for (let c = 0; c < 3; c++) { a[v * 3 + c] = f.p[i * 3 + c] + u * f.d[i * 3 + c]; n[v * 4 + c] = f.n0[i * 3 + c] * (1 - u) + f.n[i * 3 + c] * u; } } P.needsUpdate = N.needsUpdate = true;

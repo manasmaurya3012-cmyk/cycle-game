@@ -1,4 +1,5 @@
 // The small joys of a city: food stalls you can eat at, street musicians with their listeners, and what the player does with the hands (eating, stroking a dog, posing for a picture).
+import { TOWN } from './kinds.js';
 import * as THREE from 'three';
 import { Build } from './build.js';
 import { Player, STREET } from './music.js';
@@ -63,7 +64,7 @@ export class Life {
     if ((this.seaT -= dt) < 0) { this.seaT = .6; let n = 0; const W = G.world; for (let i = 0; i < 8; i++) for (const r of [14, 38]) if (W.height(cam.position.x + Math.sin(i * .785) * r, cam.position.z + Math.cos(i * .785) * r, 3) < -1.8) n += r < 20 ? 1.5 : 1; this.sea = clamp(n / 8) * (cam.position.y < 30 ? 1 : .3); }
   }
   form(b) {
-    for (const a of b.list) this.g.actors.drop(a); b.list = b.who.map((k, i) => { const u = b.who.length > 1 ? (i ? -.75 : .75) : 0, x = b.x + Math.cos(b.yaw) * u, z = b.z - Math.sin(b.yaw) * u, sits = k === 'cajon' || k === 'tabla' || b.style === 'tabla', a = this.g.actors.add({ role: 'npc', k: (Math.abs(b.x * 7 | 0) + i * 3 + 3) % 7 + 1, hue: .1 + i * .4, x, z, y: b.h, yaw: b.yaw, hp: 60 }); a.keep = true; a.face = b.yaw; a.tool = k; a.lag = 9; if (sits) { a.st = 'sit'; a.seat = k === 'cajon' ? .47 : .42; a.x -= Math.sin(b.yaw) * .02; } a.play = (A, a, B, dt) => this.move(A, a, B, dt, b);
+    for (const a of b.list) this.g.actors.drop(a); b.list = b.who.map((k, i) => { const u = b.who.length > 1 ? (i ? -.75 : .75) : 0, x = b.x + Math.cos(b.yaw) * u, z = b.z - Math.sin(b.yaw) * u, sits = k === 'cajon' || k === 'tabla' || b.style === 'tabla', a = this.g.actors.add({ role: 'npc', k: TOWN[(Math.abs(b.x * 7 | 0) * 5 + i * 31 + 3) % TOWN.length], hue: .1 + i * .4, x, z, y: b.h, yaw: b.yaw, hp: 60 }); a.keep = true; a.face = b.yaw; a.tool = k; a.lag = 9; if (sits) { a.st = 'sit'; a.seat = k === 'cajon' ? .47 : .42; a.x -= Math.sin(b.yaw) * .02; } a.play = (A, a, B, dt) => this.move(A, a, B, dt, b);
       const J = a.rig.k !== undefined ? this.g.actors.nodes[a.rig.k].userData.joints : null; if (J && (k === 'guitar' || k === 'horn')) { const bone = k === 'guitar' ? 'chest' : 'head', m = (k === 'guitar' ? guitar(J.chest) : horn(J.head)).mesh(this.kit); m.castShadow = true; a.b[bone].add(m); const drop = () => { m.removeFromParent(); m.geometry.dispose(); }; a.toolOff = drop; } return a; });
   }
   // hands on the instrument, moved by the notes that sound right now

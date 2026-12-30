@@ -106,6 +106,7 @@ Last update: 29 December 2026.
 - **Test:** `tools/light.cjs out%.jpg noon|night [w h]` (FLAT=1 bina blur): text ka contrast, sabse kam 7.4:1.
 
 ## Saare kirdaar naye: player, almaari, sheher ke log (26 Dec 2026)
+> Is hisse ke log, kapde aur unke tool hata diye gaye (30 Dec 2026): ab "Sab log Microsoft Rocketbox ke" dekho.
 - **User ki maang:** asli insaan jaise player aur log, asli chehre / baal / haath / kapde ki silvat; bahut saare top, jacket, pant, joote, chashme, cap, baal, daadhi, ghadi, bag kai rangon me, ghoomte model par dekh kar, save ho; sheher me alag alag log; phone par halka. Photo ke chehre, brand aur paid model istemaal NAHI kiye; chehre aur design apne hain.
 - **6 player (`tools/cast/`, `assets/cast/`):** Arjun, Riya, Veer, Maya, Sunny, Tina. Sharir k = m / f do hi hain, isliye har kapda sabko aata hai. Sirf pehni hui cheezein download hoti hain (`src/cast.js`).
 - **Banane ka tareeka:** `export SCRATCH=dir`; `items.py m:tee f:tee` (kapda, ~25 s) > `heads.py arjun` (chehra) > `pack.py [-f]` (sab game me) > `node tools/cast/thumbs.cjs` (chhoti tasveerein) > `folks.py [number]` + `tools/crowdpack.py` (sheher ke 46 log) > `sh tools/sizes.sh` > `node tools/people.cjs` (0 broken).
@@ -200,6 +201,7 @@ Last update: 29 December 2026.
 - **Wapas jaane ke liye:** commit `d84a44a` (pul badalne se pehle ka poora game). Alag backup tag GitHub ne lene se mana kiya, isliye commit hi backup hai.
 
 ## Sab insaan naye (25 Dec 2026)
+> Is hisse ke log, kapde aur unke tool hata diye gaye (30 Dec 2026): ab "Sab log Microsoft Rocketbox ke" dekho.
 - **User ki maang:** player: jawan ladka, wavy brown hair, beige sweatshirt, navy jogger, safed sneakers (apna chehra, photo wale ki copy nahi); industrial area me mazdoor (peela helmet, orange vest, navy suit, kaale boots); baaki jagah aam log; alag umar, rang, baal, body, kapde; toota sharir (gardan gayab) theek; asli chalna, khada hona, baat, kaam; 45+ fps.
 - **Player:** `tools/hero2.py` > `assets/man.bin/.json/.webp`. `src/hero.js`, `src/moves.js` (khade haath dheele). Pehle nazar (first person) me nange haath aur beige aasteen: `src/bike.js`; dukaan ke kapde ka rang aasteen par bhi (`src/game.js` `dress`).
 - **Baaki 33 log:** kaun kaun hai `tools/crowdcfg.py`; kapde `tools/wardrobe.py`; sharir `tools/folk.py`. Banane ka tareeka: `SCRATCH=dir python tools/crowd.py [number]` > `tools/crowdpack.py` > `sh tools/sizes.sh` > `node tools/people.cjs` (0 broken aana chahiye). Movement: `tools/clips.py` (CMU mocap). MakeHuman packs git me nahi hain (README > Credits me naam).
@@ -574,7 +576,7 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 1. In `cycling-game/`: `npm install`, then `python3 -m http.server 8123 --bind 127.0.0.1`. All test tools open that address and need Playwright with Chromium.
 2. `SCRATCH` is the folder for raw material and in-between files; its default in the scripts is an old temporary path, so always set it. Blender runs as a Python module (`pip install bpy`).
 3. Raw material: `tools/fetch.py` gets the Poly Haven files. The MakeHuman data is expected in `$SCRATCH/npm/ara3d-data/package/assets/` (npm package `ara3d-data`) and `base.obj` from the `makehumancommunity/makehuman` repository (path at the top of `tools/human.py`). The motion file goes to `$SCRATCH/mocap/cmu.h5` (address at the top of `tools/mocap.py`).
-4. Player: `tools/hero.sh` (`cloth` also drapes the hoodie, `tex` only repaints). If the skeleton changes, run `tools/mocap.py` again.
+4. People: see README (`tools/cast/`). If the skeleton changes, run `tools/mocap.py` again.
 5. After any change in `assets/`: `tools/sizes.sh`.
 6. Pictures: `tools/see.cjs` anywhere, `tools/face.cjs` face, `tools/wallsheet.cjs` every kind of wall, `tools/record.cjs` walk, run and jump film.
 7. After baking light again: `node tools/groundmask.mjs ground.f32 && python3 tools/despeck.py ground.f32` (run it once on the fresh files, not on already cleaned ones). Then `tools/sizes.sh`.
@@ -632,12 +634,17 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - **FPS counter**: ghar = minimap ke beech ke theek neeche. `controls.js` me `own.v = 2`: purane ghar se gini hui jagah ek baar hata di, size rehta hai.
 - Test: `node tools/fists.cjs out%.jpg`.
 
-## Naye log aazmane ke liye: Microsoft Rocketbox (30 Dec 2026)
-- Settings > Game > **New character (test)**: Off / Man / Woman (`S.guest` = '', 'm', 'f'; band rehta hai, save hota hai). Purane chhe log, unke kapde aur wardrobe waise ke waise. Wardrobe aur "Character" page par hamesha apna purana wala dikhta hai (`game.own`).
-- Aadmi `Male_Adult_07` (7,588 triangle), aurat `Female_Adult_08` (8,276); licence MIT: `assets/cast/LICENSE-Rocketbox.txt`. File `assets/cast/rbm_*`, `rbf_*`, `rb.json` tabhi aati hain jab switch chaalu ho (0.73 / 0.87 MB).
-- Banane ka tarika: `python tools/cast/rocketbox.py <Avatars/Adults>` (haddi game ke naam par, mutthi, AO, 1024 ki tasveerein, chashme aur topi kahan baithein = `fit`), `python tools/cast/rocketmoves.py <Assets>` (khade rehna, 5 raftaar ki chaal). Uske baad `sh tools/sizes.sh`.
-- Rocketbox ki apni harkat: khade rehna, chalna, daudna (`Moves.use`). Kood, girna, tairna, ladai, baithna, gaadi: game ka apna, kyunki library me wo hain hi nahi ya jagah par nahi baithte.
-- **Kya pehna sakte hain**: chashme aur topi haan (`fit` se aankh par bithaye). Kapde, joote, baal, daadhi, bag, ghadi nahi: Rocketbox ke kapde sharir me hi bane hain.
+## Sab log Microsoft Rocketbox ke (30 Dec 2026)
+- Purane sab log (MakeHuman wale 6 khiladi + 46 sheher wale) hat gaye. Purana version: branch `backup-before-rocketbox-people`. Licence MIT: `assets/people/LICENSE.txt`. Koi bachcha nahi, koi hathiyar, naam ya nishan nahi.
+- **Sheher**: 124 log × 8 rang. Kaun kya hai `tools/cast/rockcfg.py` me (sheher, mazdoor, police, guard, pilot, cabin, dukaan, doctor, football, cricket); banata hai `rocketfolk.py`. Har purush ke jod ek jaise hain aur har mahila ke bhi, isliye koi bhi sir kisi bhi sharir par lag jaata hai (gale ke ghere par judta hai). Library me bujurg kam the: safed baal, jhurriyan (`rockpaint.wrinkles`), sadgi wale kapde.
+- **Download/yaad**: door ki shakal sabki ek file me (`assets/folk.bin/.webp`), paas wali `assets/folk/<number>.bin/.webp` tabhi jab us tarah ka koi paas aaye. Ek saath kam/madhyam/zyada graphics me 14/20/30 hi rehte hain, purane nikal jaate hain.
+- **Bujurg**: `OLD` in `src/kinds.js`; dheere chalte hain, daudte nahi, zyada baithte hain, peeth halki jhuki. Khiladi bujurg ho to `me.old` (raftaar .78) aur `hero.aged`.
+- **Khiladi**: 42 log (`src/who.js`), 54 kapde (`src/wardrobe.js`), banata hai `rockplayer.py`. Sir aur kapde alag file. Kapde do hisson me range jaate hain (Top / Below): `_g` in points, alpha in picture. Normal picture ka neela = chamdi/baal + chamak.
+- **Kya kahan nahi**: topi Marcus, Bruno, Imran, Zoya, Ruby, Amara, Lena, Nora, Mei, Sushma, Helen par nahi (baal/joode/dupatta beech me aate hain); salwar suit (`f06`) sirf Zoya, kyunki kandhe dupatte se dhakte hain. Bag, ghadi, tattoo, alag joote ab nahi: kapde sharir me hi bane hain.
+- **Purana save**: `renew()` in `wardrobe.js`: purane kapdon ke paise coins me wapas, chashme rehte hain, gaadiyan/coins/chapter waise hi. `closet: 2` = ho chuka.
+- Menu ke card: `tools/poster/shots.py`, `photo.cjs`, `lay.py` -> `assets/people/card_*.webp`. Closet ki chhoti tasveerein: `tools/cast/wearpics.cjs`.
+- `f08` ki peeth me chhed aur kaala nishaan tha (baalon ke neeche): `close()` aur `SPOTS` in `rockplayer.py`.
 - **Seedhi**: pair ab har seedhi par alag tikta hai (`foot` in `W.deck`, `tread`/`treadUp` in `hallkit.js`, `G` in `Moves.plant`), sab logon ke liye; pehle 17-28 cm dhansta tha. Dheere hote waqt peeche chhoota pair ab uthkar aata hai, uchhalta nahi.
-- Naap (computer, software, Medium, pier): apna sharir 41,244 -> 7,588 / 8,276 triangle, tasveer me draw call 53 -> 46 / 48, samay 235-259 -> 200-229 / 214-215 ms. Phone ka fps nahi naapa.
-- Test: `GUEST=m node tools/feet.cjs`.
+- **Naap** (computer, software drawing, Medium; phone ka fps nahi naapa): shuru me logon ki file 6.67 -> 3.43 MB; sheher ghoomne par 8.05 -> 4.5-6.9 MB. Khaali pier 234 -> 204 ms, bheed wala chauraha 356 -> 317 ms, sadak 402 -> 358 ms; triangle 223k -> 185k, 654k -> 606k, 790k -> 730k. Ek khiladi 41,244 -> kareeb 5-8 hazaar triangle. Naya khiladi chunne par kareeb 0.65 MB.
+- Khade/chalne/daudne ki harkat `assets/people/moves_*.json`: `rocketmoves.py` se bani thi (backup branch me).
+- Test: `node tools/people.cjs`, `feet`, `steps`, `fists`, `alive`, `ride`.
