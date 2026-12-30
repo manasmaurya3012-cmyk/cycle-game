@@ -11,7 +11,8 @@ import { DOCKS, LIGHT, Frame, dist, isle } from './coast.js';
 import { dry, dryAt, gate, moor } from './land.js';
 import { WHEEL, EYE } from './bay.js';
 import { Port } from './port.js';
-import { motorYacht } from './portkit.js';
+import { motorYacht, yachtSolid } from './portkit.js';
+import { Hull } from './vessel.js';
 import { Spans } from './spans.js';
 import { Palms } from './palms.js';
 const TAU = 6.2831853, CONC = [.34, .33, .31], WHITE = [.62, .62, .60], DARK = [.05, .055, .06], WOOD = [.20, .13, .08], M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E3 = new THREE.Euler();
@@ -72,14 +73,14 @@ export class BayView {
   }
   // ---------------------------------------------------------------- docks with yachts
   docks() {
-    const g = new Build(), l = new Build(), W = this.W, R = this.R, big = [], small = [], boats = (x, y, yaw, k) => { (k ? big : small).push(at(x, y, SEA + .05, yaw)); moor(x, y, k ? 15 : 8); const hx = k ? 3.1 : 1.6, hz = k ? 12.4 : 5.4, v = Math.abs(Math.cos(yaw)) > .7; W.rect(x - (v ? hx : hz), -y - (v ? hz : hx), x + (v ? hx : hz), -y + (v ? hz : hx), 'wall', { lo: -30, hi: k ? 1.2 : -.6, sea: 1 }); this.GL.push([x, y, k ? 6.6 : 2.6, 1.7, 1.4, 1.0, 1.5]); if (k) this.runs.push([x, y, 5, 1.5, 1.05, .55, 6, .8]); };
+    const g = new Build(), l = new Build(), W = this.W, R = this.R, big = [], boats = (x, y, yaw, k) => { if (!k) return; /* small boats lie along the docks: boats.js */ big.push(at(x, y, SEA + .05, yaw)); moor(x, y, k ? 15 : 8); new Hull(yachtSolid(.87), W).set(x, SEA + .05, -y, yaw); this.GL.push([x, y, k ? 6.6 : 2.6, 1.7, 1.4, 1.0, 1.5]); if (k) this.runs.push([x, y, 5, 1.5, 1.05, .55, 6, .8]); };
     for (const d of DOCKS) {
-      const L = d.L, F = new Frame(d.x, d.y, Math.atan2(d.uy, d.ux)), h = (q) => .15 - 1.95 * Math.min(1, Math.max(0, q) / 9); for (const q of [g, l]) q.push(d.x, 0, -d.y, F.a); F.world(W).deck({ x0: -1.2, x1: L, z0: -1.6, z1: 1.6, at: (a) => h(a) });
+      const L = d.L, F = new Frame(d.x, d.y, Math.atan2(d.uy, d.ux)), h = (q) => .15 - 1.95 * Math.min(1, Math.max(0, q) / 9); for (const q of [g, l]) q.push(d.x, 0, -d.y, F.a); F.world(W).deck({ x0: -1.2, x1: L, z0: -1.6, z1: 1.6, at: (a) => h(a) }); { const a = F.pt(9, -1.6), b = F.pt(L, 1.6); W.rect(Math.min(a[0], b[0]), -Math.max(a[1], b[1]), Math.max(a[0], b[0]), -Math.min(a[1], b[1]), 'wall', { lo: -30, hi: -1.86, sea: 1 }); }      /* boats do not sail through it */
       for (let q = -1.2; q < L; q += 1.6) { const e = Math.min(L, q + 1.54); g.col(WOOD.map((v) => v * (.8 + .4 * Math.abs((q * 3.7) % 1))), .85).quad([q, h(q), 1.6], [e, h(e), 1.6], [e, h(e), -1.6], [q, h(q), -1.6]); g.col(DARK, .8).box(q, h(e) - .5, -1.6, e, h(e) - .02, 1.6, 0, 'Y'); }
       for (let q = 12; q < L; q += 11) for (const s of [-1, 1]) { g.col([.25, .2, .15], .8).bar([q, -6, s * 1.75], [q, -.4, s * 1.75], .16, .14, 6); g.col([.1, .1, .11], .5).bar([q, -1.8, s * 1.45], [q, -.8, s * 1.45], .05, .05, 5); l.col([1, .72, .38], .8).box(q - .1, -.8, s * 1.45 - .1, q + .1, -.62, s * 1.45 + .1); const p = F.pt(q, -s * 1.45); this.GL.push([...p, -.7, 1.3, .85, .42, .9]); if (s > 0) this.runs.push([...F.pt(q, 0), 1.4, 1.3, .8, .34, 1.3, .5]); }
       for (const q of [g, l]) q.pop(); if (d.kind === 'y') for (const [q, k] of L > 50 ? [[20, 0], [32, 0], [52, 1]] : [[14, 0], [26, 0]]) for (const s of [-1, 1]) if (R() < .92 && !(k && s < 0)) { const p = F.pt(q, s * (k ? 15.6 : 8.6)); boats(p[0], p[1], Math.atan2(s * d.uy, s * d.ux), k); }
     }
-    const yb = yacht(12, 2.9), ys = yacht(5.2, 1.5), ym = motorYacht(hull); for (const b of ym) b.p = b.p.map((v) => v * .87); this.stamp(ym[0], null, big, 320, { sea: 'boat' }); this.stamp(ym[1], this.lit, big, 320, { sea: 'boat' }); this.stamp(yb[0], null, big, 1800, { sea: 'boat', from: 320 }); this.stamp(yb[1], this.lit, big, 2600, { sea: 'boat', from: 320 }); this.stamp(ys[0], null, small, 1200, { sea: 'boat' }); this.stamp(ys[1], this.lit, small, 1800, { sea: 'boat' }); this.put(g, null, 900, { sea: 'pier' }); this.put(l, this.lit, 1600, { sea: 'pier' });
+    const yb = yacht(12, 2.9), ym = motorYacht(hull); for (const b of ym) b.p = b.p.map((v) => v * .87); this.stamp(ym[0], null, big, 320, { sea: 'boat' }); this.stamp(ym[1], this.lit, big, 320, { sea: 'boat' }); this.stamp(yb[0], null, big, 1800, { sea: 'boat', from: 320 }); this.stamp(yb[1], this.lit, big, 2600, { sea: 'boat', from: 320 }); this.put(g, null, 900, { sea: 'pier' }); this.put(l, this.lit, 1600, { sea: 'pier' });
   }
   // ---------------------------------------------------------------- palms: where they stand, how they are lit after dark. What they look like: palms.js
   palms() {

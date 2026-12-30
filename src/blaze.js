@@ -8,14 +8,14 @@ export const DEAD = { car: 0, moto: 25, boat: 0, heli: 0 }, SMOKE = 5, BURN = [8
 // how many may burn at once and how many particles there are, by graphics level
 const LIMIT = { low: [1, .5], med: [2, .75], high: [3, 1] };
 // what each sort is like. size: of the flames and the blast, r: how far the blast hurts
-const kindOf = (v) => v.k === 'boat' ? 'boat' : v.k === 'heli' ? 'heli' : v.K ? 'moto' : 'car', sizeOf = (v, k) => k === 'moto' ? .62 : k === 'boat' ? .95 : k === 'heli' ? 1.35 : v.m > 6 ? 1.5 : 1;
+const kindOf = (v) => v.k === 'boat' ? 'boat' : v.k === 'heli' ? 'heli' : v.K ? 'moto' : 'car', sizeOf = (v, k) => k === 'moto' ? .62 : k === 'boat' ? (v.boat === 'yacht' ? 2.2 : 1.1) : k === 'heli' ? 1.35 : v.m > 6 ? 1.5 : 1;
 export class Blaze {
   // g: what it needs from the game (see main.js): cars, motos, craft, puffs, bits, glow, blob, world, body(), eject(v), hurt(d, dx, dz, near), blast(x, y, z, r), panic(x, z, r), lost(v), say(), boom(k), crew(v)
   constructor(g) { this.g = g; this.list = []; this.away = []; this.shake = 0; this.level = 0; this.flash = 0; this.t = 0; }
   // where the engine is, in the world
   engine(f, o) {
     const v = f.v, s = Math.sin(v.yaw), c = Math.cos(v.yaw), at = (fw, y, d = 0) => { o.x = v.x - s * fw + c * d; o.z = v.z - c * fw - s * d; o.y = f.y + y; return o; };
-    return f.k === 'car' ? at(v.hz * (v.m > 6 ? .93 : .70), v.m > 6 ? 1.0 : .86) : f.k === 'moto' ? at(0, v.down ? .30 : .55, v.down ? -.45 : 0) : f.k === 'boat' ? at(-2.9, 1.0) : at(-.4, 2.45);
+    return f.k === 'car' ? at(v.hz * (v.m > 6 ? .93 : .70), v.m > 6 ? 1.0 : .86) : f.k === 'moto' ? at(0, v.down ? .30 : .55, v.down ? -.45 : 0) : f.k === 'boat' ? at(-v.hz * .75, v.boat === 'yacht' ? 6.2 : 1.2) : at(-.4, 2.45);
   }
   find(v) { return this.list.find((f) => f.v === v); }
   tick(dt, cam) {

@@ -4,6 +4,18 @@ Last update: 30 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi live link khud update hota hai (Cloudflare): https://harbor-city-v.manas-play.workers.dev/ . Cloudflare sirf `index.html`, `assets`, `src` aur `vendor` copy karta hai, isliye game ki koi file inke bahar mat rakhna. User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Helicopter ka jahaz par utarna, aur nayi boats (30 Dec 2026) - HO GAYA
+- **"Land first" ki asli wajah**: chalte jahaz ka game ke liye koi deck tha hi nahi, sirf ek "bumper", isliye heli neeche paani tak dhans jaata tha. Khade jahaz ki chhat sirf chhoone ke pal "zameen" ginti thi, agle frame me game ko phir neeche paani dikhta tha. To `ground` kabhi pakka nahi hota tha.
+- **`src/vessel.js`** (naya, sab jahaz ke liye ek): `Hull` = deck, diwar, seat jahaz ke apne space me. `physics.js` `world.hulls` se padhta hai. Jo deck par hai (`on`: player ya heli) use jahaz apne saath le jaata hai (`carry`). `harbour.move()` har step me sabse pehle chalta hai, warna deck ek frame peeche rehta hai. `d.tight` = heli ke liye chhota.
+- **Kahan utar sakte ho**: superyacht ka helipad (khada aur chalta), ferry ki chhat, barge ka agla hissa, teeno container ship ka helideck (pehli container line ki jagah). Kahan nahi: tug, chhoti boat, crane, container, mast, bridge -> "No room to land here" (`noroom`, craft.js). Chhat, pier, dock, heliport pehle jaise, sab par test kiya.
+- **Boats**: `src/boatkit.js` (racer: 5 engine laal-kaali, arrow: 3 engine kaali-narangi, marlin: halki neeli fishing boat), `src/superyacht.js` (4 manzil, pool, helipad, neeli lights), `src/boats.js` (raftaar, rang, kahan khadi hain, near/mid/far). Purani chhoti boat sab hat gayi. Har chhoti boat ke 4 rang, yacht ke 3.
+- Main.js `.K` wali har cheez ko bike samajhta hai, isliye boat ka data `b.Q` me hai.
+- **Fishing** (`src/fishing.js`): marlin ke pichhle hisse me Fish -> bite par Hook -> Reel (machhli bhaage to chhod do, warna dori toot-ti hai) -> coins.
+- **Traffic**: halki boat bhaari ko raasta deti hai (`rank`, harbour.js), peechhe se aane wala bhi. Raaste `tools/boats.mjs` se; superyacht sirf oonche bridge (Jyoti) ke neeche se jaati hai, neeche bridge par player ko "Too tall for this bridge".
+- Saath me theek hua: metro ka camera samundar ke dock/deck ko zameen ke neeche samajhta tha, isliye wahan player dikhta nahi tha.
+- **Nahi hota**: container ship par quay se seedhi nahi hai, sirf heli se. Ferry ke andar (cabin) nahi ja sakte. Traffic ki boat bahut kabhi-kabhi (15 minute me ek-do baar) kinare ya doosri boat ko chhoo leti hai.
+- Test: `node tools/decks.cjs [land,ships,drive,fish]`.
+
 ## Text aur icon: koi outline ya chhaya nahi (30 Dec 2026) - HO GAYA
 - User ne text aur icon ke charon taraf ki kaali line/chhaya hatwayi. **`text-shadow`, `drop-shadow`, stroke ya text ke peeche dabba dobara mat lagana.** `--ts`, `--edge`, `--sh` hat gaye (neeche purane section me inka zikr purana hai).
 - Safed text ujli tasveer par padha jaaye, iske liye tasveer khud bahut halki gehri hoti hai: `--dim` (`style.css`), `#hud::before` (upar aur neeche ke kinare), `#hud::after` (khabar aate waqt, baat karte waqt, photo camera).

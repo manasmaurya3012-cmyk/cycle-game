@@ -5,15 +5,18 @@
 export const G = 9.81;
 const CELL = 4, key = (i, j) => i * 100003 + j;
 export class World {
-  constructor() { this.grid = new Map(); this.bodies = []; this.base = () => 0; this.dg = new Map(); this.pits = []; }
+  constructor() { this.grid = new Map(); this.bodies = []; this.base = () => 0; this.dg = new Map(); this.pits = []; this.hulls = []; this.near = []; this.riders = []; this.under = null; }
+  // ships and boats (vessel.js) whose decks and walls count: those within reach of the player
+  close(x, z) { this.near = this.hulls.filter((h) => { const r = h.R + 90; return h.live && !h.off && Math.abs(h.x - x) < r && Math.abs(h.z - z) < r; }); }
   // guard: may something solid be here? set by level.js (land.js)
   guard = null;
   deck(d) { if (this.guard && !this.guard(d.x0, d.z0, d.x1, d.z1, d)) return d; const D = 16; for (let i = Math.floor(d.x0 / D); i <= Math.floor(d.x1 / D); i++) for (let j = Math.floor(d.z0 / D); j <= Math.floor(d.z1 / D); j++) { const k = key(i, j); let c = this.dg.get(k); if (!c) this.dg.set(k, c = []); c.push(d); } return d; }
   // height of whatever carries somebody whose feet are at y; without y the topmost open surface
   height(x, z, y, foot) {      // foot: what a shoe stands on, with every tread of a staircase; without it stairs are a slope
-    const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))); if (!c) return this.base(x, z); let b = this.base(x, z), best = -1e9, low = 1e9; const st = (y ?? 1e6) + .62;
-    for (const d of c) { if (x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; if (d.pit) { if (y !== undefined) b = -1e9; continue; } if (d.low && y === undefined || d.top && (y === undefined || y < d.h - 1.2)) continue; const h = foot && d.foot ? d.foot(x, z) : d.at ? d.at(x, z) : d.h; if (h === undefined) continue; if (h <= st) best = Math.max(best, h); else low = Math.min(low, h); }
-    if (b <= st && (y === undefined || y > -1.4 || b < -1.4)) best = Math.max(best, b); return best > -1e8 ? best : low < 1e8 ? low : Math.max(b, -40);
+    const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))), sea = this.near.length && y !== undefined; this.under = null; if (!c && !sea) return this.base(x, z); let b = this.base(x, z), best = -1e9, low = 1e9; const st = (y ?? 1e6) + .62;
+    if (sea && b < -2.5) for (const h of this.near) { const q = h.floor(x, z, st, foot); if (q !== undefined && q > best) { best = q; this.under = h; } } const on = best;
+    if (c) for (const d of c) { if (x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; if (d.pit) { if (y !== undefined) b = -1e9; continue; } if (d.low && y === undefined || d.top && (y === undefined || y < d.h - 1.2)) continue; const h = foot && d.foot ? d.foot(x, z) : d.at ? d.at(x, z) : d.h; if (h === undefined) continue; if (h <= st) best = Math.max(best, h); else low = Math.min(low, h); }
+    if (b <= st && (y === undefined || y > -1.4 || b < -1.4)) best = Math.max(best, b); if (best > on) this.under = null; return best > -1e8 ? best : low < 1e8 ? low : Math.max(b, -40);
   }
   put(s, x0, z0, x1, z1) { if (this.guard && !this.guard(x0, z0, x1, z1, s)) return; for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = key(i, j); let c = this.grid.get(k); if (!c) this.grid.set(k, c = []); c.push(s); } }
   rect(x0, z0, x1, z1, kind = 'wall', o) { this.put({ x0, z0, x1, z1, kind, ...o }, x0, z0, x1, z1); }
@@ -27,6 +30,7 @@ export class World {
   remove(b) { const i = this.bodies.indexOf(b); if (i >= 0) this.bodies.splice(i, 1); }
   // signed gap between a circle and one shape; o receives the push-out normal
   gap(s, x, z, r, o) {
+    if (s.hull && s.mid !== undefined) return s.hull.gap(s, x, z, r, o);
     if (s.rim) return s.rim(x, z, r, o);      // a railing of a bridge: one long curve (span.js)
     if (s.r !== undefined) { const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz) || 1e-6; o.nx = dx / d; o.nz = dz / d; return d - r - s.r; }
     if (s.E) { let inn = -1e9, best = 1e9, bx = 0, bz = 1; for (const [px, pz, tx, tz, l] of s.E) { const dx = x - px, dz = z - pz, d = dx * tz - dz * tx; if (d > inn) { inn = d; if (d <= 0 && best > 1e8) { bx = tz; bz = -tx; } } if (d > 0) { const t = Math.max(0, Math.min(l, dx * tx + dz * tz)), ex = dx - tx * t, ez = dz - tz * t, q = Math.hypot(ex, ez); if (q < best) { best = q; bx = ex / (q || 1); bz = ez / (q || 1); } } } o.nx = bx; o.nz = bz; return (inn <= 0 ? inn : best) - r; }
@@ -46,16 +50,18 @@ export class World {
   air(x, z, r, y0, y1, skip) {
     const L = [], n = this.stamp = (this.stamp || 0) + 1, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) { if (s.n === n) continue; s.n = n; if (this.tip(s) > y0 && (s.lo ?? -1e9) < y1) L.push(s); } }
-    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (b.y || 0) < y1 && (b.y || 0) + 1.7 > y0) L.push(b);
+    for (const b of this.bodies) if (b !== skip && !b.ghost && !b.hull && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (b.y || 0) < y1 && (b.y || 0) + 1.7 > y0) L.push(b);
+    for (const h of this.near) h.each(x, z, r, -1e6, null, (s) => { if (s.hi > y0 && s.lo < y1) L.push(s); });
     return L;
   }
-  tip(s) { if (s.yaw !== undefined || s.kind === 'person') return (s.y || 0) + 1.7; return s.hi ?? s.h ?? s.top ?? 1e9; }
+  tip(s) { if (s.hull && s.mid !== undefined) return s.hi; if (s.yaw !== undefined || s.kind === 'person') return (s.y || 0) + 1.7; return s.hi ?? s.h ?? s.top ?? 1e9; }
   // is there a floor of a bridge or a platform between two heights? Roofs do not count, they stand on walls
   lid(x, z, y0, y1) { const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))); if (c) for (const d of c) { if (d.top || d.pit || d.low || x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; const h = d.at ? d.at(x, z) : d.h; if (h > y0 && h < y1) return true; } return false; }
   each(x, z, r, skip, fn) {
     const y = skip ? skip.y : this.qy, i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const c = this.grid.get(key(i, j)); if (c) for (const s of c) if (this.meets(s, y) && !(s.holes && s.holes.some((h) => Math.hypot(x - h[0], z - h[1]) < h[2]))) fn(s); }
-    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && (y == null || Math.abs((b.y || 0) - y) < 2.3)) fn(b);
+    for (const b of this.bodies) if (b !== skip && !b.ghost && Math.abs(b.x - x) < r + 7 && Math.abs(b.z - z) < r + 7 && !b.hull && (y == null || Math.abs((b.y || 0) - y) < 2.3)) fn(b);
+    if (y != null) for (const h of this.near) if (!skip || skip.hull !== h) h.each(x, z, r, y, skip, fn);
   }
   // deepest overlap of a circle, or null
   hit(x, z, r, skip, filter) { let best = null; const o = {}; this.each(x, z, r, skip, (s) => { if (filter && !filter(s)) return; const g = this.gap(s, x, z, r, o); if (g < 0 && (!best || g < best.g)) best = { g, nx: o.nx, nz: o.nz, s }; }); return best; }
