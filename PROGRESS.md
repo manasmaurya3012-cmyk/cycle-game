@@ -4,6 +4,10 @@ Last update: 30 December 2026.
 
 **Game ka ghar ab yahi repo hai:** `cycle-game`, branch `main`. `main` par push karte hi live link khud update hota hai (Cloudflare): https://harbor-city-v.manas-play.workers.dev/ . Cloudflare sirf `index.html`, `assets`, `src` aur `vendor` copy karta hai, isliye game ki koi file inke bahar mat rakhna. User ko yahi link dena hai, claude.ai ka nahi. Pehle game `diamond-beauty-parlour` repo ke `cycling-game/` folder me tha (commit `bf859c6` tak); neeche likhe purane commit, tag aur branch us repo ke hain. Parlour ki website ki files ko is kaam me nahi chheda gaya. Game chalane ka tareeka aur har file ka kaam `README.md` me likha hai.
 
+## Text aur icon: koi outline ya chhaya nahi (30 Dec 2026) - HO GAYA
+- User ne text aur icon ke charon taraf ki kaali line/chhaya hatwayi. **`text-shadow`, `drop-shadow`, stroke ya text ke peeche dabba dobara mat lagana.** `--ts`, `--edge`, `--sh` hat gaye (neeche purane section me inka zikr purana hai).
+- Safed text ujli tasveer par padha jaaye, iske liye tasveer khud bahut halki gehri hoti hai: `--dim` (`style.css`), `#hud::before` (upar aur neeche ke kinare), `#hud::after` (khabar aate waqt, baat karte waqt, photo camera).
+
 ## Ladai har jagah: ek hi hit system (30 Dec 2026) - HO GAYA
 - **Asli wajah**: mukka sirf un logon ko dekhta tha jin par `on` ya `mesh` nishan tha. Shuru wali sadak ke log (`src/peds.js`) par dono nahi the, isliye 8 me se 0 ko lagta tha. Stadium, metro aur train ke log is list me the hi nahi (`role: 'npc'`).
 - **`src/reach.js`** (naya, sab jagah ke liye ek): jo bhi draw hota hai woh khud register hota hai (`folk.meet`, `squad.put`, `stands.arm`), isliye koi chhoot nahi sakta, door se paas aane wala bhi. `aim` = kis par, `blow` = mutthi/pair sach me kahan tak pahuncha (`BLOW`), `open` = beech me diwar, band darwaza ya gaadi to nahi, `beside` = paas ki seat, `witness` = kisne dekha.
