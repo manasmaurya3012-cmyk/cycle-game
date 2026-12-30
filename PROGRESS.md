@@ -631,3 +631,13 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Tairte waqt peeche wale view me sharir gayab tha (`metro.camera` paani ko underground samajhta tha): theek.
 - **FPS counter**: ghar = minimap ke beech ke theek neeche. `controls.js` me `own.v = 2`: purane ghar se gini hui jagah ek baar hata di, size rehta hai.
 - Test: `node tools/fists.cjs out%.jpg`.
+
+## Naye log aazmane ke liye: Microsoft Rocketbox (30 Dec 2026)
+- Settings > Game > **New character (test)**: Off / Man / Woman (`S.guest` = '', 'm', 'f'; band rehta hai, save hota hai). Purane chhe log, unke kapde aur wardrobe waise ke waise. Wardrobe aur "Character" page par hamesha apna purana wala dikhta hai (`game.own`).
+- Aadmi `Male_Adult_07` (7,588 triangle), aurat `Female_Adult_08` (8,276); licence MIT: `assets/cast/LICENSE-Rocketbox.txt`. File `assets/cast/rbm_*`, `rbf_*`, `rb.json` tabhi aati hain jab switch chaalu ho (0.73 / 0.87 MB).
+- Banane ka tarika: `python tools/cast/rocketbox.py <Avatars/Adults>` (haddi game ke naam par, mutthi, AO, 1024 ki tasveerein, chashme aur topi kahan baithein = `fit`), `python tools/cast/rocketmoves.py <Assets>` (khade rehna, 5 raftaar ki chaal). Uske baad `sh tools/sizes.sh`.
+- Rocketbox ki apni harkat: khade rehna, chalna, daudna (`Moves.use`). Kood, girna, tairna, ladai, baithna, gaadi: game ka apna, kyunki library me wo hain hi nahi ya jagah par nahi baithte.
+- **Kya pehna sakte hain**: chashme aur topi haan (`fit` se aankh par bithaye). Kapde, joote, baal, daadhi, bag, ghadi nahi: Rocketbox ke kapde sharir me hi bane hain.
+- **Seedhi**: pair ab har seedhi par alag tikta hai (`foot` in `W.deck`, `tread`/`treadUp` in `hallkit.js`, `G` in `Moves.plant`), sab logon ke liye; pehle 17-28 cm dhansta tha. Dheere hote waqt peeche chhoota pair ab uthkar aata hai, uchhalta nahi.
+- Naap (computer, software, Medium, pier): apna sharir 41,244 -> 7,588 / 8,276 triangle, tasveer me draw call 53 -> 46 / 48, samay 235-259 -> 200-229 / 214-215 ms. Phone ka fps nahi naapa.
+- Test: `GUEST=m node tools/feet.cjs`.

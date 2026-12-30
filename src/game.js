@@ -11,7 +11,7 @@ import { at as stationPoint } from './line.js';
 import { whoIs } from './who.js';
 import { ITEMS, FREE, TINT, lookOf, mend } from './wardrobe.js';
 const KEY = 'kesar-bay-1', D = Math.hypot, R = Math.random, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), pick = (a) => a[R() * a.length | 0], TAU = Math.PI * 2;
-const KEEP = ['swipe', 'turn', 'unit', 'assist', 'people', 'cars', 'auto', 'gfx', 'found', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk'];
+const KEEP = ['swipe', 'turn', 'unit', 'assist', 'people', 'cars', 'auto', 'gfx', 'found', 'showFps', 'fov', 'vol', 'voice', 'radio', 'station', 'music', 'dusk', 'guest'];
 const C3 = { gold: [1.0, .52, .10], blue: [.18, .55, 1.0], green: [.25, .85, .40], red: [1, .22, .12] };
 export class Game {
   // g: the running game, as main.js hands it over
@@ -41,7 +41,7 @@ export class Game {
   model(o) { return { kind2: o.k, K: this.g.motos.is(o.k), tint: o.c, dyed: o.c, fin: o.fi || 0, rims: o.ri, rimPt: o.rp || 0, up: o.up, v: 0 }; }
   // ---------- money and clothes
   earn(n, why) { this.s.money = Math.max(0, Math.round(this.s.money + n)); this.g.ui.cash(n, why); if (n > 0) this.g.sound.jingle(1); }
-  dress(look = this.worn()) { const g = this.g, o = look.jacket || look.dress || look.top, bare = !o || /^(tee|fit|jersey|polo|dress|vest)/.test(o[0]); g.cast.dress(g.me.hero, whoIs(this.s.who).id, look); g.bike.sleeve.color.setRGB(...(bare ? [.50, .29, .19] : TINT(ITEMS[o[0]].c[o[1]]).map((v) => v ** 2.2))); }
+  dress(look = this.worn()) { const g = this.g, o = look.jacket || look.dress || look.top, bare = !o || /^(tee|fit|jersey|polo|dress|vest)/.test(o[0]); const t = this.own ? '' : g.S.guest; this.guest = g.S.guest; /* the character that is being tried out; at the wardrobe one always sees one's own */ g.cast.dress(g.me.hero, whoIs(this.s.who).id, look, t); g.bike.sleeve.color.setRGB(...(t ? (t === 'm' ? [.10, .10, .09] : [.62, .36, .24]) : bare ? [.50, .29, .19] : TINT(ITEMS[o[0]].c[o[1]]).map((v) => v ** 2.2))); }
   // ---------- places
   clear(x, y, h) { const W = this.g.world, ok = (a, b, up) => { const H = W.height(a, -b, h ?? 1.2); return H > (h === undefined ? up ? .1 : -1.9 : h - 1) && H < (h ?? 1.2) + .4 && !W.hit(a, -b, .55, { y: H }); }; /* the pavement first, anything firm second */ for (const up of [1, 0]) for (let r = 0; r < 14; r += .5) for (let i = 0; i < (r ? 14 : 1); i++) { const a = x + Math.sin(i / 14 * TAU) * r, b = y + Math.cos(i / 14 * TAU) * r; if (ok(a, b, up)) return [a, b]; } return [x, y]; }
   floor(x, y, h = 1.2) { return this.g.world.height(x, -y, h); }

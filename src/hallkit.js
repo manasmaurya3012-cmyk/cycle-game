@@ -5,6 +5,10 @@ import { HALL, FLOOR, BED, TR, HU, SU, PW, WW, PL, TOP, BOT } from './line.js';
 export const RUN = TOP - BOT, DROP = HALL - FLOOR, LANES = [[.5, 1.4, 1], [2.9, 3.8, -1]];       // moving stairs: from, to (v times q), 1 down, -1 up
 // height of the stairs of bank q at u (times q)
 export const ramp = (u) => u <= BOT ? FLOOR : u >= TOP ? HALL : FLOOR + (u - BOT) / RUN * DROP;
+export const NS = 54, NU = 26;      // steps of the stairs inside and of those from the street
+// the tread at u, v (times q); nothing on the moving stairs, they are never still
+export const tread = (u, v) => v < 1.55 || v > 2.75 ? undefined : u <= BOT ? FLOOR : u >= TOP ? HALL : FLOOR + DROP * (Math.floor((u - BOT) / RUN * NS) + 1) / NS;
+export const treadUp = (u) => u <= HU ? HALL : u >= SU ? .15 : .15 - (.15 - HALL) * (Math.floor((SU - u) / (SU - HU) * NU) + 1) / NU;
 export const GATE = 15.2, KIOSK = [21, 25.2, 1.7], SEATS = [13.7, 17.4], POSTS = [[11.4, 4.35], [19, 4.35], [27, 4.35]];
 const SW = { u: 'U', U: 'u', v: 'V', V: 'v', y: 'y', Y: 'Y' }, turn = (s, q) => q > 0 ? s : [...s].map((c) => SW[c]).join('');
 export class Hall {
@@ -46,7 +50,7 @@ export class Hall {
   bank(q) {
     const { g, gl, T } = this, m = T.metal || ['metal', [.52, .53, .54]], A = T.accent, S = T.skirt || ['gloss', [.20, .20, .21]], n = 10, d = RUN / n, sl = DROP / RUN;
     // stairs in the middle
-    const N = 54; g.S = 0; for (let k = 0; k < N; k++) { const u0 = BOT + RUN * k / N, u1 = BOT + RUN * (k + 1) / N, y = FLOOR + DROP * (k + 1) / N; g.as(...T.stair || ['step', [.36, .36, .35]]); this.B(q, u0, 1.6, y - .02, u1, 2.7, y, 'yuUvV'); g.as('step', mul((T.stair || [0, [.36, .36, .35]])[1], .55)); this.B(q, u0, 1.6, y - DROP / N, u0 + .01, 2.7, y, 'yYUvV'); if (T.stairGlow) { g.as(T.run || 'glow', mul(A, .7)); this.B(q, u0 - .004, 1.6, y - .05, u0, 2.7, y - .03, 'yYUvV'); } }
+    const N = NS; g.S = 0; for (let k = 0; k < N; k++) { const u0 = BOT + RUN * k / N, u1 = BOT + RUN * (k + 1) / N, y = FLOOR + DROP * (k + 1) / N; g.as(...T.stair || ['step', [.36, .36, .35]]); this.B(q, u0, 1.6, y - .02, u1, 2.7, y, 'yuUvV'); g.as('step', mul((T.stair || [0, [.36, .36, .35]])[1], .55)); this.B(q, u0, 1.6, y - DROP / N, u0 + .01, 2.7, y, 'yYUvV'); if (T.stairGlow) { g.as(T.run || 'glow', mul(A, .7)); this.B(q, u0 - .004, 1.6, y - .05, u0, 2.7, y - .03, 'yYUvV'); } }
     // skirts, sides and what hangs below: one long slanting body
     g.S = 1.2; for (const [v0, v1] of [[.35, .5], [1.4, 1.6], [2.7, 2.9], [3.8, 3.95]]) { const side = v0 === .35 ? -1 : v0 === 3.8 ? 1 : 0; for (let k = 0; k < n; k++) { const u0 = BOT + d * k, u1 = u0 + d, a = ramp(u0), b = ramp(u1), low = u1 < -.85 && side, P = (u, v, y) => [q * u, q * v, y], h = .16; g.as(...S); const bot = (y, u) => low ? FLOOR : y - .62;
         for (const [v, o] of [[v0, -1], [v1, 1]]) { const c = [P(u0, v, side * o > 0 ? bot(a, u0) : a - .1), P(u1, v, side * o > 0 ? bot(b, u1) : b - .1), P(u1, v, b + h), P(u0, v, a + h)]; if (o < 0) c.reverse(); g.quad(...c); } g.quad(P(u0, v1, a + h), P(u1, v1, b + h), P(u1, v0, b + h), P(u0, v0, a + h)); }
@@ -92,7 +96,7 @@ export class Hall {
   }
   // down from the street: seen from above as well
   street(q) {
-    const { up, T, s } = this, a = s.w - 1.85, b = s.w - .25, n = 26, L = SU - HU, H = .15 - HALL, wall = T.stairWall || T.wall, B = (...x) => this.B(q, ...x, up), m = T.metal || ['metal', [.52, .53, .54]]; up.S = 0;
+    const { up, T, s } = this, a = s.w - 1.85, b = s.w - .25, n = NU, L = SU - HU, H = .15 - HALL, wall = T.stairWall || T.wall, B = (...x) => this.B(q, ...x, up), m = T.metal || ['metal', [.52, .53, .54]]; up.S = 0;
     for (let k = 0; k < n; k++) { const u1 = SU - L * k / n, u0 = SU - L * (k + 1) / n, y1 = .15 - H * k / n, y0 = y1 - H / n; up.as('step', [.42, .42, .40]); this.B(q, u0, a, y0 - .02, u1, b, y0, 'yvVuU', up); up.as('step', [.26, .26, .26]); this.B(q, u1 - .001, a, y0, u1 + .02, b, y1, 'yYvVU', up); up.as('dots', [.72, .50, .08]); this.B(q, u0, a, y0, u0 + .05, b, y0 + .004, 'yvVuU', up); }
     up.S = 1.1; for (const [v, o] of [[a, -1], [b, 1]]) { up.as(...wall); this.B(q, HU, v, HALL - .1, SU, v + o * .18, .12, 'yYuU' + (o > 0 ? 'V' : 'v'), up); up.S = 0; const y = (u) => .15 - (SU - u) * H / L; up.as(...m); up.bar([q * 27.5, q * (v - o * .09), y(27.5) + .92], [q * HU, q * (v - o * .09), y(HU) + .92], .026, 6); for (const u of [27.4, 25, 22.6, 20.3]) up.bar([q * u, q * (v - o * .09), y(u) + .9], [q * u, q * v, y(u) + .82], .012, 4); up.as(T.run || 'glow', mul(T.accent, .9)); up.quad(...[[q * HU, q * (v - o * .006), y(HU) + .10], [q * SU, q * (v - o * .006), y(SU) + .10], [q * SU, q * (v - o * .006), y(SU) + .17], [q * HU, q * (v - o * .006), y(HU) + .17]][o > 0 ? 'slice' : 'reverse']()); up.S = 1.1; }
     up.as(...wall); this.B(q, HU, a, -1.0, HU + .18, b, .12, 'YyvVu', up); up.S = 0; void B;

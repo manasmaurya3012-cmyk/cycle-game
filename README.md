@@ -49,6 +49,7 @@ Dev address: `index.html?dev` stops the clock; `window.game` moves it (see `tool
 - People: MakeHuman base mesh, skins, eyes, some hair and clothes, CC0. Further clothes and hair from the [MakeHuman community asset packs](http://www.makehumancommunity.org), recoloured, cut and simplified for this game:
   - [CC BY](https://creativecommons.org/licenses/by/4.0/): Elvaerwyn, Mindfront, punkduck, grinsegold, culturalibre, DressUpDoc, sonicteam998
   - CC0: Margaret Toigo, Cortu, frankyaye, jujube, kwnet_at, namuhekam, Rehman Polanski, scailman, CutOff3D (skin)
+- The two people of the switch "New character (test)": `Male_Adult_07` and `Female_Adult_08` of the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatar library, and how they stand, walk and run, Copyright (c) 2020 Microsoft Corporation, MIT License (`assets/cast/LICENSE-Rocketbox.txt`). Fitted to this game's skeleton, print on the shirt removed, pictures made smaller (`tools/cast/rocketbox.py`, `tools/cast/rocketmoves.py`).
 - How the townspeople walk, stand, talk and work: Carnegie Mellon University motion capture, free for all use (mocap.cs.cmu.edu; created with funding from NSF EIA-0196217).
 - Walking, running and jumping: motion data from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu) (created with funding from NSF EIA-0196217), in the version converted for Google DeepMind's dm_control (Apache-2.0).
 - Cars, motorbikes, scooters, bicycles, hands' pose, buildings, trees, signs: made for this project. All shop and street names are invented.

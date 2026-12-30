@@ -42,7 +42,7 @@ export class Hero {
   }
   // the parts one sees, from cast.js: [{ part, geo, mat }]. What belongs to the head goes into a group that is hidden when one looks out of its eyes
   wears(L) {
-    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = true; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null; const f = L.find((q) => q.geo.fist)?.geo; if (f !== this.palm) { this.palm = f; this.shut.L = this.shut.R = -1; } this.dressed?.();
+    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = !q.soft; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !q.soft && !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null; const f = L.find((q) => q.geo.fist)?.geo; if (f !== this.palm) { this.palm = f; this.shut.L = this.shut.R = -1; } this.dressed?.();
   }
   see(on) { this.mesh.visible = on; }
   // seen by nobody, but the shadow stays on the ground

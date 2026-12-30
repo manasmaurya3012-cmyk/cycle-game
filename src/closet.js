@@ -8,7 +8,7 @@ export const SETS = Object.entries(PEOPLE).flatMap(([id, P]) => P.sets.map((_, i
 function tile(sheet, list, n, cols) { const e = el('i'), i = list.indexOf(n), rows = Math.ceil(list.length / cols); e.style.backgroundImage = `url(${ART}${sheet}.webp)`; e.style.backgroundSize = `${cols * 100}% ${rows * 100}%`; e.style.backgroundPosition = `${(i % cols) / (cols - 1) * 100}% ${Math.floor(i / cols) / Math.max(1, rows - 1) * 100}%`; return e; }
 export class Closet {
   // paid: called when coins were spent
-  constructor(G, paid) { this.G = G; this.paid = paid; this.root = el('div', 'clos'); this.tab = 'set'; this.show(); }
+  constructor(G, paid) { this.G = G; this.paid = paid; this.root = el('div', 'clos'); this.tab = 'set'; const g = G.game; if (!g.own) { g.own = true; if (G.S.guest) g.dress(); } this.show(); }
   get id() { return this.G.game.s.who; }
   show() {
     const G = this.G, g = G.game, id = this.id, k = PEOPLE[id].k; if (this.of !== id) { this.of = id; this.look = { ...g.worn() }; } const T = el('div', 'rtabs'), L = SLOTS.filter(([s]) => !(s === 'dress' && k === 'm') && !((s === 'beard') && k === 'f')); if (!L.some(([s]) => s === this.tab)) this.tab = 'set';

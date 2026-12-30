@@ -10,9 +10,9 @@ export class World {
   guard = null;
   deck(d) { if (this.guard && !this.guard(d.x0, d.z0, d.x1, d.z1, d)) return d; const D = 16; for (let i = Math.floor(d.x0 / D); i <= Math.floor(d.x1 / D); i++) for (let j = Math.floor(d.z0 / D); j <= Math.floor(d.z1 / D); j++) { const k = key(i, j); let c = this.dg.get(k); if (!c) this.dg.set(k, c = []); c.push(d); } return d; }
   // height of whatever carries somebody whose feet are at y; without y the topmost open surface
-  height(x, z, y) {
+  height(x, z, y, foot) {      // foot: what a shoe stands on, with every tread of a staircase; without it stairs are a slope
     const c = this.dg.get(key(Math.floor(x / 16), Math.floor(z / 16))); if (!c) return this.base(x, z); let b = this.base(x, z), best = -1e9, low = 1e9; const st = (y ?? 1e6) + .62;
-    for (const d of c) { if (x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; if (d.pit) { if (y !== undefined) b = -1e9; continue; } if (d.low && y === undefined || d.top && (y === undefined || y < d.h - 1.2)) continue; const h = d.at ? d.at(x, z) : d.h; if (h === undefined) continue; if (h <= st) best = Math.max(best, h); else low = Math.min(low, h); }
+    for (const d of c) { if (x < d.x0 || x > d.x1 || z < d.z0 || z > d.z1) continue; if (d.pit) { if (y !== undefined) b = -1e9; continue; } if (d.low && y === undefined || d.top && (y === undefined || y < d.h - 1.2)) continue; const h = foot && d.foot ? d.foot(x, z) : d.at ? d.at(x, z) : d.h; if (h === undefined) continue; if (h <= st) best = Math.max(best, h); else low = Math.min(low, h); }
     if (b <= st && (y === undefined || y > -1.4 || b < -1.4)) best = Math.max(best, b); return best > -1e8 ? best : low < 1e8 ? low : Math.max(b, -40);
   }
   put(s, x0, z0, x1, z1) { if (this.guard && !this.guard(x0, z0, x1, z1, s)) return; for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = key(i, j); let c = this.grid.get(k); if (!c) this.grid.set(k, c = []); c.push(s); } }

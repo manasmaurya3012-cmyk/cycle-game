@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: 320, height: 200 } })).newPage(); p.setDefaultTimeout(110000); p.on('pageerror', (e) => console.log('ERR', e.message, e.stack.split('\n')[1])); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 300)));
   await p.goto('http://127.0.0.1:8123/index.html?dev&scale=.3'); await p.waitForFunction(() => document.getElementById('start').hidden || document.getElementById('err').textContent, null, { polling: 300 });
+  if (process.env.GUEST) { await p.evaluate((k) => { window.game.S.guest = k; window.game.apply(); }, process.env.GUEST); await p.waitForFunction(() => window.game.T.cast.has?.guest, null, { polling: 300 }); }      // GUEST=m or f: the characters that are being tried out
   const r = await p.evaluate(() => {
     const g = window.game, me = g.me, h = me.hero, st = g.stick, V = me.o.constructor; g.S.auto = false; me.put(0, -100, 0); const out = [], fps = 30;
     const sole = (s) => { const L = h.L[s], q = h.shown.g[h.I['foot' + s]], a = h.at(h.shown, 'foot' + s, new V()); return [[0, -L.ank, -.045], [0, -L.ank, L.ball]].map((o) => new V(...o).applyQuaternion(q).add(a).applyMatrix4(h.mesh.matrixWorld)); };

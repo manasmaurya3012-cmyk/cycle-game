@@ -47,7 +47,7 @@ export class Start {
   }
   // ---------- who to be: the person stands on the round stage of the pier and turns; a finger turns them too
   people() {
-    const G = this.G, g = G.game, P = G.room.spot; this.page = 'who'; this.root.className = 'away'; this.a = P.az + Math.PI + .35; this.idle = 0; this.evening(P.hour); this.land(); this.pos = g.s.pos; G.go(P.x, P.y, this.a); g.hold = true; const R = this.who = el('div'); R.id = 'who'; const pad = el('div', 'spad'); let p = null; pad.addEventListener('pointerdown', (e) => { p = G.point(e); pad.setPointerCapture(e.pointerId); }); pad.addEventListener('pointermove', (e) => { if (!p) return; const q = G.point(e); this.a += (q[0] - p[0]) * .012; this.idle = -2; p = q; }); for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { p = null; }); this.pad = pad; $('stage').append(R); this.list();
+    const G = this.G, g = G.game, P = G.room.spot; this.page = 'who'; if (!g.own) { g.own = true; if (G.S.guest) g.dress(); } this.root.className = 'away'; this.a = P.az + Math.PI + .35; this.idle = 0; this.evening(P.hour); this.land(); this.pos = g.s.pos; G.go(P.x, P.y, this.a); g.hold = true; const R = this.who = el('div'); R.id = 'who'; const pad = el('div', 'spad'); let p = null; pad.addEventListener('pointerdown', (e) => { p = G.point(e); pad.setPointerCapture(e.pointerId); }); pad.addEventListener('pointermove', (e) => { if (!p) return; const q = G.point(e); this.a += (q[0] - p[0]) * .012; this.idle = -2; p = q; }); for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { p = null; }); this.pad = pad; $('stage').append(R); this.list();
   }
   list() {
     const G = this.G, g = G.game, W = whoIs(g.s.who), i = WHO.indexOf(W), top = el('div', 'rtop'), info = el('div', 'rinfo'), side = el('div', 'rside'), foot = el('div', 'rbuy'), go = (d) => { this.put(WHO[(i + d + WHO.length) % WHO.length]); this.list(); }, arrow = (k, c, d, n) => { const b = btn('', 'rgo ' + c, () => go(d)); b.innerHTML = SIGN[k]; b.setAttribute('aria-label', n); return b; };
@@ -56,5 +56,5 @@ export class Start {
   turn(dt) {
     const G = this.G, P = G.room.spot, m = G.me; if ((this.idle += dt) > 0) this.a += dt * .45; m.yaw = m.cy = this.a; G.room.disc(P.x, P.y, .95); const e = .06, d = 3.35, sa = Math.sin(P.az), ca = Math.cos(P.az), h = m.y, u = .22, X = P.x - u * ca, Z = -P.y - u * sa; G.game.view = [X + sa * d, h + 1.02 + e, Z - ca * d, X, h + .90, Z];
   }
-  leave() { if (this.page !== 'who' || this.going) return; this.going = true; this.G.game.dress(); this.dark(() => { const G = this.G, g = G.game; this.going = false; this.who.remove(); G.room.disc(); g.view = null; g.hold = false; if (this.pos) G.go(...this.pos); else G.go(0, 0, 0); this.evening(HOUR); this.t = 0; this.show(); }); }
+  leave() { if (this.page !== 'who' || this.going) return; this.going = true; this.G.game.own = false; this.G.game.dress(); this.dark(() => { const G = this.G, g = G.game; this.going = false; this.who.remove(); G.room.disc(); g.view = null; g.hold = false; if (this.pos) G.go(...this.pos); else G.go(0, 0, 0); this.evening(HOUR); this.t = 0; this.show(); }); }
 }
