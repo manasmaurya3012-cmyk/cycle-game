@@ -24,7 +24,7 @@ export class Hero {
       const fd = sub(J['fa' + s], J['hand' + s]), kn = sub(E['pin' + s], E['idx' + s]); kn.normalize(); const inv = (d, h) => basis(d, h, Q()).invert();
       this.L[s] = { sx, u: u.length(), f: f.length(), t: t.length(), c: c.length(), ru: inv(u, eh), rf: inv(f, eh), rt: inv(t, X), rc: inv(c, X), rh: inv(fd, kn), kn, fdir: fd.clone().normalize(), fl: fd.length(), ank: J['foot' + s].y, ball: J['toe' + s].z - J['foot' + s].z, tip: E['toeEnd' + s].z - J['foot' + s].z + .035, th: sub(E['tt' + s], J['ta' + s]).normalize() };
     }
-    this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.m = new Moves(this, T.moves);
+    this.p = new Pose(rig.length); this.p2 = new Pose(rig.length); this.old = new Pose(rig.length); this.fade = 0; this.fist = { L: 0, R: 0 }; this.shut = { L: 0, R: 0 }; this.m = new Moves(this, T.moves);
   }
   // ---- another body on the same solver. c: { J, E, rig } of cast.json. Limbs keep their own lengths, so hands still find the bars and feet the pedals
   frames() {
@@ -42,12 +42,12 @@ export class Hero {
   }
   // the parts one sees, from cast.js: [{ part, geo, mat }]. What belongs to the head goes into a group that is hidden when one looks out of its eyes
   wears(L) {
-    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = true; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null;
+    for (const o of this.parts) o.removeFromParent(); this.parts = L.map((q) => { const o = new THREE.SkinnedMesh(q.geo.g, q.mat), top = /head|eyes|lash|hair|beard|glasses|cap/.test(q.part); o.bind(this.sk, ID); o.frustumCulled = false; o.boundingSphere = BALL; o.receiveShadow = true; o.userData = { mat: q.mat, part: q.part, held: q.held, sh: !/eyes|lash|beard|glasses|wrist/.test(q.part) }; o.castShadow = o.userData.sh; o.renderOrder = q.order || 0; (top ? this.hair : this.mesh).add(o); return o; }); this.gh = null; const f = L.find((q) => q.geo.fist)?.geo; if (f !== this.palm) { this.palm = f; this.shut.L = this.shut.R = -1; } this.dressed?.();
   }
   see(on) { this.mesh.visible = on; }
   // seen by nobody, but the shadow stays on the ground
-  // while he strikes, his own arms and legs can be seen from inside as well, only the head is left out.
-  ghost(on) { const peek = !!on && !!this.act; if (peek !== !!this.peek) { this.peek = peek; this.cut.value = peek ? .30 : 0; this.hair.visible = !peek && !this.bald; } if (peek) on = false; if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
+  // what one sees of oneself in a fight then are the arms of arms.js
+  ghost(on) { if (this.gh === on) return; this.gh = on; for (const o of this.parts) { o.material = on ? this.shade : o.userData.mat; o.castShadow = o.userData.sh && !(on && o.parent === this.hair); } }
   // things carried in the hand are only there on foot
   carry(on) { for (const o of this.parts) if (o.userData.held) o.visible = on; }
   // ---- body parts
@@ -57,7 +57,12 @@ export class Hero {
   at(p, bone, out) {                                     // where a joint is in pose p
     const c = []; for (let i = this.I[bone]; i >= 0; i = this.par[i]) c.push(i); out.copy(p.hip); for (let k = c.length - 1; k > 0; k--) out.add(T4.copy(this.J[this.names[c[k - 1]]]).sub(this.J[this.names[c[k]]]).applyQuaternion(p.g[c[k]])); return out;
   }
-  hand(p, s, curl, q, th = curl) { const L = this.L[s], g = p.g, I = this.I, h = g[I['hand' + s]]; if (q) h.copy(q); const ax = L.kn, k = L.sx; g[I['fa' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * 1.05)); g[I['fb' + s]].copy(g[I['fa' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * 1.35)); g[I['fc' + s]].copy(g[I['fb' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .9)); g[I['ta' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * th * .35)); g[I['tb' + s]].copy(g[I['ta' + s]]).multiply(QA.setFromAxisAngle(ax, k * th * .55)); }
+  hand(p, s, curl, q, th = curl) { const L = this.L[s], g = p.g, I = this.I, h = g[I['hand' + s]], w = this.fist[s]; if (q) h.copy(q); if (w) { curl = mix(curl, 1, w); th = mix(th, 1, w); } const ax = L.kn, k = L.sx; g[I['fa' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * curl * 1.05)); g[I['fb' + s]].copy(g[I['fa' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * 1.35)); g[I['fc' + s]].copy(g[I['fb' + s]]).multiply(QA.setFromAxisAngle(ax, k * curl * .9)); g[I['ta' + s]].copy(h).multiply(QA.setFromAxisAngle(ax, k * th * .35)); g[I['tb' + s]].copy(g[I['ta' + s]]).multiply(QA.setFromAxisAngle(ax, k * th * .55)); }
+  // the skin of a closed hand: all four fingers hang on one joint each time, so the points of the hand move to where a real fist needs them (tools/cast/fist.py). 0 open, 1 a fist
+  close(l, r) {
+    const f = this.palm?.fist, S = this.shut; if (!f || Math.abs(l - S.L) < .004 && Math.abs(r - S.R) < .004) return; const P = this.palm.g.attributes.position, N = this.palm.g.attributes.normal, a = P.array, n = N.array; S.L = l; S.R = r;
+    for (let i = 0; i < f.ix.length; i++) { const v = f.ix[i], u = f.p[i * 3] > 0 ? l : r; for (let c = 0; c < 3; c++) { a[v * 3 + c] = f.p[i * 3 + c] + u * f.d[i * 3 + c]; n[v * 4 + c] = f.n0[i * 3 + c] * (1 - u) + f.n[i * 3 + c] * u; } } P.needsUpdate = N.needsUpdate = true;
+  }
   arm(p, s, flex, abd, elbow, twist, curl, wrist = 0) {  // free arm, angles in the chest's frame
     const L = this.L[s], g = p.g, I = this.I, d = V(L.sx * Math.sin(abd), -Math.cos(abd) * Math.cos(flex), Math.sin(flex) * Math.cos(abd)).applyQuaternion(g[I.chest]), h = V(-1, 0, -L.sx * twist).applyQuaternion(g[I.chest]); h.addScaledVector(d, -h.dot(d)).normalize();
     g[I['uarm' + s]].copy(basis(d, h, QC)).multiply(L.ru); const f = d.clone().applyAxisAngle(h, elbow); g[I['farm' + s]].copy(basis(f, h, QC)).multiply(L.rf); g[I['hand' + s]].copy(g[I['farm' + s]]).multiply(euler(wrist, 0, 0)); this.hand(p, s, curl);
@@ -80,8 +85,12 @@ export class Hero {
   blendFrom(sec = .25) { this.old.copy(this.shown || this.p); this.fade = this.fadeT = sec; }
   apply(dt = 0) {
     this.extra?.(this);
-    let p = this.p; if (this.fade > 0) { this.fade -= dt; const k = sm(0, 1, 1 - Math.max(0, this.fade) / this.fadeT); p = this.p2.copy(this.old).mix(this.p, k); } this.shown = p; const g = p.g; this.names.forEach((n, i) => { const b = this.b[n], q = this.par[i]; if (q < 0) b.quaternion.copy(g[i]); else b.quaternion.copy(g[q]).invert().multiply(g[i]); }); this.b.hips.position.copy(p.hip);
-    if (this.sk) for (const s of ['L', 'R']) { const a = this.L[s].ax, h = this.b['hand' + s].quaternion, d = h.x * a.x + h.y * a.y + h.z * a.z, k = h.w < 0 ? -1 : 1; this.b['ftw' + s].quaternion.set(a.x * d * k, a.y * d * k, a.z * d * k, Math.abs(h.w) + 1e-6).normalize().slerp(QA.identity(), .5); }
+    let p = this.p; if (this.fade > 0) { this.fade -= dt; const k = sm(0, 1, 1 - Math.max(0, this.fade) / this.fadeT); p = this.p2.copy(this.old).mix(this.p, k); } this.shown = p; this.bend(this.b, p); const F = this.fist; if (!this.gh) this.close(F.L, F.R); F.L = F.R = 0;
+  }
+  // a pose onto bones: the body's own, or those of the arms before one's eyes
+  bend(B, p) {
+    const g = p.g; this.names.forEach((n, i) => { const b = B[n], q = this.par[i]; if (q < 0) b.quaternion.copy(g[i]); else b.quaternion.copy(g[q]).invert().multiply(g[i]); }); B.hips.position.copy(p.hip);
+    if (this.sk) for (const s of ['L', 'R']) { const a = this.L[s].ax, h = B['hand' + s].quaternion, d = h.x * a.x + h.y * a.y + h.z * a.z, k = h.w < 0 ? -1 : 1; B['ftw' + s].quaternion.set(a.x * d * k, a.y * d * k, a.z * d * k, Math.abs(h.w) + 1e-6).normalize().slerp(QA.identity(), .5); }
   }
   // ---- everything about the bike is a list of targets, so getting on and off can travel between lists
   place(o, q) { this.mesh.position.copy(o); this.mesh.quaternion.copy(q); this.mesh.updateMatrixWorld(true); this.inv = this.mesh.matrixWorld.clone().invert(); }

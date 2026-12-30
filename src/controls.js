@@ -9,7 +9,9 @@ export class Controls {
   constructor() {
     this.all = [...document.querySelectorAll('#hud > .key, #hud > .meter')]; for (const b of this.all) if (b.dataset.f) face(b, b.dataset.f); try { this.own = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { this.own = {}; }
     // before, the row at the top had one list for everything: now each has its own copy
-    const old = this.own.all; if (old) { delete this.own.all; if (Object.keys(old).length) for (const m of ['walk', 'ride', 'drive', 'boat', 'heli']) this.own[m] = { ...old, ...this.own[m] }; } this.mode = 'walk'; this.set('walk');
+    const old = this.own.all; if (old) { delete this.own.all; if (Object.keys(old).length) for (const m of ['walk', 'ride', 'drive', 'boat', 'heli']) this.own[m] = { ...old, ...this.own[m] }; } this.mode = 'walk';
+    // the FPS counter has a new home, under the middle of the map: a place counted from the old one would be wrong, so once everybody's goes there (its size stays)
+    if (this.own.v !== 2) { for (const m in CLASS) { const q = this.own[m]?.fps; if (q) q[0] = q[1] = 0; } this.own.v = 2; this.keep(); } this.set('walk');
   }
   places() { return this.own[this.mode] || this.own[FROM[this.mode]]; }
   at(id) { return this.places()?.[id] || HOME; }

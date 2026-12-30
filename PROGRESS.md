@@ -621,3 +621,13 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - **Ladai** (`src/airfight.js`, `AirFight`): terminal ke log, jahaz ke yatri aur crew sab maar khaate, girte, bhaagte, chheekhte ya jhuk jaate hain; security pakadti hai. Jahaz me `actor.deck` = jahaz ki apni jagah me chalna, jahaz ke saath udna. Hawa me police ki car nahi aati; landing par darwaze par khadi hoti hai.
 - **Cockpit**: `flightDeck` in `aircabin.js`: band darwaza, laal batti, "CREW ONLY". Andar ka cockpit aur pilot hataye (dikhte hi nahi).
 - Test: `node tools/airport.cjs out%.jpg [case]` - 13 case, khiladi ki tarah khelta hai. Hall me step ka samay shaant 1.5-2 ms, bhagdad me 2-3 ms (computer par); phone ka fps nahi naapa.
+
+## Haath, mutthi aur FPS counter ki jagah (30 Dec 2026)
+- **Asli wajah**: (1) apni aankhon wale view me maarte waqt poora sharir banaya jaata tha aur aankh se 30 cm ke andar ka hissa kaat diya jaata tha; ladai ke pose me sharir aankh se 20-30 cm aage jhukta hai, isliye camera collar ke andar hota tha. (2) Charon ungliyan ek hi jod par hain aur zyada mudti thi = panja. (3) Guard me haath ki jagah zameen se gini jaati thi, kandhon se nahi.
+- `src/arms.js` (`Arms`): apni aankhon se sirf do baanh (kick me taang bhi), sharir ke hi kapde aur chamdi se kaat kar, camera se latki hui. Layer 3, chhaya nahi, sirf ladai ke waqt. `uArm` depth ko dabata hai, isliye deewar ya seat haath ko nahi kaatti. Sharir us waqt `ghost` (sirf chhaya).
+- `assets/cast/<naam>_fist.bin` (39 KB, `tools/cast/fist.py`): asli band mutthi. `hero.fist` = kitni band, `hero.close()` haath ke point hilata hai. Sheher ke doosre logon ke haath me ungliyon ke jod nahi, unki mutthi aadhi khuli hi rehti hai.
+- `Walk.near()`: peeche deewar ho aur camera sharir se lagne lage (0.62 m se kam) to view aankhon se.
+- `tools/cast/palms.py`: Veer aur Maya ki ungliyon ke side par hatheli ka halka rang nahi. Naya `_b.webp` bane to ek baar chalao. Jacket ke neeche ki t-shirt aur puffer par bag ab bahar/andar nahi dhanste (`uDeep` in `cast.js`).
+- Tairte waqt peeche wale view me sharir gayab tha (`metro.camera` paani ko underground samajhta tha): theek.
+- **FPS counter**: ghar = minimap ke beech ke theek neeche. `controls.js` me `own.v = 2`: purane ghar se gini hui jagah ek baar hata di, size rehta hai.
+- Test: `node tools/fists.cjs out%.jpg`.

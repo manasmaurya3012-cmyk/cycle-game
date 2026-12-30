@@ -38,8 +38,8 @@ export class SeatMoves {
     for (const s of ['L', 'R']) {
       const k = keep[s], L = h.L[s], q = k.w.clone(), r = k.q.clone(), pole = k.pole.clone(), sh = h.at(p, 'uarm' + s, V()); let shut = 0;
       if (A && s === A.s && fist) { const o = FIST[W] || FIST.seat; q.lerp(V(sh.x + L.sx * o[0] / K, sh.y + o[1] / K, sh.z + o[2] / K), fist); const n = Math.hypot(o[0], o[2]); r.slerp(h.gripQ(s, V(L.sx * o[0] / n, 0, o[2] / n), V(L.sx * o[2] / n, 0, -o[0] / n)), fist); pole.lerp(V(L.sx * .5, -.8, -.3).normalize(), fist).normalize(); shut = fist; }
-      const up = b; if (up) { q.lerp(V(sh.x - L.sx * .10 / K, sh.y + .10 / K, sh.z + .30 / K), up); r.slerp(h.gripQ(s, V(-L.sx * .10, 1, .12).normalize(), V(L.sx * .9, 0, .4).normalize()), up); pole.lerp(V(L.sx * .6, -.8, .1).normalize(), up).normalize(); shut = Math.max(shut, up); }
-      h.armTo(p, s, q, r, pole, 1.3); const held = r.clone().multiply(k.q.clone().invert()); FINGERS.forEach((n, i) => { const d = g[I[n + s]]; d.copy(held.clone().multiply(k.f[i]).slerp(d.clone(), shut)); });
+      const up = b; if (up) { q.lerp(V(sh.x - L.sx * .10 / K, sh.y + .10 / K, sh.z + .30 / K), up); r.slerp(h.gripQ(s, V(-L.sx * .14, 1, .16).normalize(), V(-L.sx * .62, 0, .78).normalize()), up); pole.lerp(V(L.sx * .6, -.8, .1).normalize(), up).normalize(); shut = Math.max(shut, up); }
+      h.fist[s] = Math.max(h.fist[s], shut); h.armTo(p, s, q, r, pole, 1.3); const held = r.clone().multiply(k.q.clone().invert()); FINGERS.forEach((n, i) => { const d = g[I[n + s]]; d.copy(held.clone().multiply(k.f[i]).slerp(d.clone(), shut)); });
     }
     if (kick) {
       const s = A.s, L = h.L[s], hip = h.at(p, 'thigh' + s, V()), an = h.at(p, 'foot' + s, V()), kn = h.at(p, 'shin' + s, V()), pole = kn.sub(hip.clone().add(an).multiplyScalar(.5)).normalize(), e = new THREE.Euler().setFromQuaternion(g[I['foot' + s]], 'YXZ'), o = FOOT[W], lift = Math.sin(Math.PI * clamp(A.t / (A.hit * 1.6)));
