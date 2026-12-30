@@ -10,6 +10,7 @@ import { Crowd } from './peds.js';
 import { Folk, gaitOf } from './folk.js';
 import { Bike } from './bike.js';
 import { buildLevel } from './level.js';
+import { streetEnds } from './ends.js';
 import { initInput, keys, look, stick, cfg, release } from './input.js';
 import { rumble, chime, beep, speak, startAudio, tickAudio, bell, mute, thud, engine, horn, door, latch, click, steps, siren, rotor, motor, glass, splash, blow, airbrake, squeal, jet, paddle, jingle, tick, hiss, boom, volume, music, street, nature, thunder, bark, meow, pant, munch, sip, clap, shutter, coin, flames, whoosh, explode, whale, note, creak } from './audio.js';
 import { plan, OLDB } from './plan.js';
@@ -178,7 +179,7 @@ async function init() {
     if (mat === 'leaf') { const g = o.geometry; if (g.attributes._light) { const m = o.material; m.onBeforeCompile ||= null; if (!m.userData.ok) { m.userData.ok = 1; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, shared); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _light; varying vec3 vL, vWp; uniform float uTime,uAmbR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=_light.rgb*_light.rgb*uAmbR*2.*1.25+.05; transformed += .035*_light.a*vec3(sin(uTime*1.7+position.z*.9+position.y), .5*sin(uTime*2.3+position.x*2.), cos(uTime*1.3+position.y*1.7)); vWp = (modelMatrix*vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL, vWp; uniform float uFogK; uniform vec3 uFogCol, uFogSun, uSunDir;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= vL;').replace('#include <fog_fragment>', FOG); }; m.needsUpdate = true; } } }
   }
   scene.add(T.world); scene.add(fallenLeaves());
-  await soon(); buildCity(env, cenv, map, spec); game = G.game = new Game(scene, G); ui = G.ui = new UI(G); photo = G.photo = new Photo(G); G.controls = controls = new Controls(); room = G.room = new Showroom(G, scene, { cars, motos, need: (k) => need(k), dye, view(on) { if (on) { this.vw0 = { ...vw }; for (const k in vw) vw[k] = false; } else Object.assign(vw, this.vw0); cam.userData.boom = undefined; } }); game.off = DEV && !Q.has('save'); onWake = (k) => game.after(k); 
+  await soon(); buildCity(env, cenv, map, spec); streetEnds(T.world, std, env[env.length - 1], city.M.lot, T); game = G.game = new Game(scene, G); ui = G.ui = new UI(G); photo = G.photo = new Photo(G); G.controls = controls = new Controls(); room = G.room = new Showroom(G, scene, { cars, motos, need: (k) => need(k), dye, view(on) { if (on) { this.vw0 = { ...vw }; for (const k in vw) vw[k] = false; } else Object.assign(vw, this.vw0); cam.userData.boom = undefined; } }); game.off = DEV && !Q.has('save'); onWake = (k) => game.after(k); 
   // pieces that span whole islands throw no live shadow: the live shadows only reach some metres, and these would be drawn twice for it
   scene.traverse((o) => { if (o.castShadow && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry) { o.geometry.boundingSphere || o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius > 90) o.castShadow = false; } });
   // people that are not shown need no bones moved either

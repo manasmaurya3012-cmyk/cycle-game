@@ -15,6 +15,8 @@ Last update: 30 December 2026.
 - Saath me theek hua: metro ka camera samundar ke dock/deck ko zameen ke neeche samajhta tha, isliye wahan player dikhta nahi tha.
 - **Nahi hota**: container ship par quay se seedhi nahi hai, sirf heli se. Ferry ke andar (cabin) nahi ja sakte. Traffic ki boat bahut kabhi-kabhi (15 minute me ek-do baar) kinare ya doosri boat ko chhoo leti hai.
 - Test: `node tools/decks.cjs [land,ships,drive,fish]`.
+- **Sadak ka gulabi tukda** (`src/ends.js`): sheher ki zameen me purani patthar wali gali ke liye chhed y -26 se 361 tak hai, par patthar 358 par khatam the; 3 meter me kuch tha hi nahi, neeche ka samundar shaam ka rang dikhata tha. Ab patthar aage badhte hain, granite ki patti, phir asphalt ki dhalaan (physics `level.js` se 4 mm ke andar). South sire par bhi. Door jahan kerb chhupta hai wahan peeche patthar ki patti.
+- Test: `node tools/ground.cjs 2` (upar se poora sheher) aur `node tools/ground.cjs 2 -1450,1450,-2350,1850 eye` (aankh ki oonchai se har chauraaha, parking, metro, bridge). Doosra reti ke kinare aur abhi-abhi khule metro mukh par jhootha alarm de sakta hai: photo se dekho.
 
 ## Text aur icon: koi outline ya chhaya nahi (30 Dec 2026) - HO GAYA
 - User ne text aur icon ke charon taraf ki kaali line/chhaya hatwayi. **`text-shadow`, `drop-shadow`, stroke ya text ke peeche dabba dobara mat lagana.** `--ts`, `--edge`, `--sh` hat gaye (neeche purane section me inka zikr purana hai).
