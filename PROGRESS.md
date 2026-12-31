@@ -703,3 +703,12 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Gaadi: halki cheez par `scuff` (kharonch); ek takkar akeli engine khatam nahi karti jab tak 27 m/s se upar na ho (`smash`).
 - Test: `node tools/knock.cjs [cycle,moto,sedan,truck,foot]`, `KIND=can,lamp,...`. Backup branch: `backup-before-physics`.
 - Naap: shaant sheher me ek kadam 1.1-2.7 ms (pehle 1.1-2.5), 12 cheezein ek saath udti hui 2.8 ms (computer; phone par nahi naapa).
+
+## Job KK: the small things of the street, looks and behaviour
+- `src/wares.js` holds their models (kit material, `l` 0 near, 1 far): bins with lids, litter, debris, market stall and its parts, bollard, hydrant, food cart, lifeguard chair; `snap(geo, {h})` breaks any model in two (torn, bent, hollow end or split wood).
+- `src/water.js`: broken hydrant. Jet, drops with splash rings, puddle that spreads over the ground; `Loose.tick` lets it push people and light things. At most three at once.
+- `src/loose.js`: a stall `shatter`s into 13 loose parts, posts, lamps, signals, signs, bollards and trees `snap` and leave a stump, `hold` keeps every loose thing out of the body of a car, `lean`/`drape` lay cloth and carts down so that nothing hovers. A second after things came to rest they are checked again.
+- `Build.bar`/`tube` skins look outwards now (`out = 1` by default). Before, thin pipes all over the city looked like hollow black tubes.
+- Ground: the dark squares were painted in `assets/city/road.webp` (removed), the dark blobs at night came from the wet shine being cut by noise (`WETMIRROR`).
+- Airport hall: walking away while it was being built for the first time left it without seats, and coming back crashed. The first build now always runs to its end.
+- Tests: `tools/knock.cjs` (`KIND=stall,bollard,...`) also looks at every part (floating, inside the car); `tools/wares.cjs` takes pictures (what: 0 stands, 1 struck, 2 in motion, 3 much later, 4 at the broken end).
