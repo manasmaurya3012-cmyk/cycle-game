@@ -4,7 +4,11 @@
 // The ground is a base height plus decks: { x0, z0, x1, z1, at(x, z) }, such as bridges, stairs, platforms and roofs. low: only for somebody who is already down there.
 export const G = 9.81;
 const CELL = 4, key = (i, j) => i * 100003 + j;
+// every cell of the grid a box lies in
+export const CELL_OF = (x0, z0, x1, z1, f) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) f(key(i, j)); };
 export class World {
+  // give(hit, mover, circle): does this thing give way (loose.js)?
+  give = null;
   constructor() { this.grid = new Map(); this.bodies = []; this.base = () => 0; this.dg = new Map(); this.pits = []; this.hulls = []; this.near = []; this.riders = []; this.under = null; }
   // ships and boats (vessel.js) whose decks and walls count: those within reach of the player
   close(x, z) { this.near = this.hulls.filter((h) => { const r = h.R + 90; return h.live && !h.off && Math.abs(h.x - x) < r && Math.abs(h.z - z) < r; }); }
@@ -69,14 +73,14 @@ export class World {
   room(x, z, max, skip, filter) { let m = max; const o = {}; this.each(x, z, max, skip, (s) => { if (filter && !filter(s)) return; m = Math.min(m, this.gap(s, x, z, 0, o)); }); return m; }
   // pushes a rigid set of circles [[forward, side, radius]...] out of everything. m: { x, z, yaw }. touch(contact) once per contact
   solve(m, circles, touch, skip = m, filter = null) {
-    for (let it = 0; it < 10; it++) {
+    const only = !this.give ? filter : (q) => !(q.loose_ && !touch) && !this.off_?.has(q) && (!filter || filter(q)); this.off_ = null; for (let it = 0, soft = 0; it < 10; it++) {
       let best = null, at = 0; const s = Math.sin(m.yaw), c = Math.cos(m.yaw);
-      for (let i = 0; i < circles.length; i++) { const [f, d, r] = circles[i], h = this.hit(m.x - s * f + c * d, m.z - c * f - s * d, r, skip, filter); if (h && (!best || h.g < best.g)) { best = h; at = i; } }
-      if (!best) return true; const p = -best.g + .0005; m.x += best.nx * p; m.z += best.nz * p; touch?.(best, circles[at], p);
+      for (let i = 0; i < circles.length; i++) { const [f, d, r] = circles[i], h = this.hit(m.x - s * f + c * d, m.z - c * f - s * d, r, skip, only); if (h && (!best || h.g < best.g)) { best = h; at = i; } }
+      if (!best) { this.off_ = null; return true; } if (touch && this.give && soft < 9 && this.give(best, m, circles[at])) { (this.off_ ||= new Set()).add(best.s); soft++; it--; continue; } const p = -best.g + .0005; m.x += best.nx * p; m.z += best.nz * p; touch?.(best, circles[at], p);
     }
-    return false;
+    this.off_ = null; return false;
   }
-  free(m, circles, skip = m, filter = null) { const s = Math.sin(m.yaw), c = Math.cos(m.yaw); return circles.every(([f, d, r]) => !this.hit(m.x - s * f + c * d, m.z - c * f - s * d, r - .004, skip, filter)); }
+  free(m, circles, skip = m, filter = null) { if (this.give) { const f = filter; filter = (q) => !q.loose_ && (!f || f(q)); } const s = Math.sin(m.yaw), c = Math.cos(m.yaw); return circles.every(([f, d, r]) => !this.hit(m.x - s * f + c * d, m.z - c * f - s * d, r - .004, skip, filter)); }
 }
 // second-order follower: natural ease in and out, w = speed, z = damping
 export class Spring { constructor(w, z = 1, x = 0) { this.w = w; this.z = z; this.x = x; this.v = 0; } to(t, dt) { this.v += ((t - this.x) * this.w * this.w - 2 * this.z * this.w * this.v) * dt; this.x += this.v * dt; return this.x; } set(x) { this.x = x; this.v = 0; } }

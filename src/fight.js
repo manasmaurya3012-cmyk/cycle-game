@@ -44,7 +44,7 @@ export class Fight {
     if (m.down || m.seq && !sat) return; const s = m.swim ? 'swim' : sat && (m.cabin?.air || m.seq.s.row) ? 'near' : 'seat'; if (k === 'block') { S.kind = s; S.hold = true; } else S.go(k, s);
   }
   // the fist or foot is out: true if it met somebody
-  land(A) { const m = this.me, b = this.reach.blow(A.k, A.aim); if (!b) return false; const a = this.connect(b, A.d, -Math.sin(m.yaw), -Math.cos(m.yaw), A.k); A.aim = { p: a, own: null, woke: a }; this.shake = .5; return true; }
+  land(A) { const m = this.me, b = this.reach.blow(A.k, A.aim); if (!b) { if (this.things?.()?.kick(m.x, m.y, m.z, -Math.sin(m.yaw), -Math.cos(m.yaw), A.k)) { this.shake = .3; return true; } return false; } const a = this.connect(b, A.d, -Math.sin(m.yaw), -Math.cos(m.yaw), A.k); A.aim = { p: a, own: null, woke: a }; this.shake = .5; return true; }
   // somebody hits the player
   take(d, from, k) {
     const m = this.me; if (m.down || m.seq && m.seq.k !== 'sit') return; if (this.dodge && this.dodge.t < .34) { this.dodged = true; return; } const dx = m.x - from.x, dz = m.z - from.z, l = Math.hypot(dx, dz) || 1, front = Math.abs(wrap(Math.atan2(dx, dz) - m.yaw)) < 1.9; this.hot = 5; this.rest = 0;

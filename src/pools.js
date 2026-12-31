@@ -66,9 +66,11 @@ export class Furniture {
   // further kinds of things, added after the city is built
   kind(name, geo, mat, cap, far, k = {}) { const s = { name, items: [], lods: [{ pools: [new Pool(this.scene, geo, mat, cap, k)], far }] }; this.sets.push(s); return s; }
   item(s, x, y, z, yaw, a = 0, b = 0, c = 0, d = 0) { if (gate(s.name, [[x, y]], undefined, 'way').length) s.items.push({ x, y, m: new Float32Array(mat(x, y, z, yaw)), a, b, c, d }); }
+  // something in this set moves: send it again at once
+  again(s) { if (this.todo) { const T = this.todo; this.todo = [s]; this.update(this.cam_, this.lk, this.fly_, 2); this.todo = T; } }
   // refill when the view has moved or turned enough
   update(cam, k, fly, now) {
-    const x = cam.position.x, y = -cam.position.z, yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]); if (!now && this.px !== undefined && Math.hypot(x - this.px, y - this.py) < 7 && Math.abs(Math.atan2(Math.sin(yaw - this.pyaw), Math.cos(yaw - this.pyaw))) < .22 && k === this.lk) { if (!this.todo?.length) return; } else { this.px = x; this.py = y; this.pyaw = yaw; this.lk = k; this.todo = this.sets.slice(); }
+    if (now !== 2) { this.cam_ = cam; this.fly_ = fly; }     const x = cam.position.x, y = -cam.position.z, yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]); if (now === 2) { if (this.px === undefined) return; } else if (!now && this.px !== undefined && Math.hypot(x - this.px, y - this.py) < 7 && Math.abs(Math.atan2(Math.sin(yaw - this.pyaw), Math.cos(yaw - this.pyaw))) < .22 && k === this.lk) { if (!this.todo?.length) return; } else { this.px = x; this.py = y; this.pyaw = yaw; this.lk = k; this.todo = this.sets.slice(); }
     const fx = Math.sin(yaw), fy = -Math.cos(yaw), half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .42, ch = Math.cos(Math.min(3.1, half)), X = this.px, Y = this.py;
     for (let c = now ? 99 : 4; c-- && this.todo.length;) {
       const s = this.todo.pop(), L = s.lods; for (const l of L) for (const p of l.pools) p.begin(); const far = L[L.length - 1].far * (fly ? s.big ? 3.2 : 1.2 : k);

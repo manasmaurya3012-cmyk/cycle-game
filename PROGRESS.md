@@ -693,3 +693,13 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Dev: `?dev&gfx=auto`, `&soft` (message), `&pack=0|1|bc`.
 - **Naap** (purana Low / naya sabse halka kadam; computer par processor 4 guna dheema, 2-3 baar ka beech; asli phone/laptop ka fps nahi): draw call city 252/134, chauraha 200/93, airport 144/94, stadium 193/120, metro 93/92, samundar 73/56. Triangle city 620k/312k, stadium 436k/292k. Processor ka samay city 28.4/22.1 ms, stadium 30.4/23.7, airport 27.9/26.2, metro 19.9/19.1, samundar 16.5/15.2.
 - Bina graphics chip wala laptop (sirf processor) 30 fps nahi pahunch sakta: usko acceleration chalu karna hi hoga.
+
+## Asli takkar: halki, beech ki aur bhaari cheezein (31 Dec 2026)
+- Ek hi system poore naksho ke liye: `src/loose.js` (`game.loose`). `World.solve` (physics.js) dhakka dene se pehle `give(hit, mover, circle)` se poochta hai: cheez hat gayi (true) ya khadi rahi (false).
+- Cheez collider se milti hai: `Furniture`/palm ka instance (matrix badalti hai, koi extra draw call nahi), ya bade mesh ke andar ke triangle (`cut`: kursi, board, railing; takkar par mesh se kaat kar alag, reset par wapas).
+- `KIND`: `kg` wazan, `E` ukhaadne ki taqat kJ (0 = bas rakhi hai), `s` awaaz. Gaadi ka wazan aur speed: 1/2 m v^2 < E to hilti/jhukti hai, warna ukhadti hai. Bade ped (9 m+ ya mota tana), deewar, pul: nahi hilte.
+- Udti cheez: 8 kone wala dabba, ghoomna, ghisna, deewar se takrana; ruk kar so jaati hai (`awake` khali). Ek saath 26 tak. 220 m door jaane par (ghar aur abhi ki jagah dono) sab wapas.
+- Lamp bujhta hai (Glow + zameen ki roshni ka chhota tukda `patch`), hydrant ka paani, stall ke phal, bin ka kachra, patte (`Bits`), awaaz `clang`. Paidal: chalne se dhakka, laat/mukka `kick`. Police: `law.crime('damage')`.
+- Gaadi: halki cheez par `scuff` (kharonch); ek takkar akeli engine khatam nahi karti jab tak 27 m/s se upar na ho (`smash`).
+- Test: `node tools/knock.cjs [cycle,moto,sedan,truck,foot]`, `KIND=can,lamp,...`. Backup branch: `backup-before-physics`.
+- Naap: shaant sheher me ek kadam 1.1-2.7 ms (pehle 1.1-2.5), 12 cheezein ek saath udti hui 2.8 ms (computer; phone par nahi naapa).
