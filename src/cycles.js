@@ -1,6 +1,7 @@
 // Cycles standing about. There is one real cycle to ride (bike.js) and many that only stand; they are drawn as instances of one still picture of it.
 // Whoever takes one of them changes places with the real one: it appears there, and where the real one stood an ordinary one is left. So every cycle stays where it was put down.
 import * as THREE from 'three';
+import { EYE } from './unseen.js';
 import { ashore } from './land.js';
 import { PARKED, CITY } from './bike.js';
 import { motoMaterial } from './motolook.js';
@@ -63,6 +64,6 @@ export class Cycles {
   }
   draw(cam) {
     const p = this.pool, k = quality.tier.lod, cx = cam.position.x, cz = cam.position.z, e = cam.matrixWorld.elements, fx = -e[8], fz = -e[10], h = Math.hypot(fx, fz) || 1; for (const q of p) q.begin(); for (const n in this.looks) for (const q of this.looks[n].all) q.begin(); const B = this.bike, own = this.looks[B.kind2]; if (own && B.C === own.C && B.root.visible) own.ride(B, [0, 0, 0, (B.brk > .2 ? 1 : 0) + 2 * dye(PAINT[(B.c || 0) % PAINT.length])]);
-    for (const s of this.near) { const dx = s.x - cx, dz = s.z - cz, d = Math.hypot(dx, dz); if (d > 90 * k || d > 4 && (dx * fx + dz * fz) / h < d * .25 - 1.5) continue; if (!s.mx) this.place(s); const t = PAINT[s.c % PAINT.length], l = this.looks[s.k]; if (l) { (d < 7 && quality.tier.ql && l.still[0].n < 3 ? l.still[0] : d < 26 * k ? l.still[1] : l.still[2]).put(s.mx.elements, 0, 0, 0, 0, 2 * (s.dye ??= dye(t))); continue; } (d < 7 && quality.tier.ql && p[0].n < 3 ? p[0] : d < 26 * k ? p[1] : p[2]).put(s.mx.elements, 0, t[0], t[1], t[2], 0); } for (const q of p) q.end(); for (const n in this.looks) for (const q of this.looks[n].all) q.end();
+    for (const s of this.near) { const dx = s.x - cx, dz = s.z - cz, d = Math.hypot(dx, dz); if (d > 90 * k || d > 4 && (dx * fx + dz * fz) / h < d * .25 - 1.5 || d > 25 && EYE.gone(s.x, s.z, 1.2, 2.6 + (s.y || 0))) continue; if (!s.mx) this.place(s); const t = PAINT[s.c % PAINT.length], l = this.looks[s.k]; if (l) { (d < 7 && quality.tier.ql && l.still[0].n < 3 ? l.still[0] : d < 26 * k ? l.still[1] : l.still[2]).put(s.mx.elements, 0, 0, 0, 0, 2 * (s.dye ??= dye(t))); continue; } (d < 7 && quality.tier.ql && p[0].n < 3 ? p[0] : d < 26 * k ? p[1] : p[2]).put(s.mx.elements, 0, t[0], t[1], t[2], 0); } for (const q of p) q.end(); for (const n in this.looks) for (const q of this.looks[n].all) q.end();
   }
 }

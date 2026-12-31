@@ -48,5 +48,8 @@ export class Sea {
           float al = 1.; if (depth < .10) { al = smoothstep(.0, .10, depth); } gl_FragColor = vec4(c, 1.); if (al < .5 && fn < .5) discard; ${FOG} }` })));
     this.mesh.frustumCulled = false; this.mesh.position.y = SEA; this.mesh.renderOrder = 1; this.mesh.userData.sea = 'glow'; scene.add(this.mesh);
   }
-  update(cam) { const m = this.mesh; m.position.x = cam.position.x; m.position.z = cam.position.z;  }
+  update(cam) {
+    // the rings of water that lie on dry land all round the eye are left out
+    { const d = dist(cam.position.x, -cam.position.z) - 12, i = d > 1.4 ? Math.min(60, Math.floor(Math.log(d / 1.2) / Math.log(1.101))) : 0; this.mesh.geometry.setDrawRange(i ? 384 + (i - 1) * 768 : 0, Infinity); }
+    const m = this.mesh; m.position.x = cam.position.x; m.position.z = cam.position.z;  }
 }

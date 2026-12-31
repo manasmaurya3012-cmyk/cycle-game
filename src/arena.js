@@ -73,6 +73,8 @@ function tier(b, T, i, seg) {
   b.col([.44, .44, .45], .85); for (const a of aisles) { if (i === 0 && GATES.some((g) => Math.abs(wrap(a - g)) * tan(a) * .7 < 3.7)) continue; for (let r = 0; r < T.n - 1; r++) { const k = T.k + r * DK, y = T.y + r * T.r + T.r / 2, d = hw / (tan(a) * k); b.band(k + DK * .5, y, k + DK, y, 'up', { t0: a - d, t1: a + d, n: 1 }).band(k + DK * .5, y - T.r / 2, k + DK * .5, y, 'in', { t0: a - d, t1: a + d, n: 1 }); } }
   void all;
 }
+// the outer ring of the bowl for unseen.js, without the four gates
+export const ringWall = () => { const n = 72, L = []; for (let i = 0; i < n; i++) { const a = i * TAU / n, b = (i + 1) * TAU / n; if (GATES.some((g) => Math.abs(wrap((a + b) / 2 - g)) < .055)) continue; L.push([[pt(.885, a), pt(.975, a), pt(.975, b), pt(.885, b)], 18]); } return L; };
 export class Arena {
   constructor(scene, G, world, LL, GL, M, env, probe) {
     Object.assign(this, { scene, G, W: world, LL, GL }); this.mat = fixMat(arenaMat(env, probe)); this.kit = M.kit; this.parts = {}; this.seg = 112;

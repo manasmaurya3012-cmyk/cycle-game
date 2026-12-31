@@ -7,6 +7,7 @@ import { Pool } from './pools.js';
 import { quality } from './quality.js';
 import { Build } from './build.js';
 import { LOOSE } from './reach.js';
+import { EYE } from './unseen.js';
 import { TOWN, WORK, COPS, GUARD, PILOT, CABIN, SHOP, MEDIC, FOOT, CRIC, WOMEN, OLD, HEAVY, FACE, ID, NV } from './kinds.js';
 export { TOWN, WORK, COPS, GUARD, PILOT, CABIN, SHOP, MEDIC, FOOT, CRIC, WOMEN, OLD, HEAVY, FACE, ID };
 export const POLICE = new Set([...COPS, ...GUARD]), SPORT = new Set([ID.runner, ID.gym, ID.m10]);
@@ -38,7 +39,7 @@ export class Folk {
     this.kinds = J.kinds.map((q, k) => { const g = rigs[q.x], b = g.bind; return { k, id: q.id, h: q.h, ...g, rig: g, sole: q.s.map(([i, x, y, z]) => [i, x - b[i * 3], y - b[i * 3 + 1], z - b[i * 3 + 2]]), low: this.unpack(buf, ...q.far), near: null, mid: null, state: 0, used: -1, dm: 1e9, gen: 0 }; }); this.loaded = [];
     // the far level of everybody in one piece: the corners are read from a picture
     const N = Math.max(...J.kinds.map((q) => q.far[2])), F = new Float32Array(1024 * 4 * Math.ceil(J.kinds.length * N * 2 / 1024)); J.kinds.forEach((q, k) => { const g = this.kinds[k].low, P = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, b = g.attributes.skinIndex, s = g.attributes.skinWeight, a = g.attributes._a, X = g.index; for (let i = 0; i < X.count; i++) { const v = X.getX(i), o = (k * N + i) * 8, w0 = Math.round(s.getX(v) / (s.getX(v) + s.getY(v)) * 15); F.set([P.getX(v), P.getY(v), P.getZ(v), b.getX(v) + 32 * b.getY(v) + 1024 * a.getX(v) + 8192 * w0, u.getX(v), u.getY(v), Math.round(n.getX(v) * 63 + 64) + 128 * Math.round(n.getY(v) * 63 + 64) + 16384 * Math.round(n.getZ(v) * 63 + 64), a.getY(v) / 255], o); } }); this.farT = flat(F, 1024, F.length / 4096); this.farN = N;
-    const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(N * s), s)); g.setIndex(Array.from({ length: N }, (_, i) => i)); this.far = new Pool(scene, g, this.material(D.map, 'far'), 170);
+    const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(N * s), s)); g.setIndex(Array.from({ length: N }, (_, i) => i)); this.far = new Pool(scene, g, this.material(D.map, 'far'), 170, { loose: true });
     this.tools = this.kit(kit);
   }
   unpack(buf, at, n, ni) {
@@ -61,7 +62,7 @@ export class Folk {
   want(k, d = 5) {
     const q = this.kinds[k]; q.used = this.n || 0; q.dm = Math.min(q.dm, d); if (q.state || this.busy > 2 || this.t < (this.hold || 0)) return q.near;
     if (this.loaded.length >= this.room()) { let o = null; for (const p of this.loaded) if (p.state === 2 && !p.pin && (p.used < q.used - 90 || p.dl > d + 14 && d < 14) && (!o || p.used < o.used || p.used === o.used && p.dl > o.dl)) o = p; if (!o) return null; this.unload(o); }
-    q.state = 1; this.loaded.push(q); this.busy++; this.get(k).then(({ bin, map }) => { const [a, b, c, d] = new Uint32Array(bin, 0, 4); q.near = this.unpack(bin, 16, a, b); q.mid = this.unpack(bin, 16 + a * 24 + Math.ceil(b / 2) * 4, c, d); q.map = map; const m = q.mat = this.material(map), o = { receive: true, shadow: true, depth: this.depth() }; q.hi = new Pool(this.scene, q.near, m, 6, o); q.pool = new Pool(this.scene, q.mid, m, 8, { shadow: true, depth: this.depth() }); if (this.lay_) for (const p of [q.hi, q.pool]) p.mesh.layers.enable(this.lay_); q.state = 2; q.gen++; }, () => { q.state = 0; this.loaded.splice(this.loaded.indexOf(q), 1); this.hold = this.t + 5; }).finally(() => { this.busy--; this.hold = Math.max(this.hold || 0, this.t + .06); }); return null;
+    q.state = 1; this.loaded.push(q); this.busy++; this.get(k).then(({ bin, map }) => { const [a, b, c, d] = new Uint32Array(bin, 0, 4); q.near = this.unpack(bin, 16, a, b); q.mid = this.unpack(bin, 16 + a * 24 + Math.ceil(b / 2) * 4, c, d); q.map = map; const m = q.mat = this.material(map), o = { receive: true, shadow: true, depth: this.depth() }; q.hi = new Pool(this.scene, q.near, m, 6, { ...o, loose: true }); q.pool = new Pool(this.scene, q.mid, m, 8, { shadow: true, depth: this.depth(), loose: true }); if (this.lay_) for (const p of [q.hi, q.pool]) p.mesh.layers.enable(this.lay_); q.state = 2; q.gen++; }, () => { q.state = 0; this.loaded.splice(this.loaded.indexOf(q), 1); this.hold = this.t + 5; }).finally(() => { this.busy--; this.hold = Math.max(this.hold || 0, this.t + .06); }); return null;
   }
   unload(q) { this.loaded.splice(this.loaded.indexOf(q), 1); for (const p of [q.hi, q.pool]) { this.scene.remove(p.mesh); p.mesh.dispose(); p.mesh.geometry.dispose(); } for (const p in q.ones) q.ones[p].dispose(); for (const g of q.gone || []) g(); q.mat.dispose(); q.near.dispose(); q.mid.dispose(); q.map.dispose(); Object.assign(q, { near: null, mid: null, map: null, mat: null, hi: null, pool: null, ones: null, gone: null, state: 0 }); }
   // ------- movements
@@ -112,8 +113,8 @@ export class Folk {
   look(k, h) { return k * NV + Math.min(NV - 1, h * NV | 0); }
   // draws p at (x, y, z), d metres from the camera
   put(p, x, y, z, yaw, d, dt) {
-    if (p.hid && !this.back(p, d)) { this.leave(p); return; }
-    if (p.row === undefined) { if (!this.free.length) return; p.row = this.free.pop(); p.pt = 9; } p.seen = this.n; if (p.own !== false) this.meet(p.whole || p, p.own, x, y, z, yaw, d); const k = p.k, K = this.kinds[k], lod = quality.tier.lod, n = 4 + 6 * lod, m = 11 + 19 * lod; p.pt += dt; if (p.t === undefined) { p.t = 0; }
+    if (p.hid && !this.back(p, d)) { this.leave(p); return; } if (d > 25 && !this.tilt && EYE.gone(x, z, .8, y + 2.2)) { p.pt = 9; p.seen = this.n; return; }      // behind a house
+    if (p.row === undefined) { if (!this.free.length) return; p.row = this.free.pop(); p.pt = 9; } p.seen = this.n; if (p.own !== false) this.meet(p.whole || p, p.own, x, y, z, yaw, d); const k = p.k, K = this.kinds[k], lod = Math.max(.5, quality.tier.lod), n = 4 + 6 * lod, m = 11 + 19 * lod; p.pt += dt; if (p.t === undefined) { p.t = 0; }
     if (d < 20 || p.pt > (d < 40 ? .030 : .060)) { const e = Math.min(.1, p.pt); p.pt = 0; if (p.fd > 0) p.fd = Math.max(0, p.fd - e / (/^sit/.test(p.act + p.old) ? .85 : .40)); p.uw = clamp((p.uw || 0) + (p.up || p.tool === 'cane' && p.act[0] !== 's' ? e : -e) * 3.4); this.stance(p); this.solve(k, p.row * NB * 8); this.dirty = true; if (p.tool && d < 45) this.hold_(p); }
     M4.compose(V.set(x, y, z), QT.setFromAxisAngle(UP, yaw), S1.setScalar(p.sc || 1)); if (this.tilt) M4.premultiply(this.tilt); const e = M4.elements, v = p.pal ?? this.look(k, p.hue); if (d < m + 10) this.want(k, d); if (d < n && K.hi && K.hi.n < K.hi.cap) K.hi.put(e, 0, p.row, v, k, 0); else if (d < m && K.pool && K.pool.n < K.pool.cap) K.pool.put(e, 0, p.row, v, k, 0); else this.far.put(e, 0, p.row, v, k, 0);
     if (p.tool && p.grip && d < 45 && !p.lay) { M5.multiplyMatrices(M4, p.grip); this.tools[p.tool].put(M5.elements, 0, 0, 0, 0, 0); }

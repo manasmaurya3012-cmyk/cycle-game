@@ -2,6 +2,7 @@ import { quality } from './quality.js';
 // Motorbikes and scooters. They share the way of getting on and off, and the rider's seat, with the bicycle.
 import { ashore } from './land.js';
 import * as THREE from 'three';
+import { EYE } from './unseen.js';
 import { Bike, SHAPE, PARKED } from './bike.js';
 import { dye } from './fleet.js';
 import { shared } from './materials.js';
@@ -51,7 +52,7 @@ export class Motos {
   // the lamp of the machine that is ridden lights the road, unless a helicopter has the light
   beam(m, craft) { const u = shared.uNight.value; if (m?.K && m.on && !m.off && u > .12 && shared.uHp.value.w < .01) headlamp(m, u * (m.wreck > .55 ? .10 : .42)); void craft; }
   draw(cam, glow, blob) {
-    for (const k in this.kinds) { if (!this.kinds[k].late) this.kinds[k].look.begin(); } MotoLook.full = 0; const lod = quality.tier.lod, e = cam.matrixWorld.elements, fl = Math.hypot(e[8], e[10]) || 1; const dark = shared.uNight.value > .12, L = []; for (const m of this.near) { const dx = m.x - cam.position.x, dz = m.z - cam.position.z, d = m.far = Math.hypot(dx, dz); if (m.on || d < 130 * lod && (d < 7 || -(dx * e[8] + dz * e[10]) / fl > d * .25 - 2)) L.push(m); } L.sort((a, b) => !!b.on - !!a.on || a.far - b.far);
+    for (const k in this.kinds) { if (!this.kinds[k].late) this.kinds[k].look.begin(); } MotoLook.full = 0; const lod = quality.tier.lod, e = cam.matrixWorld.elements, fl = Math.hypot(e[8], e[10]) || 1; const dark = shared.uNight.value > .12, L = []; for (const m of this.near) { const dx = m.x - cam.position.x, dz = m.z - cam.position.z, d = m.far = Math.hypot(dx, dz); if (m.on || d < 130 * lod && (d < 7 || -(dx * e[8] + dz * e[10]) / fl > d * .25 - 2) && (m.on || d < 25 || !EYE.gone(m.x, m.z, 1.6, (m.y || 0) + 2.6))) L.push(m); } L.sort((a, b) => !!b.on - !!a.on || a.far - b.far);
     for (const m of L) { const d = m.far; if (!m.mx || m.on || m.dirty) m.pose(); if (blob && d < 60 && !m.fall && !m.down) for (const w of [m.mx.wf, m.mx.wr]) { V.setFromMatrixPosition(w); V.x -= m.K.r * Math.sin(m.yaw + Math.PI / 2) * Math.sin(-m.ln || 0); V.z -= m.K.r * Math.cos(m.yaw + Math.PI / 2) * Math.sin(-m.ln || 0); V.y = (m.y ?? 0) + .013; blob.put(M4.compose(V, Q.setFromAxisAngle(UP, m.yaw), S.set(.13, 1, .30)).elements, 0, .72, 0, 0, 0); } { const on = m.on && !m.off, n = m.st || 0; m.K.look.put(m, d, lod, [m.burnt ? 1.8 + m.burnt : m.wreck, on ? dark ? 2 : 1 : 0, m.down ? (m.hp > 0 ? 2 : 0) : on && Math.abs(n) > .35 ? -Math.sign(n) : 0, (m.brk > .2 ? 1 : 0) + 2 * m.dye]); if (on && dark) { const D = m.K.look.D; V.fromArray(D.lamp).applyMatrix4(m.mx.body); if (m.wreck < .55) glow.put(V.x, V.y, V.z, 2.2, 2.1, 1.8, .6); V.fromArray(D.tail).applyMatrix4(m.mx.body); glow.put(V.x, V.y, V.z, m.brk > .2 ? 2.4 : .9, .06, .03, .4); } continue; } }
     for (const k in this.kinds) { if (!this.kinds[k].late) this.kinds[k].look.end(); }
   }

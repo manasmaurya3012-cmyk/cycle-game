@@ -678,3 +678,18 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - **Naap** (computer, software drawing, Medium; phone ka fps nahi naapa): shuru me logon ki file 6.67 -> 3.43 MB; sheher ghoomne par 8.05 -> 4.5-6.9 MB. Khaali pier 234 -> 204 ms, bheed wala chauraha 356 -> 317 ms, sadak 402 -> 358 ms; triangle 223k -> 185k, 654k -> 606k, 790k -> 730k. Ek khiladi 41,244 -> kareeb 5-8 hazaar triangle. Naya khiladi chunne par kareeb 0.65 MB.
 - Khade/chalne/daudne ki harkat `assets/people/moves_*.json`: `rocketmoves.py` se bani thi (backup branch me).
 - Test: `node tools/people.cjs`, `feet`, `steps`, `fists`, `alive`, `ride`.
+
+## Kamzor phone aur laptop: Auto quality (31 Dec 2026)
+- Purana version: branch `backup-before-auto-quality`.
+- **Asli rukawat**: 40-60% triangle aur aadhe ke kareeb draw call aise the jo imaraton ke peeche the, dikhte hi nahi the. Purane phone par yahi processor ko rokta hai (woh pehle se Low par tha). Laptop par pixel, MSAA aur chhaya, ya graphics acceleration band hona (yeh andaza hai, asli laptop par nahi naapa). Rocketbox log aur naav bhaari nahi hain.
+- **`src/unseen.js`**: jo ghar ke peeche hai woh draw nahi hota (`Unseen`), jo hila nahi uski jagah dobara nahi gini jaati (`still`), paas ki cheez pehle (`nearFirst`). Jaanch: `node tools/unseen.cjs [seed] [low|med|high] [ghanta]` tasveer dono tarah se milata hai.
+- **`src/quality.js`**: `PIX` (15 kadam: resolution, MSAA, chhaya, bloom) aur `THINGS` (7 kadam: door ki detail, log, gaadi, relief). `guess()` phone/laptop pehchaan kar shuruaat chunta hai, `Keeper` fps naapta rehta hai: 45 se kam = dheere neeche, upar sirf lambe samay ki khaali taakat par, jo kadam kaam na aaye woh wapas. `localStorage hc-fit` me yaad. Jaanch: `node tools/fit.mjs` (9 banaye hue machine).
+- Paas ke log, chehre aur khiladi kabhi halke nahi hote (`Math.max(.5, lod)`). Log aur gaadi kam hon to sirf wahan se jaate hain jahan dikhte nahi.
+- **`src/post.js`**: kam resolution par sharpening aur kinare chikne (MSAA band ho tab). High me tasveer purani se 0 pixel alag.
+- **`src/squeeze.js`**: kamzor laptop par texture BC1/BC3 me (~360 MB kam), phone par pehle se ETC2.
+- Shader pehle side me banta hai (`Swap`), isliye level badalne par game nahi atakta. Phone par MSAA khelte waqt nahi badalta.
+- Low me door ki kuch imaraton ka saamna gayab ho jaata tha (deewar thodi door ke baad hat jaati thi): theek (`wall` in main.js).
+- Laptop browser me acceleration band ho to chhota message (`slow()`, din me ek baar). Settings me Graphics: Auto / Low / Medium / High.
+- Dev: `?dev&gfx=auto`, `&soft` (message), `&pack=0|1|bc`.
+- **Naap** (purana Low / naya sabse halka kadam; computer par processor 4 guna dheema, 2-3 baar ka beech; asli phone/laptop ka fps nahi): draw call city 252/134, chauraha 200/93, airport 144/94, stadium 193/120, metro 93/92, samundar 73/56. Triangle city 620k/312k, stadium 436k/292k. Processor ka samay city 28.4/22.1 ms, stadium 30.4/23.7, airport 27.9/26.2, metro 19.9/19.1, samundar 16.5/15.2.
+- Bina graphics chip wala laptop (sirf processor) 30 fps nahi pahunch sakta: usko acceleration chalu karna hi hoga.

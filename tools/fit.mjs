@@ -1,0 +1,20 @@
+// plays Auto (src/quality.js) against made-up machines, in seconds instead of hours: node tools/fit.mjs
+// Each machine: chip name, phone or not, how long the processor and the graphics chip need for one picture at full settings (ms), refresh of the screen
+import { readFileSync } from 'fs';
+const store = {}; globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }; globalThis.screen = { width: 1000 }; let ua = '', touch = 0; Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { get userAgent() { return ua; }, get maxTouchPoints() { return touch; }, deviceMemory: 8, hardwareConcurrency: 8 } }); globalThis.devicePixelRatio = 1;
+const { Keeper, guess, quality, setTier } = await import('data:text/javascript;base64,' + Buffer.from(readFileSync(new URL('../src/quality.js', import.meta.url))).toString('base64'));
+const M = [
+  ['strong phone', 'Mali-G720-Immortalis MC12', 1, 2.6, 6, 7, 120], ['middle phone', 'Adreno (TM) 642', 1, 2.6, 14, 22, 60], ['old phone, processor', 'Mali-G52', 1, 2.6, 54, 14, 60], ['old phone, chip', 'Adreno (TM) 610', 1, 2.6, 24, 130, 60],
+  ['laptop Intel', 'ANGLE (Intel, Intel(R) UHD Graphics 620)', 0, 1.25, 9, 62, 60], ['laptop Intel HD, big screen', 'ANGLE (Intel, Intel(R) HD Graphics 4000)', 0, 1, 14, 90, 60], ['strong laptop', 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)', 0, 1.5, 5, 5, 144], ['browser held at 30', 'Mali-G720-Immortalis MC12', 1, 2.6, 6, 7, 30], ['hopeless', 'Google SwiftShader', 0, 1, 20, 900, 60]];
+let bad = 0; const say = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t); if (!ok) bad++; };
+for (const [name, gpu, phone, dpr, cpu, chip, hz] of M) {
+  for (const k in store) delete store[k]; globalThis.devicePixelRatio = dpr; ua = phone ? 'Android Mobile' : 'Windows'; touch = phone; const gl = { getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => gpu };
+  let first = null; for (let run = 0; run < 2; run++) {
+    const S = { gfx: 'auto', scale: 1 }, log = []; let time = 0, wob = 7; const k = new Keeper({ S, set: () => { setTier(k.tier(), true); log.push([time | 0, ...k.at]); }, size() {}, lit: () => true }), rnd = () => (wob = (wob * 16807) % 2147483647) / 2147483647; const g = guess(gl); k.start(g); setTier(k.tier(), true); const at0 = [...k.at]; let slow = 0, n = 0, late = 0, lateT = 0;
+    while (time < 600) { const T = quality.tier, px = Math.min(T.px, dpr), place = 1 + .18 * Math.sin(time / 17) + .1 * Math.sin(time / 5), c = cpu * (.45 + .55 * T.lod) * (T.lite ? .92 : 1) * place, q = chip * (.25 + .75 * px * px / Math.min(1.75, dpr) ** 2) * [.62, .85, 1][T.ql] * (1 + T.msaa * .06) * (T.shadow ? 1.12 : 1) * place; let ms = Math.max(c, q) * (.95 + rnd() * .1); if (rnd() < .004) ms += 90; const v = 1000 / hz; ms = Math.max(v, hz > 100 ? ms : Math.ceil(ms / v - .02) * v * .6 + Math.max(ms, v) * .4); time += ms / 1000; k.frame(ms / 1000, c / 1000); n++; if (time > 60) { late++; lateT += ms / 1000; if (ms > 38) slow++; } }
+    const after = log.filter((l) => l[0] > 90).length, fps = late / lateT; console.log(`\n${name}, ${run ? 'second' : 'first'} start: from ${at0} to ${k.at}, ${T(quality.tier)}, ${fps.toFixed(0)} fps after a minute, ${(slow / late * 100).toFixed(1)}% under 26 fps, steps ${log.map((l) => l.join('/')).join(' ')}`);
+    say(after <= 6, `quiet after 90 s (${after} changes)`); if (name === 'strong phone') say(!log.length && k.at[0] === 4, 'nothing changed'); if (name === 'strong laptop') say(!log.length && !k.at[0], 'nothing changed'); if (name === 'browser held at 30') say(k.at[0] <= 7, 'keeps its looks'); { const best = 1000 / Math.max(1000 / hz, cpu * (.45 + .55 * .4) * .92, chip * (.25 + .75 * .62 * .62 / Math.min(1.75, dpr) ** 2) * .62); if (best >= 33) say(fps >= 28.5, '30 or more'); else say(fps > best * .85 || best < 5, `as fast as this machine can (${best.toFixed(0)})`); } if (run) say(log.filter((l) => l[0] < 40).length <= 2, 'starts where it was'); else first = [...k.at];
+  }
+}
+function T(t) { return `${t.k} px ${t.px} lod ${t.lod}`; }
+process.exit(bad ? 1 : 0);

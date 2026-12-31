@@ -5,6 +5,8 @@
 //  City light map (see light.js): how high the shadow of the skyline reaches at a spot, and how open the sky is there
 import * as THREE from 'three';
 import { rich } from './quality.js';
+// a live shadow that has faded away is not looked up any more
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap', '( directLight.visible && receiveShadow && directionalLightShadow.shadowIntensity > 0. ) ? getShadow( directionalShadowMap');
 
 export const shared = {
   uAmbTex: { value: null }, uSunTex: { value: null }, uGrid: { value: null },
@@ -74,7 +76,7 @@ export function bake(mat, mode, o = {}) {
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.rough || ''}`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\n${o.metal || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${LIGHT[mode]}\nvec3 gWn = inverseTransformDirection(normalize(vNormal), viewMatrix); bakedAmb *= uAmbK; if (uNight > .01 || uFire.w > .01) bakedAmb += lampLight(vWp, inverseTransformDirection(normal, viewMatrix));\n${o.normal || ''}\n${o.sky === false ? '' : WEATHER}`);
-    let lb = THREE.ShaderChunk.lights_fragment_begin.replaceAll('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunMask * sunTint;');
+    let lb = LIGHTS.replaceAll('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= sunMask * sunTint;');
     let lm = THREE.ShaderChunk.lights_fragment_maps
       .replace('irradiance += getIBLIrradiance( geometryNormal );', '')
       .replace('radiance += iblRadiance;', `radiance += whiteEnv(iblRadiance) * uEnvK * ${o.occ || 'clamp(dot(bakedAmb, vec3(.33))*2.2 + .12, 0., 1.)'};`);

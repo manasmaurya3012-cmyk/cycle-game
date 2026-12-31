@@ -1,5 +1,6 @@
 // City crowd: walkers on the pavements, small groups that stand and talk, people on the phone, and in the port and the factories mostly workers with their tools.
 // Who somebody is depends on where they turn up. How they are drawn: folk.js
+import { EYE } from './unseen.js';
 import { gate } from './land.js';
 import * as THREE from 'three';
 import { rng } from './plan.js';
@@ -80,11 +81,12 @@ export class People {
   }
   // open way in a direction, up to m metres, without a step down into the road
   free(x, z, a, m) { const W = this.world, h = W.height(x, z), s = Math.sin(a), c = Math.cos(a), k = { y: h }; let d = .5; for (; d <= m; d += .5) if (W.hit(x + s * d, z + c * d, .28, k, STATIC) || Math.abs(W.height(x + s * d, z + c * d) - h) > .10) break; return d - .5; }
+  // many: how many of them there are. When Auto wants fewer, groups that stand about go only where nobody sees it
   update(dt, me, cam, far, many = 1) {
     const e = cam.matrixWorld.elements, cx = cam.position.x, cz = cam.position.z, fx = -e[8], fz = -e[10], W = this.world, folk = this.folk, LV = this.lives; const wide = me.wide || .82, sn = Math.sin(me.yaw), cs = Math.cos(me.yaw); const first = this.jump === undefined || Math.hypot(cx - this.jump[0], cz - this.jump[1]) > 60; this.jump = [cx, cz]; let idx = -this.first, tries = first ? 99 : 3; const top = (this.list.length - this.first) * many; this.time = (this.time || 0) + dt; this.tick_ = (this.tick_ || 0) + 1; const N = this.nigh ||= []; N.length = 0; for (const p of this.list) if (!p.gone && Math.abs(p.x - cx) < 32 && Math.abs(p.z - cz) < 32) N.push(p);
     LV?.tick(dt, me, cam, N);
     for (const p of this.list) {
-      idx++; let d = Math.hypot(p.x - cx, p.z - cz); if (p.post) { if (p === p.post[0] && (d > 100 || idx > top)) { if (idx > top || tries <= 0) { for (const q of p.post) { this.off(q); q.x = 1e6; } continue; } tries--; for (const q of p.post) { this.off(q); q.x = 1e6; q.fear = 0; } if (!this.settle(p.post, cx, -cz, fx, -fz, first)) continue; d = Math.hypot(p.x - cx, p.z - cz); } if (p.x > 9e4) continue; }
+      idx++; let d = Math.hypot(p.x - cx, p.z - cz); if (p.post) { if (p === p.post[0] && (d > 100 || idx > top && p.post.every((q) => { const a = q.x - cx, b = q.z - cz, h = Math.hypot(a, b); return h > 100 || h > 12 && a * fx + b * fz < h * .2 || h > 25 && EYE.gone(q.x, q.z, 1, (q.y || 0) + 2.2); }))) { if (idx > top || tries <= 0) { for (const q of p.post) { this.off(q); q.x = 1e6; } continue; } tries--; for (const q of p.post) { this.off(q); q.x = 1e6; q.fear = 0; } if (!this.settle(p.post, cx, -cz, fx, -fz, first)) continue; d = Math.hypot(p.x - cx, p.z - cz); } if (p.x > 9e4) continue; }
       else if (!p.still && d > 96) { if (idx > top || !this.spawn(p, cx, -cz, fx, -fz, first)) { this.off(p); p.x = 1e6; continue; } const q = this.bend(p.l, p.s); p.x = q[0] + q[3] * p.dir * p.lat; p.z = -(q[1] - q[2] * p.dir * p.lat); p.ry = Math.atan2(q[2] * p.dir, -q[3] * p.dir); p.sp = p.v; p.mv = p.v; } else if (d > 130) { this.off(p); if (p.gone) p.gone = false; if (p.home && (p.x !== p.hx || p.z !== p.hz || p.do)) { this.lives?.quit(p); p.x = p.hx; p.z = p.hz; p.ry = p.yaw; } continue; } if (p.gone || !p.still && !p.l) continue; if (p.ry === undefined) { p.ry = p.yaw || 0; this.drop_(p); }
       const mx = p.x - me.x, mz = p.z - me.z, md = Math.hypot(mx, mz), near = d < 34, X0 = p.x, Z0 = p.z; if (p.wait > 0) p.wait -= dt;
       // something drives at them, or somebody walks into those who stand: a jump to the side, and to one side only

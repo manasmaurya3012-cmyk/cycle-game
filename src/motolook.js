@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { bake, shared, COAT } from './materials.js';
 import { Pool, thin, KV, KA, KP } from './pools.js';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), U = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), R = new THREE.Quaternion(), M = new THREE.Matrix4(), N = new THREE.Matrix4(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);
-const HI = 2, FULL = 4, NEAR = 12, PARTS = ['body', 'steer', 'lower', 'wf', 'arm', 'wr', 'stand', 'mirL', 'mirR'];
+const HI = 2, PARTS = ['body', 'steer', 'lower', 'wf', 'arm', 'wr', 'stand', 'mirL', 'mirR'];
 // surfaces (uv.x of what is not painted): 1 cast metal, 2 vinyl, 3 rubber, 4 pipe blued by heat, 5 drilled disc, 6 lacquer, 7 lamp, 8 cooler, 9 carbon.
 // _i: damage (2 and up: burnt out, with embers), lamps (1 day, 2 night), blinker (-1 left, 1 right, 2 both), brake + 2 x the colour it is painted in (dye in fleet.js, 0: as it came)
 // own: the colour of its paint in its picture, which a coat of another colour covers. The plainer machines (own null) have white paint (surface 6, uv.y > .8) and white ground under their names (lower half of the picture)
@@ -27,6 +27,7 @@ function made(map, mask, env, probe, own) {
     post: '{ float m = max(max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.g), .001); reflectedLight.directSpecular *= min(1., (1.1 + .25*log(1. + m))/m); } if (vI.x > 1.5) totalEmissiveRadiance += vec3(1.9, .34, .03)*max(0., (vI.x - 2.)*4.)*(smoothstep(.05, .0, abs(nz(vO*4.1) - .5)) + .2)*smoothstep(.50, .62, nz(vO*2.1 + .3)); if (kC > .01 || kL && vI.x < 1.5) ' + COAT('(kL ? .6 : kC*(.45 + .55*smoothstep(.02, .10, dot(diffuseColor.rgb, vec3(.33)))))*(.25 + .75*clamp(dot(bakedAmb, vec3(.33))*4., 0., 1.))', '.05') + ` if (kL && vI.x < 1.5) { float on = 0.; vec3 e = kc; if (kc.b > .8) { on = vI.x > .55 ? step(1.5, vI.y)*step(.35, fract(uTime*7.3))*.3 : vMapUv.y > .8 ? step(1.5, vI.y)*7. : step(.5, vI.y)*2.4; e = vec3(1., .97, .90); } else if (kc.g > .2) { float s = vI.z > 1.5 ? 1. : step(.5, vI.z*sign(vWs)); on = s*step(fract(uTime*1.5), .5)*4.; e = vec3(1., .36, .02); } else { on = step(.5, vI.y)*.9 + step(.5, vI.w)*3.; e = vec3(1., .04, .02); } totalEmissiveRadiance += e*on; }`.replace('vWs', 'vO.x') });
 }
 export class MotoLook {
+  static near = 12; static most = 4;      // how close and how many are drawn with all their parts, set by the graphics level
   static full = 0;      // machines drawn with all their parts in this picture, of all kinds
   // G: the model, pic and mask: its picture, own: see motoMaterial
   constructor(scene, G, pic, mask, env, probe, far, own) {
@@ -47,7 +48,7 @@ export class MotoLook {
   begin() { for (const k in this.pool) this.pool[k].begin(); this.n = 0; }
   // near machines in full, the others as one plain piece
   put(m, d, lod, e) {
-    const x = m.mx, p = this.pool; if ((this.n >= HI || MotoLook.full >= FULL || d > NEAR) && !m.on) { (d < 24 * lod || m.on ? p.lo : p.far).put(x.body.elements, 0, ...e); return; } this.n++; MotoLook.full++;
+    const x = m.mx, p = this.pool; if ((this.n >= HI || MotoLook.full >= MotoLook.most || d > MotoLook.near) && !m.on) { (d < 24 * lod || m.on ? p.lo : p.far).put(x.body.elements, 0, ...e); return; } this.n++; MotoLook.full++;
     for (const n of PARTS) { if (n === 'mirL' && m.lost > 0 || n === 'mirR' && m.lost > 1) continue; p[n].put(x[n].elements, 0, ...e); } if (!m.burnt) p.glass.put(x.glass.elements, 0, 0, 0, 0, 0); for (let i = 0; i < this.D.shockN; i++) p.shock.put(x['shock' + i].elements, 0, ...e);
     const C = this.ch, P = C.P, l = C.len / C.n, o = ((m.spin * this.D.sprocket) % l + l) % l, T = this.D.pivot; let i = 1; for (let k = 0; k < C.n; k++) { const u = k * l + o; while (i < P.length - 1 && C.s[i] < u) i++; const a = P[i - 1], b = P[i], f = (u - C.s[i - 1]) / (C.s[i] - C.s[i - 1]), y = b[0] - a[0], z = b[1] - a[1], q = Math.hypot(y, z) || 1, cy = y / q, cz = z / q; M.set(1, 0, 0, C.x, 0, -cz, -cy, a[0] + y * f - T[1], 0, cy, -cz, a[1] + z * f - T[2], 0, 0, 0, 1).premultiply(x.arm); p.link.put(M.elements, 0, 0, 0, 0, 0); }
   }

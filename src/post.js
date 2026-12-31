@@ -13,7 +13,9 @@ export class Post {
     this.a = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o)); this.b = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o));
     this.down = mk(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; uniform float th; void main(){ vec3 c=vec3(0.); for(int i=0;i<4;i++){ vec2 d=vec2(i<2?-1.:1., (i==0||i==2)?-1.:1.); c+=min(texture2D(t,vUv+d*px).rgb, vec3(12.)); } c*=.25; float l=max(c.r,max(c.g,c.b)); c*= th>0. ? smoothstep(th*.6, th*1.8, l) : 1.; gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0 } });
     this.blur = mk(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture2D(t,vUv).rgb*.227; c+=(texture2D(t,vUv+px*1.385).rgb+texture2D(t,vUv-px*1.385).rgb)*.316; c+=(texture2D(t,vUv+px*3.231).rgb+texture2D(t,vUv-px*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
-    this.fin = mk(`varying vec2 vUv; uniform sampler2D t,b0,b1,b2; uniform vec3 tone; uniform float day,bloom,expo,time,speed,vig,sat,con,grain; uniform vec2 px;
+    // without edge smoothing by the chip the steps along an edge are blended here, in the small picture
+    this.even = mk(`varying vec2 vUv; uniform sampler2D t; uniform vec2 px; float lu(vec3 c){ float l=dot(c,vec3(.2126,.7152,.0722)); return sqrt(l); } vec3 g(vec2 p){ vec3 c=texture2D(t,p).rgb; return c/(1.+max(c.r,max(c.g,c.b))); } void main(){ vec3 e=g(vUv); float a=lu(g(vUv+px*vec2(-1.,1.))),b=lu(g(vUv+px)),k=lu(g(vUv-px)),l=lu(g(vUv+px*vec2(1.,-1.))),o=lu(e),mn=min(o,min(min(a,b),min(k,l))),mx=max(o,max(max(a,b),max(k,l))); if(mx-mn>max(.03,mx*.09)){ vec2 q=vec2((k+l)-(a+b),(a+k)-(b+l)); q=clamp(q/(min(abs(q.x),abs(q.y))+max((a+b+k+l)*.03125,.0078)),-8.,8.)*px; vec3 u=.5*(g(vUv-q*.16667)+g(vUv+q*.16667)),v=u*.5+.25*(g(vUv-q*.5)+g(vUv+q*.5)); float w=lu(v); e=w<mn||w>mx?u:v; } gl_FragColor=vec4(e/max(1.-max(e.r,max(e.g,e.b)),.004),1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } }); this.flat = new THREE.WebGLRenderTarget(4, 4, o);
+    this.fin = mk(`varying vec2 vUv; uniform sampler2D t,b0,b1,b2; uniform vec3 tone; uniform float day,bloom,expo,time,speed,vig,sat,con,grain; uniform vec2 px; uniform float crisp;
       vec3 curve(vec3 x){ // Hable-style shoulder with a soft toe, keeps hue in highlights
         mat3 i=mat3(.842479,.0423283,.0423756,.0784336,.878469,.0784336,.0792237,.0791661,.879143); mat3 o=mat3(1.19688,-.0528969,-.0529716,-.0980209,1.1519,-.0980434,-.0990297,-.0989612,1.15107);
         x=i*x; x=clamp((log2(max(x,1e-6))+12.47393)/16.5,0.,1.); vec3 x2=x*x,x4=x2*x2; x=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232;
@@ -27,14 +29,17 @@ export class Post {
         c=texture2D(t,vUv).rgb;
 #endif
 
+        // crisp: the world is painted smaller than the screen, and surfaces get back the bite they lost on the way up; nothing gets brighter or darker than what stands next to it, so no halos
+        if(crisp>0.){ vec3 e=texture2D(t,vUv).rgb,A=texture2D(t,vUv+vec2(0.,px.y)).rgb,B=texture2D(t,vUv-vec2(0.,px.y)).rgb,C=texture2D(t,vUv-vec2(px.x,0.)).rgb,D=texture2D(t,vUv+vec2(px.x,0.)).rgb; vec3 lo=min(e,min(min(A,B),min(C,D))),hi=max(e,max(max(A,B),max(C,D))); c=clamp(c+(e-(A+B+C+D)*.25)*crisp,min(lo,c),max(hi,c)); }
         float m=clamp((r2-.16)*speed*1.1,0.,1.); if(m>.02 && QL > 0){ vec3 s=c; for(int i=1;i<5;i++) s+=texture2D(t,vUv-d*float(i)*.011*m).rgb; c=s*.2; }
         c+=bloom*(texture2D(b0,vUv).rgb*.5+texture2D(b1,vUv).rgb*.32+(QL > 0 ? texture2D(b2,vUv).rgb*.28 : vec3(0.)));
         c*=expo*(1.-vig*smoothstep(.12,.62,r2)); c=curve(c); float gl=dot(c,vec3(.2126,.7152,.0722)); c*=mix(mix(vec3(.95,1.,1.09), vec3(1.05,1.,.93), smoothstep(.02,.45,gl)), mix(vec3(.98,1.,1.03), vec3(1.), smoothstep(.02,.45,gl)), day)*tone; c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
         c+=(h(vUv*vec2(1311.,737.)+fract(time)*7.)-.5)*grain; gl_FragColor=vec4(c,1.); }`,
-      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, day: { value: 1 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, tone: { value: new THREE.Vector3(1, 1, 1) }, px: { value: new THREE.Vector2() } }); rich(this.fin);
+      { t: { value: null }, b0: { value: null }, b1: { value: null }, b2: { value: null }, bloom: { value: .16 }, day: { value: 1 }, expo: { value: 1 }, time: { value: 0 }, speed: { value: 0 }, vig: { value: .38 }, sat: { value: 1.12 }, con: { value: 1.27 }, grain: { value: .028 }, tone: { value: new THREE.Vector3(1, 1, 1) }, px: { value: new THREE.Vector2() }, crisp: { value: 0 } }); rich(this.fin);
   }
   smooth(n) { if (this.main.samples === n) return; this.main.samples = n; this.main.dispose(); }      // edge smoothing, fewer samples for weak phones
-  size(w, h) { this.main.setSize(w, h); for (let i = 0; i < 3; i++) { const k = 4 << i; const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); } }
+  // w, h: size the world is painted in. out: how many times wider the screen's own picture is
+  size(w, h, out = 1) { this.k = [w, h]; this.fin.uniforms.px.value.set(1 / w, 1 / h); this.fin.uniforms.crisp.value = out > 1.02 ? Math.min(1.6, .5 + (out - 1) * 1.6) : 0; this.main.setSize(w, h); for (let i = 0; i < 3; i++) { const k = 4 << i; const x = Math.max(2, w / k | 0), y = Math.max(2, h / k | 0); this.a[i].setSize(x, y); this.b[i].setSize(x, y); } }
   pass(m, to) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
   render(scene, cam) {
     const r = this.r; r.setRenderTarget(this.main); r.clear(); r.render(scene, cam);
@@ -43,6 +48,6 @@ export class Post {
       const d = this.down.uniforms; d.t.value = src.texture; d.px.value.set(.5 / src.width, .5 / src.height).multiplyScalar(2); d.th.value = i ? 0 : 1.5; this.pass(this.down, this.a[i]);
       const b = this.blur.uniforms; b.t.value = this.a[i].texture; b.px.value.set(1 / this.a[i].width, 0); this.pass(this.blur, this.b[i]); b.t.value = this.b[i].texture; b.px.value.set(0, 1 / this.a[i].height); this.pass(this.blur, this.a[i]); src = this.a[i];
     }
-    const u = this.fin.uniforms; u.t.value = this.main.texture; [u.b0, u.b1, u.b2].forEach((x, i) => { x.value = this.a[i].texture; }); this.pass(this.fin, null); r.shadowMap.autoUpdate = auto;
+    const u = this.fin.uniforms; let pic = this.main; if (!this.main.samples) { const e = this.even.uniforms; e.t.value = pic.texture; e.px.value.set(1 / pic.width, 1 / pic.height); if (this.flat.width !== pic.width || this.flat.height !== pic.height) this.flat.setSize(pic.width, pic.height); this.pass(this.even, pic = this.flat); } u.t.value = pic.texture; [u.b0, u.b1, u.b2].forEach((x, i) => { x.value = this.a[i].texture; }); this.pass(this.fin, null); r.shadowMap.autoUpdate = auto;
   }
 }

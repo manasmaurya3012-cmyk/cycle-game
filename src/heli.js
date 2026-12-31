@@ -1,6 +1,7 @@
 // The helicopter as it is seen: model from tools/heli.py, glass, rotors that turn into a blur, wheels that fold away, lamps, screens in the cockpit.
 // How it flies and what it touches is in craft.js.
 import * as THREE from 'three';
+import { quality } from './quality.js';
 import { bake, shared, COAT } from './materials.js';
 import { carMaterial } from './pools.js';
 import { ease } from './physics.js';
@@ -47,7 +48,7 @@ class Heli {
     o.spin = (o.spin + r * 34 * dt) % (TAU * 100); const w = r * 34 / 60 * .85, fast = r > .20; P.rotor.rotation.y = o.spin; P.blades.rotation.y = o.spin; P.blades.visible = !fast; this.disc.visible = fast; P.fan.rotation.x = o.spin * 5; P.fan.visible = r < .10 && this.near; this.fanD.visible = r >= .10; this.disc.material.uniforms.a.value = o.spin; this.disc.material.uniforms.w.value = w; this.disc.material.uniforms.on.value = inside ? .55 : 1; this.fanD.material.uniforms.a.value = o.spin * 5; this.fanD.material.uniforms.w.value = Math.min(1.2, w * 5);
     const g = 1 - o.gear, s = g * g * (3 - 2 * g); for (const n of ['gearN', 'gearL', 'gearR']) { P[n].visible = this.near && g < .985; P[n].rotation.x = s * (n === 'gearN' ? -1.62 : -1.50) * -1; P[n].position.y = this.K.at[n][1] - this.squat + s * (n === 'gearN' ? .06 : .02); }
   }
-  lod(d, inside) { const n = this.near = d < 75 || !!inside; for (const k of ['body', 'pit', 'glass', 'lamp', 'screen', 'pilot', 'rotor']) if (this.p[k]) this.p[k].visible = n; this.p.lo.visible = !n; }
+  lod(d, inside) { const n = this.near = d < 75 * Math.min(1, quality.tier.lod + .1) || !!inside; for (const k of ['body', 'pit', 'glass', 'lamp', 'screen', 'pilot', 'rotor']) if (this.p[k]) this.p[k].visible = n; this.p.lo.visible = !n; }
   // the wheels take the weight
   land(v) { this.sv -= Math.min(.9, .25 + v * .22); }
   at(x, y, z, o = V) { return o.set(x, y, z).applyMatrix4(this.up.matrixWorld); }
