@@ -66,6 +66,7 @@ export class Furniture {
   }
   // further kinds of things, added after the city is built
   kind(name, geo, mat, cap, far, k = {}) { const s = { name, items: [], lods: [{ pools: [new Pool(this.scene, geo, mat, cap, k)], far }] }; this.sets.push(s); return s; }
+  pool(geo, mat, cap, k = {}) { return new Pool(this.scene, geo, mat, cap, k); }
   item(s, x, y, z, yaw, a = 0, b = 0, c = 0, d = 0) { if (gate(s.name, [[x, y]], undefined, 'way').length) s.items.push({ x, y, m: new Float32Array(mat(x, y, z, yaw)), a, b, c, d }); }
   // something in this set moves: send it again at once
   again(s) { if (this.todo) { const T = this.todo; this.todo = [s]; this.update(this.cam_, this.lk, this.fly_, 2); this.todo = T; } }

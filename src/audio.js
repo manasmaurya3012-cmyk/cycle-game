@@ -155,6 +155,7 @@ export const cabinTone = () => { if (!C) return; blip(784, .5, .05); setTimeout(
 export function clang(k, g = .5, hard) {
   if (!C || g < .03) return; const r = .9 + Math.random() * .25; if (k === 'metal') { burst(0, 'bandpass', (hard ? 900 : 1700) * r, 1.6, .5 * g, .12); for (const [f, d, a] of hard ? [[190, .7, .20], [437, .9, .13], [871, .6, .07]] : [[620, .28, .13], [1130, .22, .09], [2210, .14, .05]]) blip(f * r, d, a * g, 'triangle'); if (hard) burst(0, 'lowpass', 320, .7, .6 * g, .2); }
   else if (k === 'wood') { burst(0, 'bandpass', 620 * r, 1.4, .7 * g, .09); burst(.05, 'bandpass', 1500 * r, 1.2, .35 * g, .07); blip(170 * r, .09, .22 * g); if (g > .5) burst(.11, 'bandpass', 950 * r, 1.5, .4 * g, .08); }
+  else if (k === 'cloth') { burst(0, 'lowpass', 900, .5, .35 * g, .30); burst(.06, 'bandpass', 500, .7, .25 * g, .25); }
   else if (k === 'tree') { burst(0, 'bandpass', 1100, .8, .5 * g, .08); burst(.04, 'highpass', 2600, .5, .30 * g, .7); blip(120, .12, .25 * g); } else { burst(0, 'bandpass', 420 * r, 1.8, .6 * g, .07); blip(240 * r, .07, .20 * g, 'square'); }
 }
 // a broken main: a steady rush with a hiss on top and a little life in it. g: how loud, 0 stops it
