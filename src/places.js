@@ -1,5 +1,5 @@
 // Shapes for everything data-only in far.js: bridges, beach, pier, port, stadium, airport, public buildings, signs and the big screens.
-import { stall, STALL, PART } from './wares.js';
+import { stall, STALL, PART, bollard } from './wares.js';
 import { quality } from './quality.js';
 import * as THREE from 'three';
 import { Build } from './build.js';
@@ -81,6 +81,7 @@ export class Places {
     for (const [x, y, a, s] of this.P.stalls) { const c = Math.cos(a), n = Math.sin(a); this.W.poly([[-2.1, -.75], [2.1, -.75], [2.1, .7], [-2.1, .7]].map(([p, q]) => [x + p * c + q * n, -y - p * n + q * c]), 'pole', { lo: -.6, hi: 1.2 }); this.LL.push([x, y, 1.5, 1.0, .5, 7]); this.GL.push([x, y, 2.4, 1.2, .8, .4, .9]); void s; }
   }
   stalls(stuff) { const o = { shadow: true, receive: true }, S = [0, 1, 2].map((i) => { const q = stuff.kind('stall' + i, stall(i, 0), this.M.kit, 12, 32, o); q.lods.push({ pools: [stuff.pool(stall(i, 1), this.M.kit, 40)], far: 230 }); return q; }); for (const [x, y, a, s] of this.P.stalls) stuff.item(S[Math.min(2, s * 3 | 0)], x, y, this.P.ground(x, y), a);
+    const B = stuff.kind('bollard', bollard(0), this.M.kit, 30, 30, o); B.lods.push({ pools: [stuff.pool(bollard(1), this.M.kit, 80)], far: 150 }); for (const [x, y, z] of this.P.bollards || []) stuff.item(B, x, y, z, 0);
     // the same stall in pieces, for when it is run down (loose.js)
     const K = new Set([0, 1, 2].flatMap((v) => STALL(v).map((q) => q[0]))); for (const k of K) stuff.kind('part_' + k, PART(k, 0), this.M.kit, k === 'stick' ? 16 : 8, 200, o); }
   signs() {

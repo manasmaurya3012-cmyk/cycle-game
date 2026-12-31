@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), va = V(), vb = V(), vc = V();
 export class Build {
-  constructor() { this.p = []; this.n = []; this.k = []; this.t = []; this.i = []; this.m = new THREE.Matrix4(); this.nm = new THREE.Matrix3(); this.st = []; this.c = [128, 128, 128, 200]; this.part = 0; }
+  constructor() { this.p = []; this.n = []; this.k = []; this.t = []; this.i = []; this.m = new THREE.Matrix4(); this.nm = new THREE.Matrix3(); this.st = []; this.c = [128, 128, 128, 200]; this.part = 0; this.out = 1; }
   // colour linear 0..1, roughness, metal
   col(c, r = .6, m = 0) { const q = (v) => Math.round(Math.min(1, Math.sqrt(Math.max(0, v))) * 255); this.c = [q(c[0]), q(c[1]), q(c[2]), Math.round((m ? .02 + .46 * r : .52 + .46 * r) * 255)]; return this; }
   push(x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0, s = 1) { this.st.push(this.m.clone()); const e = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, roll, 'YXZ')), Array.isArray(s) ? V(...s) : V(s, s, s)); this.m.multiply(e); this.nm.getNormalMatrix(this.m); return this; }
@@ -28,10 +28,10 @@ export class Build {
     if (caps) for (const e of [0, m - 1]) { const r = R[e], c = r.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n, a[2] + p[2] / n], [0, 0, 0]); for (let j = 0; j < n; j++) { const a = r[j], b = r[(j + 1) % n]; if ((e === 0) !== !!flip) this.tri(c, b, a); else this.tri(c, a, b); } }
     return this;
   }
-  // tapered round bar between two points. Its skin looks inwards unless this.out is set (the bridges do); seen from outside that shows the far wall, which on thin bars nobody notices
+  // tapered round bar between two points. out = 0 turns its skin inwards
   bar(a, b, r0, r1 = r0, n = 8, caps = 1) { const d = V(...b).sub(V(...a)), l = d.length(); d.normalize(); const u = Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0), s = V().crossVectors(d, u).normalize(), t = V().crossVectors(s, d), ring = (p, r) => { const o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853, x = Math.cos(q) * r, y = Math.sin(q) * r; o.push([p[0] + s.x * x + t.x * y, p[1] + s.y * x + t.y * y, p[2] + s.z * x + t.z * y]); } return o; }; void l; return this.loft([ring(a, r0), ring(b, r1)], { caps, flip: this.out ? 1 : 0 }); }
   // round pipe along a path
-  tube(path, r, n = 7, caps = 1) { const R = []; let s0 = null; path.forEach((p, i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), s = s0 ? s0.clone().addScaledVector(d, -s0.dot(d)) : Math.abs(d.y) > .9 ? V(1, 0, 0) : V().crossVectors(d, V(0, 1, 0)); s.normalize(); s0 = s; const t = V().crossVectors(s, d), rr = Array.isArray(r) ? r[i] : r, o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853, x = Math.cos(q) * rr, y = Math.sin(q) * rr; o.push([p[0] + s.x * x + t.x * y, p[1] + s.y * x + t.y * y, p[2] + s.z * x + t.z * y]); } R.push(o); }); return this.loft(R, { caps }); }
+  tube(path, r, n = 7, caps = 1) { const R = []; let s0 = null; path.forEach((p, i) => { const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), s = s0 ? s0.clone().addScaledVector(d, -s0.dot(d)) : Math.abs(d.y) > .9 ? V(1, 0, 0) : V().crossVectors(d, V(0, 1, 0)); s.normalize(); s0 = s; const t = V().crossVectors(s, d), rr = Array.isArray(r) ? r[i] : r, o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853, x = Math.cos(q) * rr, y = Math.sin(q) * rr; o.push([p[0] + s.x * x + t.x * y, p[1] + s.y * x + t.y * y, p[2] + s.z * x + t.z * y]); } R.push(o); }); return this.loft(R, { caps, flip: this.out ? 1 : 0 }); }
   // turned on the y axis: [[radius, y]...] from bottom to top
   cyl(x, y, z, r, h, n = 12, r1 = r) { return this.bar([x, y, z], [x, y + h, z], r, r1, n); }
   lathe(prof, n = 16, x = 0, z = 0) { return this.loft(prof.map(([r, y]) => { const o = []; for (let k = 0; k < n; k++) { const q = k / n * 6.2831853; o.push([x + Math.cos(q) * r, y, z + Math.sin(q) * r]); } return o; }), { flip: 1 }); }
