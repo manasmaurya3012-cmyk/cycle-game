@@ -137,7 +137,7 @@ export function plan() {
     // trees, lamps, bins on both kerbs. Parked cars come from parking.js; the dice they once took are still rolled, so that the trees stay where they are
     for (const s of [-1, 1]) {
       if (e.w >= 4.9) { let t = U(4, 9); while (t < len - (b.ring === 2 ? 3 : 7)) { if (R() < .72) { R(); R(); } t += U(7.0, 9.8); } }
-      const ok = (x, y) => !(e.v && a.i === 5 && y > 370 && y < 545); let k = R() * 3 | 0; for (let t = 2; t < len - 1; t += U(8, 11)) { const [x, y] = at(t, s, e.w + .95); if (!ok(x, y) && x < 0) continue; k++; if (old && Math.abs(x) < 24) continue; if (k % 3 === 0) P.lamps.push([x, y, 1, Math.atan2(e.ux * s, -e.uy * s)]); else if (R() < .78) P.trees.push([x, y, R() * 3 | 0, U(.75, 1.05), R(), 1]); else P.props.push([pick(['can', 'hydrant', 'can', 'box']), x, y, 0]); }
+      const ok = (x, y) => !(e.v && a.i === 5 && y > 370 && y < 545); let k = R() * 3 | 0; for (let t = 2; t < len - 1; t += U(8, 11)) { const [x, y] = at(t, s, e.w + .95); if (!ok(x, y) && x < 0) continue; k++; if (old && Math.abs(x) < 24) continue; if (k % 3 === 0) P.lamps.push([x, y, 1, Math.atan2(e.ux * s, -e.uy * s)]); else if (R() < .78) P.trees.push([x, y, R() * 3 | 0, U(.75, 1.05), R(), 1]); else P.props.push([pick(['can', 'hydrant', 'can', 'box']), x, y, Math.atan2(e.ux * s, -e.uy * s) + ((t * 7.3) % 1 - .5) * .22]); }
     }
   }
   own = null; delete P.bayR;

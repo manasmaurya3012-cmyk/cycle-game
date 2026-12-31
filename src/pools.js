@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { gate } from './land.js';
 import { bake, CITYLIGHT, WALLTEX, FOG, shared, COAT } from './materials.js';
+import * as W from './wares.js';
 import { DOORV, ROOM, ROOMV, ROOMLIT } from './glass.js';
 // decimated models can hold a normal of length zero, which would turn into black specks
 function mend(g) { const n = g.attributes.normal; if (!g.userData.ok) { g.userData.ok = 1; for (let i = 0; i < n.count; i++) if (Math.abs(n.getX(i)) + Math.abs(n.getY(i)) + Math.abs(n.getZ(i)) < .2) n.setXYZ(i, 0, 1, 0); } return g; }
@@ -58,8 +59,8 @@ export class Furniture {
     for (const [x, y, k, yaw] of P.lamps) { add(k ? pole : lamp, x, y, mat(x, y, gz(x, y), yaw || 0)); world.circle(x, -y, k ? .16 : .24, 'pole', { top: gz(x, y) + tall(pr(k ? 'pole' : 'lamp')) }); }
     const post = S('post', [[pr('sigpost'), M.lens, 80, 170, SH]]), arm = S('arm', [[pr('sigarm'), M.kit, 80, 170, SH]]), head = S('head', [[pr('sighead'), M.lens, 220, 240, SH]]);
     for (const s of P.signals) { const z = gz(s.x, s.y); add(post, s.x, s.y, mat(s.x, s.y, z, s.yaw), s.ph, 1 - s.axis); world.circle(s.x, -s.y, .2, 'pole', { top: z + 6.6 }); const d = s.flip ? 1 : -1, c = Math.cos(s.yaw), n = Math.sin(s.yaw); add(arm, s.x, s.y, mat(s.x, s.y, z, s.yaw + (d < 0 ? Math.PI : 0), s.arm, 1, 1), 0, 0); for (const f of s.arm > 5 ? [.52, .97] : [.95]) { const q = d * f * s.arm; add(head, s.x, s.y, mat(s.x + c * q + n * .16, s.y + n * q - c * .16, z + 5.35, s.yaw), s.ph, s.axis); } add(head, s.x, s.y, mat(s.x + n * .24, s.y - c * .24, z + 3.0, s.yaw, .8), s.ph, s.axis); }
-    const pk = { bench: [90, .9, .3], can: [60, .32], hydrant: [55, .17], box: [80, .27, .27], cart: [180, .95, .6] }; for (const n in pk) S(n, [[pr(n), M.kit, 50, pk[n][0], SH]]); const by = Object.fromEntries(this.sets.map((s) => [s.name, s]));
-    for (const [k, x, y, yaw] of P.props) { if (!by[k]) continue; add(by[k], x, y, mat(x, y, gz(x, y), yaw || 0)); const [, hx, hz] = pk[k], top = gz(x, y) + tall(pr(k)); if (!hz) world.circle(x, -y, hx, 'pole', { top }); else { const c = Math.cos(yaw), s = Math.sin(yaw); world.poly([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([a, b]) => [x + a * c - b * s, -(y + a * s + b * c)]), 'pole', { top }); } }
+    const pk = { bench: [90, .9, .3], can: [60, .32], hydrant: [55, .17], box: [80, .27, .27], cart: [180, .95, .6] }; const own = { can: [W.can, W.canLid], box: [W.wheelie, W.wheelieLid] }; for (const n in pk) if (own[n]) own[n].forEach((f, i) => { S(n + (i ? 'lid' : ''), [[f(0), M.kit, 30, 20, SH], [f(1), M.kit, 60, 75]]); }); else S(n, [[pr(n), M.kit, 50, pk[n][0], SH]]); const by = Object.fromEntries(this.sets.map((s) => [s.name, s]));
+    for (const [k, x, y, yaw] of P.props) { if (!by[k]) continue; { const a = yaw || 0; add(by[k], x, y, mat(x, y, gz(x, y), a)); if (own[k]) add(by[k + 'lid'], x, y, mat(x, y, gz(x, y), a)); } const [, hx, hz] = pk[k], top = gz(x, y) + (own[k] ? 1.05 : tall(pr(k))); if (!hz) world.circle(x, -y, hx, 'pole', { top }); else { const c = Math.cos(yaw), s = Math.sin(yaw); world.poly([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([a, b]) => [x + a * c - b * s, -(y + a * s + b * c)]), 'pole', { top }); } }
     const tank = S('tank', [[pr('tank'), M.kit, 40, 130], [pr('tank_lo'), M.kit, 200, 800]], { big: 1 }), fire = S('fire', [[pr('fire'), M.kit, 120, 60], [pr('fire_lo'), M.kit, 700, 230]]);
     for (const [x, y, z, yaw, s] of inst.tank) add(tank, x, y, mat(x, y, z, yaw, s)); for (const [x, y, z, yaw] of inst.fire) add(fire, x, y, mat(x, y, z, yaw)); this.k = 0;
   }
