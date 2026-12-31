@@ -54,8 +54,8 @@ const LIGHT = {
 };
 
 // rain darkens and polishes whatever faces up
-const WEATHER = `if (uRain > .01 && vWp.y > -1. && gWn.y > .35) { float rk = uRain*smoothstep(.35, .9, gWn.y), rp = smoothstep(.36, .62, texture2D(uNoise, vWp.xz*.06 + .11).r); diffuseColor.rgb *= 1. - .38*rk; roughnessFactor = mix(roughnessFactor, mix(.34, .10, rp), rk*.85); normal = normalize(mix(normal, normalize(vNormal), rk*(.35 + .55*rp))); }`;
-const WETMIRROR = `if (uRain*uNight > .03 && gWn.y > .7 && vWp.y > -1.) { vec3 wv = vWp - cameraPosition; float wd = length(wv); wv /= wd; float wf = pow(1. - clamp(-wv.y, 0., 1.), 3.); reflectedLight.indirectSpecular += (lampAt(vWp.xz + wv.xz*5.) + lampAt(vWp.xz + wv.xz*11.)*.7)*uNight*uRain*(1. - .85*uDay)*(.05 + .55*wf)*smoothstep(.30, .60, texture2D(uNoise, vWp.xz*.06 + .11).r + .12); }`;
+const WEATHER = `if (uRain > .01 && vWp.y > -1. && gWn.y > .35) { float rk = uRain*smoothstep(.35, .9, gWn.y), rp = smoothstep(.12, .88, texture2D(uNoise, vWp.xz*.06 + .11).r*.6 + texture2D(uNoise, vWp.xz*.021 + .43).r*.4); diffuseColor.rgb *= 1. - .38*rk; roughnessFactor = mix(roughnessFactor, mix(.34, .10, rp), rk*.85); normal = normalize(mix(normal, normalize(vNormal), rk*(.35 + .55*rp))); }`;
+const WETMIRROR = `if (uRain*uNight > .03 && gWn.y > .7 && vWp.y > -1.) { vec3 wv = vWp - cameraPosition; float wd = length(wv); wv /= wd; float wf = pow(1. - clamp(-wv.y, 0., 1.), 3.); reflectedLight.indirectSpecular += (lampAt(vWp.xz + wv.xz*5.) + lampAt(vWp.xz + wv.xz*11.)*.7)*uNight*uRain*(1. - .85*uDay)*(.010 + .22*wf*wf)*(.62 + .5*texture2D(uNoise, vWp.xz*.06 + .11).r)*(.75 + .5*texture2D(uNoise, vWp.xz*1.7).r); }`;      // a film over the whole ground: no dry holes with an edge, that looked like dark stains
 export function bake(mat, mode, o = {}) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, o.uniforms || {});
