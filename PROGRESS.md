@@ -712,3 +712,11 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - Ground: the dark squares were painted in `assets/city/road.webp` (removed), the dark blobs at night came from the wet shine being cut by noise (`WETMIRROR`).
 - Airport hall: walking away while it was being built for the first time left it without seats, and coming back crashed. The first build now always runs to its end.
 - Tests: `tools/knock.cjs` (`KIND=stall,bollard,...`) also looks at every part (floating, inside the car); `tools/wares.cjs` takes pictures (what: 0 stands, 1 struck, 2 in motion, 3 much later, 4 at the broken end).
+
+## People with a brain, no more crowds
+- **Crowds**: the number of walkers and groups follows the room there is on the pavements near the player (`people.js`: `around`, `capW`, `capG`). Nobody appears in view, on top of others, or where people already stand; extras out of sight go. A pavement loop that ran through the walls of the terminal and the loops through the arch were redrawn.
+- **Ways**: `way.js` is a small A* on .4 m squares round the person, two searches a picture at most. recast-navigation was looked at and left out: a navmesh of the whole map (2.4 x 3.7 km, things that move and break) is too much to load and to bake on a phone. Who has not moved for 2 s takes another way.
+- **Purposes** (`lives.js`: `plan`, `aim`, `arrive`): every walker is on the way to a stall, a bench or an address, over up to three crossings; he waits for red, looks both ways and lets the player's vehicle pass.
+- **Terminal** (`trip.js`): door, line for a counter, line for security, shop, food, seat, line at the gate, aboard; others from the baggage belts to the street.
+- **Reactions**: `racer` (a vehicle on the pavement or far too fast at the kerb), `brawls` (a fight that goes on), a step aside for the player on foot, then back to what they were doing.
+- Tests: `tools/minds.cjs seconds "x;y,..."` (streets), `tools/trip.cjs out seconds` (terminal).

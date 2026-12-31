@@ -75,7 +75,7 @@ export class Trips {
     this.next(m); return true;
   }
   close(x, y, me, r = 1) { for (const q of this.H.folk) if (q !== me && !q.gone && !q.hide && Math.abs(q.x - x) < r && Math.abs(q.z + y) < r) return true; const m = this.me; return !!m && Math.abs(m.x - x) < r && Math.abs(m.z + y) < r; }
-  halt(m, dt, yaw) { m.v = Math.max(0, (m.v || 0) - 4 * dt); m.p.mv = m.v < .05 ? 0 : m.v; if (yaw !== undefined) m.yaw += wrap(yaw - m.yaw) * Math.min(1, dt * 5); if (m.shift) { this.push(m, dt); } }
+  halt(m, dt, yaw) { m.v = Math.max(0, (m.v || 0) - 4 * dt); m.p.mv = m.v < .05 ? 0 : m.v; if (yaw !== undefined) m.yaw += wrap(yaw - m.yaw) * Math.min(1, dt * 5); const e = this.me; if (e && !m.seat && Math.abs(e.v || 0) > .4) { const a = m.x - e.x, b = m.z - e.z, fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), f = a * fx + b * fz, s = a * -fz + b * fx; if (f > 0 && f < 1.5 && Math.abs(s) < .75) { const g = s < 0 ? -1 : 1, X = m.x, Z = m.z; m.x += -fz * g * 1.5 * dt; m.z += fx * g * 1.5 * dt; this.push(m, dt); m.p.mv = Math.min(1.2, hyp(m.x - X, m.z - Z) / dt); m.p.ph += m.p.mv * dt / Math.max(.4, this.G.folk.stride(m.p, m.p.k)); } } }
   // the way over many metres: one map for each corner of the building one wants to go to
   map(x, y) { const N = this.H.fray.feet; if (!N.ready) return null; const k = Math.round(x / 5) + ',' + Math.round(y / 5); let D = this.maps.get(k); if (D) { this.maps.delete(k); this.maps.set(k, D); return D; } if (this.budget <= 0) return null; this.budget--; D = N.field([[x, y]]); if (!D) return null; if (this.maps.size > 26) this.maps.delete(this.maps.keys().next().value); this.maps.set(k, D); return D; }
   // walks to (x, y); true: there
