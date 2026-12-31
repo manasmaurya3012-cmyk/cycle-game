@@ -720,3 +720,9 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - **Terminal** (`trip.js`): door, line for a counter, line for security, shop, food, seat, line at the gate, aboard; others from the baggage belts to the street.
 - **Reactions**: `racer` (a vehicle on the pavement or far too fast at the kerb), `brawls` (a fight that goes on), a step aside for the player on foot, then back to what they were doing.
 - Tests: `tools/minds.cjs seconds "x;y,..."` (streets), `tools/trip.cjs out seconds` (terminal).
+
+## Camera: pictures go to the phone too
+- `photo.js`: the shutter is the save button. `take()` draws the world alone (1920 to 2560 wide), refuses an empty picture, and makes the JPEG at once, so that `download()` still counts as part of the tap. Then the picture goes into the gallery of the game.
+- A page is never told whether a download ended; `download()` only says true when the browser took the tap. Browsers inside other apps (`inApp`) are asked to use Chrome.
+- Gallery: open a picture for Download and Share (Web Share with the file). Goal beams are hidden while the camera is open.
+- Test: `node tools/camera.cjs outdir` (`BASE=https://.../` for the live game).

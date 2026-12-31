@@ -258,11 +258,11 @@ let ending = 0; function out(title, text, k) {
 function wake(p) { me.down = me.stay = false; law.clear(); actors.clear(); flights.fray.calm(); fight.hp = fight.max; fight.atk = fight.dodge = null; fight.block = false; fight.hot = 0; go(p.x, p.y, p.yaw ?? 0); me.cy = me.yaw; S.hour = (sky.hour + 1.5) % 24; sky.set(S.hour); onWake?.(p.k); }
 let onWake = null; const SAVED = Q.has('dev') && !Q.has('save') ? null : Game.peek();
 // what the tasks, the shops and the phone need from the running game
-const G = { sunset: () => sunset(), get bay() { return bay; }, S, keys, body: () => body(), say: (t, ms, k) => say(t, ms, k), go: (x, y, a) => go(x, y, a), apply: () => apply(), release, wave, map: () => map2, sound: { jingle, beep: tick, hiss, boom, door, bark, meow, pant, munch, sip, clap, shutter, coin }, radio, get post() { return post; },
+const G = { sunset: () => sunset(), get bay() { return bay; }, S, keys, body: () => body(), say: (t, ms, k, sub) => say(t, ms, k, sub), go: (x, y, a) => go(x, y, a), apply: () => apply(), release, wave, map: () => map2, sound: { jingle, beep: tick, hiss, boom, door, bark, meow, pant, munch, sip, clap, shutter, coin }, radio, get post() { return post; },
   // the radio: i = station, -1 = off
   tune(i) { if (i < 0) radio.stop(); else { S.station = i; radio.level(S.music); radio.play(i, music, (t) => speak(t)); } G.radioWalk = radio.on && mode !== 'drive' && mode !== 'boat'; $('tune').classList.toggle('on', radio.on); },
   // a sharp picture w pixels wide, and back to the size of the screen
-  still(w) { const h = Math.round(w * H / W); renderer.setSize(w, h, false); post.size(w, h); step(1e-4); draw(); return renderer.domElement; }, unstill() { resize(); draw(); }, get mode() { return mode; }, get ending() { return ending; },
+  wide: () => W, still(w) { const h = Math.round(w * H / W); renderer.setSize(w, h, false); post.size(w, h); step(1e-4); draw(); return renderer.domElement; }, unstill() { resize(); draw(); }, get mode() { return mode; }, get ending() { return ending; },
   point: (e) => stage.classList.contains('turned') ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY], origin: (o) => { let x = 0, y = 0; for (; o && o !== stage; o = o.offsetParent) { x += o.offsetLeft - o.scrollLeft; y += o.offsetTop - o.scrollTop; } return [x, y]; },
   hush: (on) => mute(on), back() { last = performance.now(); release(); mute(false); }, get places() { return PLACES; }, plain() { Object.assign(S, PLAIN); S.hand = 0; S.scale = sized; graphics(running); apply(); }, menu: null, home: () => start.home(true), get cam() { return cam; }, atGarage: () => { const b = body(); return (mode === 'drive' || mode === 'ride' && rd !== bike) && Math.abs(b.v) < .7 && P.places.some((q) => q.k === 'garage' && Math.hypot(q.x - b.x, q.y + b.z) < 7); }, peek() { if (G.pk) return; G.pk = requestAnimationFrame(() => { G.pk = 0; if (ui.open && ui.app !== 'room') { step(1 / 200); draw(); } }); }, fresh() { game.stop(false, 'A new beginning'); game.reset(); S.hour = 17; S.weather = 'clear'; cycles.home_(); law.clear(); fight.hp = fight.max; go(0, 0, 0); sky.set(17); },
   // turns the player to the freest side and looks at the clothes from there, leaving room for the shop's list on the right
@@ -356,7 +356,7 @@ const high = () => !!fly && fly.p[1] > 12 || !!flights?.aloft();      // looking
 function lod() { const y = -cam.position.z, x = cam.position.x; leaves_.visible = Math.abs(x) < 110 && y > -110 && y < 430; const k = lodK * S.lod, wide = high() ? 5 : 1, h = Math.max(0, cam.position.y - 16) * .7; if (T.world.visible) for (const l of lods) { const d = Math.hypot(Math.max(l.z0 - y, y - l.z1, 0), Math.max(l.x0 - x, x - l.x1, 0), h), far = d > 30 * k; l.o.visible = l.k === 'hi' ? !far : l.k === 'lo' ? far : l.wall || d < (l.lf ? 220 : Math.min(+l.k, 100) * .7) * k * wide; } }
 let LP = [1e6, 0], time = 0, running = false;
 // news for the player. k: bad, cop, good, place … (ui.js)
-function say(t, ms = 2200, k = '') { ui?.alert(t, { ms, kind: k }); }
+function say(t, ms = 2200, k = '', sub = '') { ui?.alert(t, { ms, kind: k, sub }); }
 const LV = new THREE.Vector3(), CV = new THREE.Vector3(), CP = new THREE.Vector3(); let wxT = 120;
 // below ground: from the platform nothing of the city can be seen, so only the metro and the people in it are drawn (they are on layer 1 as well)
 let stadium = null, bowl_ = false;      // inside the stadium the city is not drawn at all: like the metro, everything of it is on layer 1

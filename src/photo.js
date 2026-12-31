@@ -1,11 +1,25 @@
-// The camera of the phone: time stands almost still, one finger turns the view, two fingers zoom, and every picture lands in the gallery on this phone.
+// The camera of the phone: time stands almost still, one finger turns the view, two fingers zoom, and every picture lands in the gallery of the game and among the downloads of the phone.
 import { $, el, btn } from './flat.js';
+import { quality } from './quality.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // name, saturation, contrast, vignette, grain, colour, black and white
 export const LOOKS = [['Natural', 1.12, 1.27, .38, .028, [1, 1, 1], 0], ['Golden', 1.18, 1.25, .45, .028, [1.07, 1, .86], 0], ['Ocean', 1.05, 1.28, .40, .028, [.90, 1, 1.09], 0], ['Vivid', 1.42, 1.34, .30, .02, [1.02, 1, .99], 0], ['Old film', .72, 1.12, .75, .085, [1.08, 1, .84], 0], ['Black & white', 0, 1.38, .60, .06, [1, 1, 1], 1]];
 const POSES = [['No pose', null], ['Wave', 'wave'], ['Thumbs up', 'thumb'], ['Arms', 'arms'], ['Hips', 'hips'], ['This way', 'point']];
+// the small browsers inside other apps: they show the game, but throw downloads away without a word
+const INAPP = /; wv\)|WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Messenger|Snapchat|Telegram|Twitter|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Pinterest|\bLine\//i, CHROME = 'Open the game in Chrome to save photos to your phone';
+export const inApp = (ua = navigator.userAgent) => INAPP.test(ua) || /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua);
+const used = new Set(), two = (n) => String(n).padStart(2, '0');
+// HarborCityV_2026-12-31_18-05-09.jpg; a second picture in the same second gets a number
+export function fileName(t) { const d = new Date(t), n = `HarborCityV_${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}`; let k = n, i = 2; while (used.has(k)) k = n + '_' + i++; used.add(k); return k + '.jpg'; }
+// hands a picture to the downloads of the browser. Only from within a tap, without waiting for anything first. true: the download was started
+export function download(blob, name) {
+  if (inApp() || !('download' in HTMLAnchorElement.prototype) || navigator.userActivation && !navigator.userActivation.isActive) return false; let u = null, a = null;
+  try { u = URL.createObjectURL(blob); a = document.createElement('a'); a.href = u; a.download = name; a.style.display = 'none'; document.body.append(a); const e = new MouseEvent('click', { bubbles: false, cancelable: true, view: window }); return a.dispatchEvent(e); } catch { return false; } finally { a?.remove(); if (u) setTimeout(() => URL.revokeObjectURL(u), 60000); }
+}
+// one colour from edge to edge: the graphics gave nothing
+function blank(c) { const s = document.createElement('canvas'); s.width = 32; s.height = 18; const x = s.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 18).data; let a = 255, b = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; if (v / 3 < a) a = v / 3; if (v / 3 > b) b = v / 3; } return b - a < 2; }
 export class Photo {
-  constructor(g) { this.g = g; this.on = false; this.light = 1; this.look = 0; this.pose = 0; this.eyes = false; this.mem = []; this.down = null; try { window.claude?.use?.('downloads')?.then?.((d) => { this.down = d; }, () => {}); } catch { /* no saving to files here */ } }
+  constructor(g) { this.g = g; this.on = false; this.light = 1; this.look = 0; this.pose = 0; this.eyes = false; this.mem = []; }
   // ---------- the camera
   open() { const G = this.g; if (G.ending || G.game.hold) return; G.ui.close(); G.release(); this.on = true; const b = G.body(); this.yaw = (b.yaw || 0) + Math.PI + .35; this.el = .06; this.dist = G.mode === 'walk' ? 2.4 : Math.max(4, (b.hz || 1) * 3); this.fov = 46; this.light = 1; this.eyes = false; { const y0 = this.yaw; let best = 0; for (const a of [0, -.7, .35, -1.2, .9, -1.9, 1.6, -2.6, 2.3, 3]) { const d = this.reach(y0 + a, .06) - Math.abs(a) * .12; if (d > best + .05) { best = d; this.yaw = y0 + a; } } } $('hud').classList.add('shoot'); this.panel(); this.style(); }
   close() { this.on = false; $('hud').classList.remove('shoot'); $('shoot').hidden = true; this.look = 0; this.pose = 0; this.style(); this.g.life.quick = false; this.g.life.eye = 0; this.g.life.end(); this.g.me.hero.see(this.seen !== false); this.g.release(); }
@@ -25,16 +39,26 @@ export class Photo {
     const d = this.reach(this.yaw, this.el); if (foot && d < .8) G.me.hero.see(false); cam.position.set(b.x + dx * d, by + dy * d, b.z + dz * d); const a = this.yaw - (b.yaw + Math.PI); G.life.eye = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.9, .9) * (Math.cos(a) > -.3 ? 1 : 0);
   }
   shoot() {
-    const G = this.g, f = $('shoot').querySelector('.flash'); G.sound.shutter(); f.classList.remove('go_'); void f.offsetWidth; f.classList.add('go_'); const src = G.still(1600), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); G.unstill(); c.toBlob(async (blob) => { if (!blob) return; const b = G.body(), p = G.P.places.map((q) => [Math.hypot(q.x - b.x, q.y + b.z), q.name]).sort((a, d) => a[0] - d[0])[0]; await this.keep({ t: Date.now(), blob, place: p && p[0] < 130 ? p[1] : 'Harbor City' }); G.say('Saved in your gallery', 1500, 'good'); }, 'image/jpeg', .9);
+    const G = this.g, f = $('shoot').querySelector('.flash'); G.sound.shutter(); f.classList.remove('go_'); void f.offsetWidth; f.classList.add('go_'); const blob = this.take(); if (!blob) { G.say('The picture did not work. Please try again', 2600, 'bad'); return; }
+    const t = Date.now(), name = fileName(t), sent = download(blob, name), b = G.body(), p = G.P.places.map((q) => [Math.hypot(q.x - b.x, q.y + b.z), q.name]).sort((a, d) => a[0] - d[0])[0]; this.keep({ t, blob, name, place: p && p[0] < 130 ? p[1] : 'Harbor City' }).then((kept) => { if (sent) G.say(kept ? 'Saved to game and phone' : 'Saved to phone', 1800, 'good'); else G.say(kept ? 'Saved in the game only' : 'Kept only until you close the game', 5000, 'bad', CHROME); });
+  }
+  // the world alone, without anything of the screen, as a JPEG. All at once, so that the tap still counts when the download starts. null: nothing on it
+  take() {
+    const G = this.g, full = clamp(Math.round(G.wide() * (window.devicePixelRatio || 1)), 1920, quality.tier.lite ? 1920 : 2560); let blob = null;
+    try { for (const w of [full, 1600, 1280]) { const src = G.still(w), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); if (!x || !c.width || !c.height) continue; x.drawImage(src, 0, 0); if (blank(c)) continue; const s = c.toDataURL('image/jpeg', .95); if (!s.startsWith('data:image/jpeg')) continue; const d = atob(s.slice(s.indexOf(',') + 1)), a = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) a[i] = d.charCodeAt(i); blob = new Blob([a], { type: 'image/jpeg' }); break; } } catch (e) { console.warn('picture', e); } finally { G.unstill(); } return blob;
   }
   // ---------- the gallery, in the browser's own store; if that is not allowed, only until the page closes
   db() { return this.dbp ||= new Promise((ok, no) => { try { const r = indexedDB.open('kesar-bay-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); }
   async run(mode, f) { const d = await this.db(); return new Promise((ok, no) => { const t = d.transaction('p', mode), r = f(t.objectStore('p')); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); }
-  async keep(o) { try { await this.run('readwrite', (s) => s.add(o)); const L = await this.list(); for (const q of L.slice(30)) await this.remove(q); } catch { o.id = 'm' + o.t; this.mem.unshift(o); this.mem.length = Math.min(12, this.mem.length); } }
+  async keep(o) { try { await this.run('readwrite', (s) => s.add(o)); const L = await this.list(); for (const q of L.slice(30)) await this.remove(q); } catch { o.id = 'm' + o.t; this.mem.unshift(o); this.mem.length = Math.min(12, this.mem.length); return false; } return true; }
   async list() { try { return [...await this.run('readonly', (s) => s.getAll()), ...this.mem].sort((a, b) => b.t - a.t); } catch { return this.mem.slice(); } }
   async remove(o) { this.mem = this.mem.filter((q) => q !== o); if (typeof o.id === 'number') await this.run('readwrite', (s) => s.delete(o.id)).catch(() => {}); }
   async app(m) {
     const top = el('div', 'acts pad14'); top.append(btn('Open the camera', 'go', () => this.open())); const grid = el('div', 'list shots'), info = el('p', 'info', 'Loading your pictures'); m.append(top, grid, info); const L = await this.list(); if (!m.isConnected) return; info.textContent = L.length ? `${L.length} ${L.length === 1 ? 'picture' : 'pictures'}, kept on this phone. The newest 30 stay` : 'No pictures yet'; for (const o of L) { const u = URL.createObjectURL(o.blob), b = btn('', 'shot', () => this.view(m, o)), i = el('img'); i.src = u; i.alt = o.place; i.onload = () => URL.revokeObjectURL(u); b.append(i, el('span', '', o.place)); grid.append(b); }
   }
-  view(m, o) { const w = el('div', 'big1'), i = el('img'), u = URL.createObjectURL(o.blob); i.src = u; i.alt = o.place; const bar = el('div', 'acts pad14'); let sure = false; const del = btn('Delete', 'grey', async () => { if (!sure) { sure = true; del.textContent = 'Really delete?'; return; } await this.remove(o); m.replaceChildren(); this.app(m); }); bar.append(btn('Back', 'go', () => { m.replaceChildren(); this.app(m); }), del); if (this.down) { const s = btn('Save to phone', 'go', async () => { try { await this.down.save({ filename: `harbor-city-${new Date(o.t).toISOString().slice(0, 19).replace(/[T:]/g, '-')}.jpg`, data: o.blob }); s.textContent = 'Saved'; } catch { s.textContent = 'Not saved'; } }); bar.append(s); } w.append(i); m.replaceChildren(bar, w); }
+  // to another app, as a file; the tap has to be still warm, so nothing is waited for
+  share(o, tell) {
+    const no = () => tell(inApp() ? 'Open the game in Chrome to share photos' : 'This browser cannot share photos. Use Download'); try { const f = new File([o.blob], o.name || fileName(o.t), { type: 'image/jpeg' }); if (!navigator.share || !navigator.canShare?.({ files: [f] })) { no(); return; } navigator.share({ files: [f], title: 'Harbor City V' }).catch((e) => { if (e?.name !== 'AbortError') no(); }); } catch { no(); }
+  }
+  view(m, o) { const note = el('span', 'note'), w = el('div', 'big1'), i = el('img'), u = URL.createObjectURL(o.blob); i.src = u; i.alt = o.place; const bar = el('div', 'acts pad14'); note.setAttribute('role', 'status'); let sure = false; const del = btn('Delete', 'grey', async () => { if (!sure) { sure = true; del.textContent = 'Really delete?'; return; } await this.remove(o); m.replaceChildren(); this.app(m); }); bar.append(btn('Back', 'go', () => { m.replaceChildren(); this.app(m); }), btn('Download', 'go', () => { if (download(o.blob, o.name && !this.again?.has(o) ? o.name : fileName(o.t))) { (this.again ||= new WeakSet()).add(o); note.textContent = 'Download started'; } else note.textContent = CHROME; }), btn('Share', 'go', () => { note.textContent = ''; this.share(o, (t) => { note.textContent = t; }); }), del, note); w.append(i); m.replaceChildren(bar, w); }
 }
