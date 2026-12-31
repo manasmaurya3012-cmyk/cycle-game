@@ -54,7 +54,7 @@ export class Loose {
   // from here on it is no longer a part of the town
   loosen(t) {
     if (t.free) return; t.free = true; if (!t.known) { t.known = true; this.out.push(t); } this.unput(t.s, t); Object.assign(t.body ||= { r: t.rad, kind: 'pole', loose_: t, th: t }, { x: t.p.x, z: t.p.z, y: t.p.y - t.h.y }); t.body.th = t; this.world.add(t.body); this.show(t);
-    if (t.K.water) this.wells.push({ t, x: t.home[0], z: t.home[1], y: t.y0, T: 0 }); if (t.h.y > 1.4) this.dark(t);
+    if (t.K.water) this.wells.push({ t, x: t.home[0], z: t.home[1], y: t.y0, j: this.water.open(t.home[0], t.y0, t.home[1]) }); if (t.h.y > 1.4) this.dark(t);
   }
   show(t) {
     if (t.seen) return; t.seen = true; for (const p of t.L) if (p.o && !p.mesh) {
@@ -161,8 +161,11 @@ export class Loose {
     }
     // the others drive over it too: a car of the traffic never stands before a dustbin for ever
     if (this.out.length && (this.cc = (this.cc || 0) + 1) % 3 === 0) for (const c of this.traffic()) { if (!c || Math.abs(c.v) < .6) continue; const s = Math.sin(c.yaw), k = Math.cos(c.yaw); for (const t of this.out) { if (!t.free || t.gone) continue; const dx = t.p.x - c.x, dz = t.p.z - c.z; if (dx * dx + dz * dz > 40) continue; const f = -dx * s - dz * k, e = dx * k - dz * s; if (Math.abs(e) < c.hx + t.rad && Math.abs(f) < c.hz + t.rad + .1 && Math.abs(t.p.y - (c.y || 0)) < 1.6) { this.wake(t); const u = Math.abs(c.v) * 1.1 + 1; t.v.x = -s * u * Math.sign(c.v) + k * Math.sign(e || 1) * 1.6; t.v.z = -k * u * Math.sign(c.v) - s * Math.sign(e || 1) * 1.6; } } }
-    for (const w of this.wells) { w.T += dt; const D = hyp(w.x - P.x, w.z - P.z); if (D > 70) continue; const k = w.T < 40 ? 1 : Math.max(.12, 1 - (w.T - 40) / 20); w.n = (w.n || 0) + dt * 110 * k; while (w.n > 1) { w.n--; this.puffs.add({ x: w.x + (R() - .5) * .16, y: w.y + .15, z: w.z + (R() - .5) * .16, vx: (R() - .5) * 1.7, vy: (6.2 + R() * 2.6) * k, vz: (R() - .5) * 1.7, life: 1.25 + R() * .35, s0: .10, s1: .34, c: [2.0, 2.1, 2.15], a: .6, g: 9 }); } }
-    this.near = this.wells.reduce((m, w) => Math.max(m, clamp(1 - hyp(w.x - P.x, w.z - P.z) / 28, 0, 1) * (w.T < 40 ? 1 : .3)), 0);
+    // whoever stands in the water is pushed out of it, and so is what is light
+    for (const w of this.wells) { const J = w.j; if (!J.on || hyp(w.x - P.x, w.z - P.z) > 60) continue; const out = (x, z, r) => { const dx = x - w.x, dz = z - w.z, l = hyp(dx, dz); return l < r ? [dx / (l || 1), dz / (l || 1), (1 - l / r) * J.k] : null; };
+      if (this.me && Math.abs(this.me.y - w.y) < 1.5 && !this.me.seq) { const o = out(this.me.x, this.me.z, 1.35); if (o) { this.me.vx += o[0] * o[2] * 26 * dt; this.me.vz += o[1] * o[2] * 26 * dt; } }
+      for (const t of this.out) if (t.free && !t.gone && t.kg < 45 && t !== w.t) { const o = out(t.p.x, t.p.z, 1.3); if (o) { if (!this.awake.includes(t)) this.wake(t); t.s0 = null; t.age = 0; t.v.x += o[0] * o[2] * 24 * dt; t.v.z += o[1] * o[2] * 24 * dt; t.v.y += o[2] * 13 * dt; } }
+      if ((w.f = (w.f || 0) - dt) < 0) { w.f = .4; for (const L of this.people()) for (const p of L) { if (p.x > 9e4 || p.gone || Math.abs((p.y || 0) - w.y) > 1.5) continue; const o = out(p.x, p.z, 1.5); if (o && p.shove && this.T > (p.hitBy || 0)) { p.hitBy = this.T + 1.2; p.shove({ x: w.x, z: w.z }, 1.6 + o[2] * 1.6, { nx: -o[0], nz: -o[1] }); } } if (R() < .2) this.scare(w.x, w.z, 3); } }
     if (this.out.length && this.T > this.rung) { this.rung = this.T + 1; const e = cam.matrixWorld.elements; for (const t of this.out.slice()) { const D = (x, z) => hyp(x - P.x, z - P.z), h = D(...t.home), q = D(t.p.x, t.p.z); if (h > FAR && q > FAR || this.out.length > KEEP && h > 60 && q > 60 && (t.home[0] - P.x) * -e[8] + (t.home[1] - P.z) * -e[10] < 0) this.back(t); } }
     if (this.moved) for (const S of this.stuff.sets) if (S.moved) { S.moved = false; this.stuff.again(S); } if (this.moved && this.shore) for (const S of this.shore) if (S.moved) { S.moved = false; S.again(); }
   }
@@ -170,7 +173,7 @@ export class Loose {
   strike(t, sp) { for (const L of this.people()) for (const p of L) { if (p.x > 9e4 || p.gone) continue; const x = p.x - t.p.x, z = p.z - t.p.z, q = x * x + z * z; if (q > 64) continue; if (q < (t.rad + .4) ** 2 && Math.abs((p.y || 0) + .9 - t.p.y) < 1.2) { if (this.T > (p.hitBy || 0)) { p.hitBy = this.T + 1.5; const l = Math.sqrt(q) || 1; p.shove?.(t.body, Math.min(6, sp * .6), { nx: -x / l, nz: -z / l }); t.v.x *= .5; t.v.z *= .5; } } else if (this.T > (t.fear || 0) && sp > 4 && x * t.v.x + z * t.v.z > 0) { t.fear = this.T + .8; this.scare(t.p.x, t.p.z, 7); } } }
   // as it was before anybody came by
   back(t) {
-    let i = this.awake.indexOf(t); if (i >= 0) this.awake.splice(i, 1); i = this.out.indexOf(t); if (i >= 0) this.out.splice(i, 1); this.wells = this.wells.filter((w) => w.t !== t); if (t.free) { this.world.remove(t.body); this.reput(t.s); }
+    let i = this.awake.indexOf(t); if (i >= 0) this.awake.splice(i, 1); i = this.out.indexOf(t); if (i >= 0) this.out.splice(i, 1); for (const w of this.wells) if (w.t === t) w.j.on = false; this.wells = this.wells.filter((w) => w.t !== t); if (t.free) { this.world.remove(t.body); this.reput(t.s); }
     t.spilt = false; t.open = t.pour = 0; for (const p of t.L) if (p.S) { p.gone = false; p.i.m.set(p.m0.elements); p.i.x = p.x ?? p.m0.elements[12]; p.i.y = p.y ?? -p.m0.elements[14]; p.S.moved = true; this.moved = true; } else if (p.mesh) { this.holes(p, false); this.scene.remove(p.mesh); p.mesh.geometry.dispose(); p.mesh = null; }
     if (t.off?.length) { for (const [k, s] of t.off) this.lit(k, s); for (const l of t.LL) l.off = 0; this.patch(t.home[0], -t.home[1]); } t.s.th = undefined;
   }
