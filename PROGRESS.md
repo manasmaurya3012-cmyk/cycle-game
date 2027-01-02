@@ -726,3 +726,8 @@ Helicopter aur naav ka apne aap wala lamba test nahi hai (soak me yeh mode nahi 
 - A page is never told whether a download ended; `download()` only says true when the browser took the tap. Browsers inside other apps (`inApp`) are asked to use Chrome.
 - Gallery: open a picture for Download and Share (Web Share with the file). Goal beams are hidden while the camera is open.
 - Test: `node tools/camera.cjs outdir` (`BASE=https://.../` for the live game).
+
+## Metro: nobody stands in a seat
+- `metro.js`: `settle` gives a passenger a seat or a free place on the floor, `taken` and `stand` know who has which, also who is still on the way. Having a seat and sitting are one thing now. Sitting down and getting up happen at the edge of the seat.
+- `riders.js`: one after the other through a door, round those who stand; who is not out when the train leaves stays on board.
+- Test: `node tools/seats.cjs [seconds] [seed]`.
